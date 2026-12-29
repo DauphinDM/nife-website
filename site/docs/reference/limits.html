@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Limits &amp; status · Nife Docs</title>
+  <meta name="description" content="The documented limits of Nife 0.8.4: unsupported language and compiler features, ABI boundaries, unverified native Windows execution, engine demo limits and missing license file.">
+  <meta name="theme-color" content="#060911">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <script src="../../assets/js/theme.js"></script>
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/docs.css">
+</head>
+<body class="docs-page" id="top" data-page="docs" data-page-id="limits" data-root="../../">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <svg class="icon-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+  <defs>
+    <linearGradient id="nife-grad" x1="2" y1="3" x2="28" y2="33" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4bdcff"/>
+      <stop offset="1" stop-color="#1677ff"/>
+    </linearGradient>
+  </defs>
+  <symbol id="i-logo" viewBox="0 0 36 36">
+    <rect x="2" y="3" width="8" height="8" rx="0.6" fill="url(#nife-grad)"/>
+    <path d="M2 17 16 3h8v30h-7V12h-2l-6 6v15H2Z" fill="url(#nife-grad)"/>
+  </symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5H6.5A2.5 2.5 0 0 0 4 21Z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4.5 18a9 9 0 1 1 15 0"/><path d="m12 14 4-5"/><circle cx="12" cy="14" r="1.5"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 8.5A2.5 2.5 0 0 0 7.2 21h9.6a2.5 2.5 0 0 0 2.2-3.5L14 9V3"/><path d="M7.5 15h9"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 4v4.5H8M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-layout" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.4 3 7.8 7.5 9.5 4.5-1.7 7.5-5.1 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 9-12h-7l1-8Z"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3Z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 15.2A8.5 8.5 0 0 1 8.8 4 8.5 8.5 0 1 0 20 15.2Z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.3-4.3-2.2-6-2.6m12 5v-3.6c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 3.1 5.6 3.4 5.6 3.4a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.8c0 4.5 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2.5 8.5 4.7v9.6L12 21.5l-8.5-4.7V7.2L12 2.5Z"/><path d="m3.5 7.2 8.5 4.7 8.5-4.7M12 11.9v9.6"/></symbol>
+</svg>
+
+
+  <header class="site-header docs-header">
+    <div class="container-wide header-inner">
+      <button class="icon-btn docs-menu-toggle nav-toggle" type="button" data-nav-toggle aria-controls="docs-sidebar" aria-expanded="false" aria-label="Open documentation navigation">
+        <svg class="icon nav-icon-open" aria-hidden="true"><use href="#i-menu"/></svg>
+        <svg class="icon nav-icon-close" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+      <a class="brand" href="../../index.html" aria-label="Nife home">
+        <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><use href="#i-logo"/></svg>
+        <span class="brand-word">nife</span>
+      </a>
+      <span class="header-divider" aria-hidden="true"></span>
+      <a class="docs-header-title" href="../../docs/index.html">Docs <span class="badge">v0.8.4</span></a>
+      <div class="header-spacer"></div>
+      <nav class="docs-top-nav" aria-label="Site">
+        <a href="../../index.html">Home</a>
+        <a href="../../index.html#download">Download</a>
+        <a href="../../index.html#libraries">Libraries</a>
+        <a href="https://github.com/DauphinDM/nife">GitHub</a>
+      </nav>
+      <button class="docs-search-trigger" type="button" data-search-open aria-label="Search documentation" aria-haspopup="dialog">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <span>Search docs</span>
+        <kbd>/</kbd>
+      </button>
+      <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme" title="Toggle color theme">
+        <svg class="icon theme-icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+        <svg class="icon theme-icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="nav-backdrop" data-nav-close hidden></div>
+
+  <div class="docs-shell container-wide">
+    <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation">
+      <div class="sidebar-head">
+        <span class="sidebar-title">Documentation</span>
+        <span class="badge">v0.8.4</span>
+        <button class="icon-btn sidebar-close" type="button" data-nav-close aria-label="Close documentation navigation">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </div>
+      <nav class="sidebar-nav" aria-label="Docs sections">
+        <div class="sidebar-group"><span class="sidebar-label">Start here</span><ul>
+<li><a href="../../docs/index.html">Docs Home</a></li>
+<li><a href="../../docs/getting-started.html">Getting Started</a></li>
+</ul></div>
+<div class="sidebar-group"><span class="sidebar-label">Language</span><ul>
+<li><a href="../../docs/language/index.html">Language Guide</a></li>
+<li><a href="../../docs/language/built-ins.html">Built-ins</a></li>
+<li><a href="../../docs/language/rules.html">Language Rules</a></li>
+</ul></div>
+<div class="sidebar-group"><span class="sidebar-label">Reference</span><ul>
+<li><a href="../../docs/reference/libraries.html">Libraries &amp; API</a></li>
+<li><a href="../../docs/reference/catalog.html">Library Catalog<span class="nav-count">48</span></a></li>
+<li><a href="../../docs/reference/abi.html">Shared Libraries &amp; ABI</a></li>
+<li><a href="../../docs/reference/readme.html">Full README</a></li>
+<li><a href="../../docs/reference/limits.html" class="is-active" aria-current="page">Limits &amp; Status</a></li>
+</ul></div>
+<div class="sidebar-group"><span class="sidebar-label">Guides</span><ul>
+<li><a href="../../docs/examples.html">Examples<span class="nav-count">11</span></a></li>
+<li><a href="../../docs/engine.html">Engine Plugin</a></li>
+<li><a href="../../docs/cli.html">CLI</a></li>
+<li><a href="../../docs/packaging.html">Packaging</a></li>
+<li><a href="../../docs/packaging-linux.html">Linux Packaging</a></li>
+<li><a href="../../docs/packaging-windows.html">Windows Packaging</a></li>
+<li><a href="../../docs/release-guide.html">Release Guide</a></li>
+<li><a href="../../docs/performance.html">Performance</a></li>
+</ul></div>
+<div class="sidebar-group"><span class="sidebar-label">Internals</span><ul>
+<li><a href="../../docs/compiler.html">Compiler Source</a></li>
+<li><a href="../../docs/testing.html">Testing</a></li>
+<li><a href="../../docs/changelog.html">Changelog</a></li>
+<li><a href="../../docs/neat.html">Neat UI</a></li>
+<li><a href="../../docs/shaders.html">Shaders</a></li>
+</ul></div>
+      </nav>
+      <div class="sidebar-foot">
+        <a href="https://github.com/DauphinDM/nife"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg> GitHub repository</a>
+        <a href="../../index.html#download"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Download v0.8.4</a>
+      </div>
+    </aside>
+
+    <div class="docs-main">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../docs/index.html">Docs</a></li>
+          <li><span>Reference</span></li><li aria-current="page">Limits &amp; status</li>
+        </ol>
+      </nav>
+
+      <div class="docs-layout">
+        <main id="main-content" class="docs-content">
+          <header class="page-head">
+            <span class="eyebrow">Reference · Honest caveats</span>
+            <h1>Limits &amp; status</h1>
+            <p class="page-lede">The documented limits of Nife 0.8.4: unsupported language and compiler features, ABI boundaries, unverified native Windows execution, engine demo limits and missing license file.</p>
+            <div class="page-meta">
+              <span class="badge">Reference</span>
+              <a class="badge source-badge" href="https://github.com/DauphinDM/nife/blob/development/README.md" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg> README.md <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a class="badge source-badge" href="https://github.com/DauphinDM/nife/blob/development/src/README.md" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg> src/README.md <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a class="badge source-badge" href="https://github.com/DauphinDM/nife/blob/development/engine/README.md" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg> engine/README.md <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a><a class="badge source-badge" href="https://github.com/DauphinDM/nife/blob/development/packaging/README.md" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg> packaging/README.md <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+            </div>
+          </header>
+
+          <details class="toc-mobile"><summary><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg> On this page <svg class="icon toc-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><nav aria-label="On this page">
+<a class="toc-link toc-l2" href="#limits">Limits</a>
+<a class="toc-link toc-l2" href="#known-limits">Known limits</a>
+<a class="toc-link toc-l2" href="#limitations">Limitations</a>
+<a class="toc-link toc-l2" href="#license-and-signing">License and signing</a>
+</nav></details>
+
+          <article class="prose">
+            <div class="callout callout-warn"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><p><strong>Read before adopting.</strong> Nife documents its limits beside its features. These sections are reproduced directly from the repository README files: language and ABI limits, compiler implementation limits, engine demo limitations, and licensing/signing notes.</p></div>
+<h2 id="limits">Limits<a class="heading-anchor" href="#limits" aria-label="Permalink to Limits">#</a></h2>
+<ul>
+<li>No optimizing IR, general register allocator, variadic native calls, classes, user-defined destructors,
+or general lifetime annotations.</li>
+<li>Generic operators, operator traits, custom precedence, implicit conversions, and C ABI operators are
+unsupported.</li>
+<li>Owned structs and fixed arrays move as whole values. Individual owned fields and elements can be
+borrowed or replaced, but cannot be moved out or dropped separately.</li>
+<li>Move aggregates and delegates cannot be compared structurally; arrays and Move values, enums, <code>bool</code>,
+<code>str</code>, and non-numeric structs cannot cross the C ABI.</li>
+<li>Generic type arguments and enum payloads must be Copy. Constants are top-level or block-scoped
+numeric/<code>bool</code>/<code>str</code> values only.</li>
+<li>Const generics accept only <code>i32</code> parameters with literal, negative, named/local constant,
+const-parameter, and parenthesized inline-expression arguments, plus <code>[T; N]</code> inference for array
+lengths, repeat counts, and patterns. Generic declarations cannot be <code>export</code> or <code>extern</code>.</li>
+<li>Fixed arrays support Copy elements; owning arrays are fixed-length values, not growable containers. The
+<code>Stack</code> library provides growable owned storage.</li>
+<li>Native Windows execution is unverified; Windows tests compile both targets and run binaries through
+Wine.</li>
+</ul>
+<h2 id="known-limits">Known limits<a class="heading-anchor" href="#known-limits" aria-label="Permalink to Known limits">#</a></h2>
+<p>The compiler does not have an intermediate representation or general register allocator; it lowers typed syntax directly to x86-64 with frame slots, function-wide register placement for hot scalar loop locals and eligible non-loop parameters/locals, and bounded inlining of small pure single-return functions. A callee-saved temporary-spill-across-calls prototype was measured and rejected because save/restore latency regressed <code>fib</code>. It has no DWARF debug info, Windows unwind metadata, or support for variadic native calls. Export signatures are limited to value scalars (<code>void</code>, <code>i32</code>, <code>i64</code>, <code>u32</code>, <code>u64</code>, <code>f32</code>, <code>f64</code>) and numeric-only structs by value; pointers, strings, buffers, enums, non-numeric structs, callbacks, <code>SONAME</code>, export forwarders, and init/shutdown exports are not supported yet.</p>
+<p>Interfaces and impls (issue #6, M1) support top-level <code>interface</code> declarations with required/default instance methods, optional <code>mut</code> receivers, optional redundant <code>public</code>, and supertraits; <code>impl Interface for Type</code> for concrete structs, scalar/payload enums, and concrete generic instances with visibility/orphan/coherence/contract checks; per-impl synthesized defaults with synthetic <code>Self</code>-bound checking; generic type-parameter bounds (<code>T: A + B</code>) checked against concrete instantiations; bound provenance across cloning/substitution; inherent-first concrete dot-call resolution, out-of-scope/ambiguity diagnostics, and <code>Interface.Method(receiver, ...)</code> UFCS; and static monomorphized dispatch to internal impl/default functions named by <code>interfaceImplLinkName</code> (<code>encodeConcreteTypeMangle(self) + "$tr" + len(qualifiedInterface) + ":" + qualifiedInterface + "$" + methodName</code>). New diagnostics are <code>E0222</code>–<code>E0234</code>; <code>E0210</code> is retired. Dynamic trait objects/vtables/fat pointers, interface-typed values, generic interfaces, generic/blanket/conditional impls, impls for builtins/<code>str</code>/<code>buffer</code>/interfaces, associated items/operators/conversions, and interface/impl methods with their own type parameters remain rejected/deferred with <code>E0234</code>/<code>E0227</code>/<code>E0508</code> as applicable (struct/enum generic methods' own parameters and bounds landed in issue #7, and interface/impl methods with their own type parameters use <code>E0508</code>), and M2 trait objects remain gated. Struct M1/M2a/M2b/M3.1 supports internal value structs with positional construction, fields, value copies/nesting, <code>in</code>/<code>ref</code> parameters, by-value parameters/returns (nested and <code>str</code> fields, recursion, copy isolation, platform aggregate ABI), numeric-only struct by-value C ABI exports and native <code>extern</code> by-value/pointer signatures, and instance methods with explicit/implicit <code>this</code>, read-only/<code>mut</code> receivers, nested-field receivers, visibility, and recursion. M3.2 adds payload-free C-like enums with nominal 4-byte discriminants, explicit/auto values, enum-typed locals/parameters/returns/fields/<code>in</code>/<code>ref</code> values, same-type <code>==</code>/<code>!=</code> and ternary, statement-level exhaustive <code>match</code> with multi-pattern arms, optional <code>else</code>, no fallthrough, arm scopes/drops/<code>alwaysReturns</code>, diagnostics <code>E0410</code>–<code>E0414</code>/<code>E0416</code>/<code>E0420</code>–<code>E0424</code>, and enum C ABI rejection. M3.3 adds payload enums (numeric/bool/<code>str</code>/struct/nested-payload-enum payload fields, <code>i32</code> tag at offset 0 plus aligned payload union with zeroed padding, positional by-value construction and zeroed unit variants), immutable by-value binding patterns for statement matches, match expressions returning scalar/<code>str</code>/struct/payload-enum values with nested matches and single scrutinee evaluation, guarded match arms (<code>Pattern if expr =&gt; ...</code>) with bool-only checks, guard-failure continuation, guarded-only non-exhaustiveness, and repurposed <code>else</code>-guard <code>E0434</code> plus parser <code>E0201</code>/<code>E0200</code>, diagnostics <code>E0426</code>–<code>E0434</code> and payload-enum operator/non-call member rejections, and conservative memory-class internal ABI for payload enums and containing structs; <code>E0425</code> is removed. Enum methods (issue #5) add methods declared inside scalar, payload, and generic enum bodies with hidden <code>Mode::In</code>/<code>Mode::Ref</code> <code>this</code> receivers, <code>match (this)</code> payload access, immutable bindings/guards reuse, whole-receiver <code>mut</code> assignment, visibility/collision diagnostics, and internal <code>Namespace.Enum$Method</code> symbols; generic enum methods use owner type parameters and optional own method type parameters in lazily cached per-concrete-enum clones with substituted signatures/bodies/patterns/guards (<code>E0506</code> for growing re-entrant instantiation; <code>E0508</code> only for interface/impl methods), and no enum layout, C ABI, ownership, view, or codegen changes. Generics add generic functions, value structs, payload-free enum type arguments, methods on concrete/generic structs and enums with owner and/or own type parameters, and generic payload enums with explicit <code>::&lt;...&gt;</code> arguments, conservative inference, cached concrete clones, collision-free internal mangling, diagnostics <code>E0501</code>–<code>E0508</code> (<code>E0508</code> interface/impl-only), generic-derived C ABI rejection, and M3.3-compatible payload layout, construction, match, and internal ABI rules. Buffer ownership is affine and move-only: call-site modes can be elided, internal <code>buffer</code>/<code>mut buffer</code> parameters own and drop their allocation, <code>drop x;</code> and mutable-owner reassignment release or replace owners, and flow analysis covers branches, loops, matches, short-circuit expressions, and pending argument borrows. Non-escaping local <code>in</code>/<code>ref</code> views for <code>buffer</code> and non-generic concrete value structs add inferred non-lexical loans, call reborrowing, escape/owned-use checks, <code>E0603</code>–<code>E0609</code>, one pointer slot per view, and no runtime/ABI changes. Still unsupported: byte slices (<code>slice</code> ranges/Gate 2B), returned views or borrows, field-level or generic-derived views, local view-of-view aliases, lifetime annotations, buffer ternary or match-expression results (<code>E0375</code>/<code>E0432</code>), owned buffer or array fields and generic containers, and user-defined destructors; native <code>extern</code> buffer parameters remain <code>in</code>/<code>ref</code> (<code>E0370</code>), and exported C ABI signatures remain buffer-free. Other unsupported items: guards on <code>else</code> (<code>E0434</code>), wildcard/nested/typed/modified binding forms, enum C interop, struct casts, non-numeric C struct fields, dynamic trait objects/vtables/fat pointers or interface-typed values (<code>E0234</code>), generic interfaces, generic/blanket impls, impls for builtins/<code>str</code>/<code>buffer</code>/interfaces, associated types/constants or operator/conversion traits, interface/impl methods with their own type parameters (<code>E0508</code>), const generics for arrays (tracked separately in issue #19), <code>void</code>/<code>buffer</code> type arguments or generic owned/<code>buffer</code> fields and containers (<code>Stack&lt;T&gt;</code>), and classes. <code>Option</code> and <code>Result</code> ship as opt-in library modules in <code>core</code> (no implicit prelude; their methods use owner type parameters only, and <code>Map</code>/<code>AndThen</code> remain out of scope for issue #16 M1 while own-parameter generic methods now exist) and add no compiler, layout, codegen, runtime, or C ABI changes; generic/enum C ABI restrictions remain unchanged. See <a href="https://github.com/DauphinDM/nife/blob/development/plans/README.md" target="_blank" rel="noopener noreferrer"><code>plans/README.md</code></a> for milestone notes and <a href="../../docs/reference/libraries.html"><code>lib/README.md</code></a> for the language and library reference.</p>
+<h2 id="limitations">Limitations<a class="heading-anchor" href="#limitations" aria-label="Permalink to Limitations">#</a></h2>
+<ul>
+<li>The ABI is scalar-only. There is no way to pass entity arrays, strings, buffers, structs, or callbacks across the boundary.</li>
+<li>The plugin exports only query functions. There is no init, tick, event, or shutdown entry point, so the gameplay state is a pure function of entity ID and time.</li>
+<li>The host is a standalone C# demo, not a Unity Editor project. Unity was not installed in the build environment; the P/Invoke wrapper above is the integration path, but Editor import and Play Mode behavior were not executed here.</li>
+<li>Rendering uses deprecated fixed-function OpenGL (matrix stack, <code>glBegin</code>/<code>glEnd</code>) for a dependency-free GL 2.1 compatibility context. It is not portable to OpenGL ES or a core profile.</li>
+<li>The interactive window is fixed at 960x600 and has no resize handling, text HUD, or asset pipeline.</li>
+<li><code>--test</code> verification is smoke-level: finite values, positive scale, color range, entity count, and motion. It does not validate gameplay balance or rendering output.</li>
+<li>Verified on Linux with native execution and an isolated Xvfb + Mesa software GL server. The Windows DLL was compiled, its export table checked, and all eight exports were called through a native Wine test loader; the C# host itself and the Wine/Windows rendering path were not run on a Windows desktop in this environment.</li>
+</ul>
+<h2 id="license-and-signing">License and signing<a class="heading-anchor" href="#license-and-signing" aria-label="Permalink to License and signing">#</a></h2>
+<p>The repository has no <code>LICENSE</code> file. <code>LicenseRef-Nife</code> is a metadata
+placeholder, not a license grant. Windows binaries are not code-signed.</p>
+          </article>
+
+          <nav class="page-nav" aria-label="Documentation pagination">
+<a class="page-nav-link page-nav-prev" href="../../docs/reference/readme.html" rel="prev"><span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg> Previous</span><strong>Full README</strong></a>
+<a class="page-nav-link page-nav-next" href="../../docs/examples.html" rel="next"><span>Next <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></span><strong>Examples</strong></a>
+</nav>
+        </main>
+
+        <aside class="docs-toc" aria-label="On this page">
+          <div class="toc-sticky">
+            <span class="toc-title">On this page</span>
+            <nav class="toc-list" aria-label="On this page">
+<a class="toc-link toc-l2" href="#limits">Limits</a>
+<a class="toc-link toc-l2" href="#known-limits">Known limits</a>
+<a class="toc-link toc-l2" href="#limitations">Limitations</a>
+<a class="toc-link toc-l2" href="#license-and-signing">License and signing</a>
+</nav>
+            <a class="toc-top" href="#top"><svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg> Back to top</a>
+          </div>
+        </aside>
+      </div>
+
+      <footer class="docs-footer">
+        <span>Nife docs · v0.8.4 · Generated from repository Markdown and <code>lib/catalog.json</code>.</span>
+        <span><a href="https://github.com/DauphinDM/nife/blob/development/README.md">README source</a> · <a href="https://github.com/DauphinDM/nife/issues">Report an issue</a> · <a href="../../docs/index.html#sources">All docs sources</a></span>
+      </footer>
+    </div>
+  </div>
+
+  <button class="back-to-top" type="button" data-back-to-top aria-label="Back to top" title="Back to top">
+    <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg>
+  </button>
+
+  <dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title">
+    <div class="search-box">
+      <h2 id="search-title" class="sr-only">Search documentation</h2>
+      <form class="search-form" role="search" data-search-form>
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <input type="search" data-search-input placeholder="Search Nife docs…" autocomplete="off" spellcheck="false" aria-label="Search documentation" aria-controls="search-results">
+        <button class="icon-btn search-close" type="button" data-search-close aria-label="Close search">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </form>
+      <div class="search-status" data-search-status aria-live="polite">Type to search every docs page.</div>
+      <ul class="search-results" id="search-results" data-search-results></ul>
+      <div class="search-footer">
+        <span><kbd>↑</kbd> <kbd>↓</kbd> navigate</span>
+        <span><kbd>Enter</kbd> open</span>
+        <span><kbd>Esc</kbd> close</span>
+        <span><kbd>/</kbd> open search</span>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="../../assets/js/site.js" defer></script>
+  <script src="../../assets/js/docs.js" defer></script>
+</body>
+</html>

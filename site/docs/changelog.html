@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Changelog · Nife Docs</title>
+  <meta name="description" content="Complete Nife release history: Unreleased changes and every tagged release through v0.8.4, including features, fixes, performance work and tests.">
+  <meta name="theme-color" content="#060911">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <script src="../assets/js/theme.js"></script>
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/docs.css">
+</head>
+<body class="docs-page" id="top" data-page="docs" data-page-id="changelog" data-root="../">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <svg class="icon-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+  <defs>
+    <linearGradient id="nife-grad" x1="2" y1="3" x2="28" y2="33" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4bdcff"/>
+      <stop offset="1" stop-color="#1677ff"/>
+    </linearGradient>
+  </defs>
+  <symbol id="i-logo" viewBox="0 0 36 36">
+    <rect x="2" y="3" width="8" height="8" rx="0.6" fill="url(#nife-grad)"/>
+    <path d="M2 17 16 3h8v30h-7V12h-2l-6 6v15H2Z" fill="url(#nife-grad)"/>
+  </symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5H6.5A2.5 2.5 0 0 0 4 21Z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4.5 18a9 9 0 1 1 15 0"/><path d="m12 14 4-5"/><circle cx="12" cy="14" r="1.5"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 8.5A2.5 2.5 0 0 0 7.2 21h9.6a2.5 2.5 0 0 0 2.2-3.5L14 9V3"/><path d="M7.5 15h9"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 4v4.5H8M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-layout" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.4 3 7.8 7.5 9.5 4.5-1.7 7.5-5.1 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 9-12h-7l1-8Z"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3Z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 15.2A8.5 8.5 0 0 1 8.8 4 8.5 8.5 0 1 0 20 15.2Z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.3-4.3-2.2-6-2.6m12 5v-3.6c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 3.1 5.6 3.4 5.6 3.4a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.8c0 4.5 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2.5 8.5 4.7v9.6L12 21.5l-8.5-4.7V7.2L12 2.5Z"/><path d="m3.5 7.2 8.5 4.7 8.5-4.7M12 11.9v9.6"/></symbol>
+</svg>
+
+
+  <header class="site-header docs-header">
+    <div class="container-wide header-inner">
+      <button class="icon-btn docs-menu-toggle nav-toggle" type="button" data-nav-toggle aria-controls="docs-sidebar" aria-expanded="false" aria-label="Open documentation navigation">
+        <svg class="icon nav-icon-open" aria-hidden="true"><use href="#i-menu"/></svg>
+        <svg class="icon nav-icon-close" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+      <a class="brand" href="../index.html" aria-label="Nife home">
+        <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><use href="#i-logo"/></svg>
+        <span class="brand-word">nife</span>
+      </a>
+      <span class="header-divider" aria-hidden="true"></span>
+      <a class="docs-header-title" href="../docs/index.html">Docs <span class="badge">v0.8.4</span></a>
+      <div class="header-spacer"></div>
+      <nav class="docs-top-nav" aria-label="Site">
+        <a href="../index.html">Home</a>
+        <a href="../index.html#download">Download</a>
+        <a href="../index.html#libraries">Libraries</a>
+        <a href="https://github.com/DauphinDM/nife">GitHub</a>
+      </nav>
+      <button class="docs-search-trigger" type="button" data-search-open aria-label="Search documentation" aria-haspopup="dialog">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <span>Search docs</span>
+        <kbd>/</kbd>
+      </button>
+      <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme" title="Toggle color theme">
+        <svg class="icon theme-icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+        <svg class="icon theme-icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="nav-backdrop" data-nav-close hidden></div>
+
+  <div class="docs-shell container-wide">
+    <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation">
+      <div class="sidebar-head">
+        <span class="sidebar-title">Documentation</span>
+        <span class="badge">v0.8.4</span>
+        <button class="icon-btn sidebar-close" type="button" data-nav-close aria-label="Close documentation navigation">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </div>
+      <nav class="sidebar-nav" aria-label="Docs sections">
+        <div class="sidebar-group"><span class="sidebar-label">Start here</span><ul>
+<li><a href="../docs/index.html">Docs Home</a></li>
+<li><a href="../docs/getting-started.html">Getting Started</a></li>
+</ul></div>
+<div class="sidebar-group"><span class="sidebar-label">Language</span><ul>
+<li><a href="../docs/language/index.html">Language Guide</a></li>
+<li><a href="../docs/language/built-ins.html">Built-ins</a></li>
+<li><a href="../docs/language/rules.html">Language Rules</a></li>
+</ul></div>
+<div class="sidebar-group"><span class="sidebar-label">Reference</span><ul>
+<li><a href="../docs/reference/libraries.html">Libraries &amp; API</a></li>
+<li><a href="../docs/reference/catalog.html">Library Catalog<span class="nav-count">48</span></a></li>
+<li><a href="../docs/reference/abi.html">Shared Libraries &amp; ABI</a></li>
+<li><a href="../docs/reference/readme.html">Full README</a></li>
+<li><a href="../docs/reference/limits.html">Limits &amp; Status</a></li>
+</ul></div>
+<div class="sidebar-group"><span class="sidebar-label">Guides</span><ul>
+<li><a href="../docs/examples.html">Examples<span class="nav-count">11</span></a></li>
+<li><a href="../docs/engine.html">Engine Plugin</a></li>
+<li><a href="../docs/cli.html">CLI</a></li>
+<li><a href="../docs/packaging.html">Packaging</a></li>
+<li><a href="../docs/packaging-linux.html">Linux Packaging</a></li>
+<li><a href="../docs/packaging-windows.html">Windows Packaging</a></li>
+<li><a href="../docs/release-guide.html">Release Guide</a></li>
+<li><a href="../docs/performance.html">Performance</a></li>
+</ul></div>
+<div class="sidebar-group"><span class="sidebar-label">Internals</span><ul>
+<li><a href="../docs/compiler.html">Compiler Source</a></li>
+<li><a href="../docs/testing.html">Testing</a></li>
+<li><a href="../docs/changelog.html" class="is-active" aria-current="page">Changelog</a></li>
+<li><a href="../docs/neat.html">Neat UI</a></li>
+<li><a href="../docs/shaders.html">Shaders</a></li>
+</ul></div>
+      </nav>
+      <div class="sidebar-foot">
+        <a href="https://github.com/DauphinDM/nife"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg> GitHub repository</a>
+        <a href="../index.html#download"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Download v0.8.4</a>
+      </div>
+    </aside>
+
+    <div class="docs-main">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="../index.html">Home</a></li>
+          <li><a href="../docs/index.html">Docs</a></li>
+          <li><span>Internals</span></li><li aria-current="page">Changelog</li>
+        </ol>
+      </nav>
+
+      <div class="docs-layout">
+        <main id="main-content" class="docs-content">
+          <header class="page-head">
+            <span class="eyebrow">Internals · Release history</span>
+            <h1>Changelog</h1>
+            <p class="page-lede">Complete Nife release history: Unreleased changes and every tagged release through v0.8.4, including features, fixes, performance work and tests.</p>
+            <div class="page-meta">
+              <span class="badge">Internals</span>
+              <a class="badge source-badge" href="https://github.com/DauphinDM/nife/blob/development/CHANGELOG.md" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg> CHANGELOG.md <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+            </div>
+          </header>
+
+          <details class="toc-mobile"><summary><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg> On this page <svg class="icon toc-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><nav aria-label="On this page">
+<a class="toc-link toc-l2" href="#unreleased">[Unreleased]</a>
+<a class="toc-link toc-l2" href="#0-8-4-2026-12-30">[0.8.4] - 2026-12-30</a>
+<a class="toc-link toc-l2" href="#0-8-3-2026-12-29">[0.8.3] - 2026-12-29</a>
+<a class="toc-link toc-l2" href="#0-8-1-2026-12-20">[0.8.1] - 2026-12-20</a>
+<a class="toc-link toc-l2" href="#0-8-0-2026-12-20">[0.8.0] - 2026-12-20</a>
+<a class="toc-link toc-l2" href="#0-7-0-2026-12-20">[0.7.0] - 2026-12-20</a>
+<a class="toc-link toc-l2" href="#0-6-2-2026-12-19">[0.6.2] - 2026-12-19</a>
+<a class="toc-link toc-l2" href="#0-6-1-2026-12-19">[0.6.1] - 2026-12-19</a>
+<a class="toc-link toc-l2" href="#0-6-0-2026-12-19">[0.6.0] - 2026-12-19</a>
+<a class="toc-link toc-l2" href="#0-5-0-2026-12-18">[0.5.0] - 2026-12-18</a>
+</nav></details>
+
+          <article class="prose">
+            <p>All notable changes to Nife are documented in this file. Each published
+release uses the matching section below as its GitHub release changelog,
+extracted by <code>packaging/release_notes.py</code>.</p>
+<h2 id="unreleased">[Unreleased]<a class="heading-anchor" href="#unreleased" aria-label="Permalink to [Unreleased]">#</a></h2>
+<h2 id="0-8-4-2026-12-30">[0.8.4] - 2026-12-30<a class="heading-anchor" href="#0-8-4-2026-12-30" aria-label="Permalink to [0.8.4] - 2026-12-30">#</a></h2>
+<h3 id="added">Added<a class="heading-anchor" href="#added" aria-label="Permalink to Added">#</a></h3>
+<ul>
+<li>Copy aggregate conditional expressions: <code>cond ? a : b</code> now produces Copy
+structs, Copy payload enums, and Copy fixed arrays (including nested arrays
+and array-literal branches with expected/opposite-side types). The condition
+evaluates once, only the selected branch runs, branches copy into a stack
+result temporary, and fields/elements/methods work on the result. Move
+aggregates report <code>E0703</code>, buffers keep <code>E0375</code>, void branches <code>E0314</code>, and
+delegates remain <code>E0337</code> (<code>aggregate_ternary.nife</code>,
+<code>ternary_move_struct</code>/<code>ternary_move_array</code>/<code>delegate_ternary</code> fixtures,
+<code>array_tests.cpp</code>, <code>payload_enum_tests.cpp</code>, docs/plan; retired
+<code>struct_ternary</code>/<code>enum_payload_ternary</code> E0337 fixtures).</li>
+<li>Built-in structural <code>==</code>/<code>!=</code> for matching Copy structs and Copy payload
+enums (and arrays/nested combinations): recursive field and payload-field
+comparison in declaration/variant order ignoring padding, payload tag
+dispatch, IEEE float semantics, <code>bool</code>/scalar-enum/<code>str</code> built-ins, and
+accessible user-defined operator precedence at every nominal type (<code>!=</code>
+uses explicit <code>Ne</code> then <code>Eq</code>; top-level <code>!=</code> still derives <code>!Eq</code>). Operands
+evaluate once left-to-right; generic/const-generic Copy struct instances,
+ternaries, and array literals work. Move aggregates keep <code>E0703</code>, mismatched
+types <code>E0310</code>, unsupported leaves such as delegates <code>E0313</code> once, and
+private/ambiguous operators <code>E0404</code>/<code>E0482</code>
+(<code>structural_equality.nife</code>,
+<code>struct_delegate_equality</code>/<code>array_equality_delegate_field</code>/<code>struct_equality_move</code>
+fixtures; retired <code>struct_equality</code>/<code>enum_payload_equality</code>/
+<code>array_equality_struct</code>/<code>array_equality_payload_enum</code>/
+<code>array_equality_operator_missing</code>; unit/operator tests, docs/plan).</li>
+<li>Structural <code>==</code>/<code>!=</code> equality for matching Copy fixed arrays: numeric
+(including IEEE float NaN/±0 semantics), <code>bool</code>, scalar enum, <code>str</code> content
+equality, nested arrays, and array literals on either side of a comparison.
+Operands evaluate once left-to-right and elements compare in loops with
+early mismatch exit; Move arrays keep <code>E0703</code>, unsupported elements such as
+delegates <code>E0313</code>, and mismatched types/lengths <code>E0310</code> (<code>array_equality.nife</code>,
+<code>array_equality_move</code>/<code>array_equality_delegate_field</code>/<code>array_equality_mismatch</code>
+fixtures, <code>array_tests.cpp</code>, docs/plan; retired <code>array_equality.nife</code>
+rejection fixture).</li>
+<li>User-defined equality operators for Copy struct and payload-enum elements
+take precedence in array and structural equality: <code>==</code> resolves
+<code>operator ==</code>, <code>!=</code> uses explicit <code>operator !=</code> when present and otherwise
+<code>operator ==</code>, matching operator import/privacy/ambiguity lookup (<code>E0404</code>,
+<code>E0482</code>) with structural fallback when absent. Element operators run per
+compared element in nested arrays/structs and loops, and array-literal
+operands on either side work even when user-defined equality operators exist
+in the program (<code>array_equality_operators.nife</code>, <code>array_tests.cpp</code>,
+<code>operator_tests.cpp</code>, docs/plan; retired <code>array_equality_operator_missing</code>
+fixture).</li>
+<li>Inline constant-expression arguments in const generic positions:
+<code>F::&lt;2 + 3&gt;()</code>, <code>Buf&lt;Base * 2 + 1&gt;</code>, <code>Add::&lt;N + 1&gt;()</code>,
+<code>(2 + 3) * 4</code>, unary <code>+ - ~</code>, binary <code>+ - * / % &amp; | ^ &lt;&lt;</code>,
+named/local/qualified constants, generic template bodies, method calls,
+enum/struct type arguments, and type lookahead for declarations. Expressions
+evaluate through the constant evaluator (E0901 on invalid/nonconstant/
+type/overflow errors); non-invertible expression patterns require explicit
+args (E0902) and concrete expression patterns are type-checked
+(<code>const_generic_expressions.nife</code>, 7 <code>const_generic_expr_*</code> fixtures,
+<code>generics_tests.cpp</code>, docs/plan).</li>
+</ul>
+<h2 id="0-8-3-2026-12-29">[0.8.3] - 2026-12-29<a class="heading-anchor" href="#0-8-3-2026-12-29" aria-label="Permalink to [0.8.3] - 2026-12-29">#</a></h2>
+<h3 id="fixed">Fixed<a class="heading-anchor" href="#fixed" aria-label="Permalink to Fixed">#</a></h3>
+<ul>
+<li>Release and nightly Arch workflows install <code>gcc-libs</code> explicitly so
+<code>makepkg</code> dependency validation succeeds in the <code>archlinux:base-devel</code>
+container.</li>
+<li>Arch packaging builds clear host <code>CFLAGS</code>/<code>CXXFLAGS</code>/<code>CPPFLAGS</code>/<code>LDFLAGS</code> for
+the MinGW WebView2 cross-build, so <code>makepkg</code> linker flags no longer break the
+Windows helper configure step.</li>
+<li>The MinGW <code>neatui.dll</code> is stripped before staging, removing debug sections
+from every app and release that bundles the Neat helper.</li>
+<li>Native Neat rendering: layout follows window resizes and text updates, text is
+measured with real font metrics, <code>&lt;divider&gt;</code> and <code>&lt;progress&gt;</code> fills draw,
+disabled styling clears when a control is enabled, and <code>class</code>/<code>visible</code>
+commands no longer recreate controls (focus, caret, and scroll survive).</li>
+<li>Native Neat checkbox <code>change</code> events report the actual state instead of always
+<code>true</code>.</li>
+<li>Win32 Neat: <code>&lt;scroll&gt;</code> containers clip and scroll, controls follow the
+stylesheet, and fonts match CSS pixel sizes.</li>
+</ul>
+<h3 id="changed">Changed<a class="heading-anchor" href="#changed" aria-label="Permalink to Changed">#</a></h3>
+<ul>
+<li>The Nife Installation Manager (<code>manager/</code>, <code>manager-native/</code>, <code>native/installer/</code>, <code>libnifeinstall</code>, manager packaging/tests) moved to the separate <a href="https://github.com/DauphinDM/nife-installation-manager" target="_blank" rel="noopener noreferrer">DauphinDM/nife-installation-manager</a> repository. Nife releases no longer build or publish the Installation Manager AppImage or Windows manager/setup.</li>
+</ul>
+<h3 id="added-2">Added<a class="heading-anchor" href="#added-2" aria-label="Permalink to Added">#</a></h3>
+<ul>
+<li>Open-ended integer range patterns: <code>..=end</code> (inclusive upper), <code>..end</code>
+(exclusive upper), and <code>start..</code> (lower bound), with literal, named-constant,
+and local-constant endpoints, nested/or/guard support, signed/unsigned
+width comparisons, full-domain catch-all coverage, empty/<code>E0440</code> open-form
+validation, and interval overlap <code>E0422</code> detection. Retired the old
+<code>range_pattern_open_start</code> rejection fixture; added <code>range_pattern_open_both</code>/
+<code>_open_exclusive_missing_end</code>/<code>_open_overlap</code>/<code>_open_end_overlap</code>/
+<code>_open_negative_unsigned</code> fixtures and extended <code>range_patterns.nife</code> +
+<code>pattern_match_tests.cpp</code> (docs/plan).</li>
+<li>Block-scoped local constants (<code>const i32 N = 3;</code> inside functions,
+methods, and blocks): evaluated through the existing constant evaluator with
+earlier local/global constants in scope, materialized as typed literals in
+runtime expressions, match guards, range endpoints, array lengths, and
+repeat counts, with no storage/slot/symbol. Supports the same numeric/bool/
+str types and expressions as top-level constants, shadows top-level
+constants, reports <code>E0461</code>/<code>E0463</code>/<code>E0304</code>/<code>E0460</code> for invalid initializers/
+types/redefinition/missing initializers, and <code>E0467</code> for assigning/
+borrowing/dropping; <code>const</code> directly inside struct/enum bodies stays <code>E0460</code>
+(<code>tests/cases/local_constants.nife</code>, 7 <code>const_local_*</code> fixtures,
+<code>const_nested_function</code> retired, <code>const_eval_tests.cpp</code>, docs/plan).</li>
+<li>Named constant endpoints in integer range patterns (<code>Cfg.Lo..=Cfg.Hi</code>,
+mixed literal/constant bounds, in-scope constant names), type-checked
+exactly against the scrutinee (<code>E0310</code> wrong type, <code>E0465</code>/<code>E0332</code>
+unknown/private/ambiguous, <code>E0440</code> empty constant range, <code>E0422</code> constant/
+range overlap). Fixed exclusive-range overlap tracking so adjacent ranges
+like <code>0..2</code> and <code>2..4</code> are disjoint
+(<code>tests/cases/range_patterns.nife</code>, <code>range_pattern_unknown_constant</code>/
+<code>_wrong_constant_type</code>/<code>_constant_empty</code>/<code>_constant_overlap</code> fixtures,
+<code>pattern_match_tests.cpp</code>).</li>
+<li>Integer range patterns in <code>match</code>: inclusive <code>low..=high</code> and exclusive
+<code>low..high</code> over <code>i32</code>/<code>i64</code>/<code>u32</code>/<code>u64</code> literal endpoints (negative bounds
+on signed types), usable top-level, in or-patterns, match expressions, guards,
+and nested payload/struct subpatterns. Endpoints use literal signedness/
+width checks (<code>E0310</code>/<code>E0302</code>); empty ranges (<code>5..=4</code>, <code>5..5</code>), bool/string
+ranges, and open-ended forms report <code>E0440</code>; overlapping literals/ranges in
+reachable arms report <code>E0422</code>; full-width signed/unsigned comparisons emit
+at the scrutinee width (<code>tests/cases/range_patterns.nife</code>, 9
+<code>range_pattern_*</code> compile-fail fixtures, extended <code>pattern_match_tests.cpp</code>,
+docs/plan). Lexer emits <code>..</code>/<code>..=</code> without treating <code>1..=2</code> as a malformed
+float literal.</li>
+<li>Const generic parameters for fixed-array lengths (issue #19 first slice):
+<code>const N: i32</code> on generic functions, structs, enums, and struct/enum methods,
+including own method const parameters (<code>Size&lt;const N: i32&gt;</code>, <code>Pair&lt;T,
+const N: i32&gt;</code>, <code>Vec&lt;const N: i32&gt;</code>, <code>Repeat&lt;const M: i32&gt;</code>). Const values
+substitute as <code>i32</code> literals in array lengths/repeat counts, local types,
+constant expressions, and runtime expressions; explicit arguments accept
+integer/negative literals, named <code>i32</code> constants, and enclosing const
+parameter references (<code>F::&lt;4&gt;</code>, <code>F::&lt;-2&gt;</code>, <code>F::&lt;K&gt;</code>, <code>Buf&lt;3&gt;</code>,
+<code>Vec::&lt;3&gt;.Empty</code>, <code>Pair&lt;str, 3&gt;</code>), and <code>[T; N]</code> patterns infer <code>N</code> from
+concrete argument/field/payload array lengths. Kind-tagged <code>K&lt;u32&gt;:</code> mangling
+and specialization keys distinguish values (<code>K4:</code>, <code>K4294967295:</code>); new
+diagnostics <code>E0900</code> (bad declaration/kind/bounds), <code>E0901</code> (bad explicit/
+inferred argument), <code>E0902</code> (unbound/non-invertible inference), <code>E0903</code>
+(conflicting inference); recursion checks include const tuples (<code>E0506</code>) and
+C ABI generic rejection is unchanged (<code>E0507</code>)
+(<code>tests/cases/const_generics.nife</code>, 14 <code>const_generic_*</code> compile-fail
+fixtures, extended <code>generics_tests.cpp</code>, docs/plan).</li>
+<li>Built-in compound assignments on numeric struct fields and fixed-array
+elements (<code>p.X += 1</code>, nested members, <code>p.Arr[i] &lt;&lt;= 1</code>, <code>grid[r][c] *= 2</code>,
+<code>inners[1].V += 5</code>, <code>this.X += d</code>). The place base/index is evaluated once
+with one bounds check, the old value is read before the RHS, and the result
+is stored to the saved address; bitwise/shift forms stay integer-only and
+reject float/bool places with <code>E0323</code>. User-defined compound operators keep
+their pure-field/local rules, compound buffer indexing keeps <code>E0325</code>, and
+<code>opSpelling</code> now formats compound tokens (<code>tests/cases/compound_place_assignment.nife</code>,
+<code>compound_field_*</code>/<code>compound_index_*</code>/<code>buffer_compound</code> fixtures, updated
+<code>array_tests.cpp</code>).</li>
+<li>Interface-qualified UFCS calls accept Copy rvalue receivers for read-only
+interface methods (<code>Named.Score(MakeP(1))</code>, side-effecting receiver
+evaluated once), sharing the rvalue receiver temporary path. <code>mut</code> interface
+methods on rvalues and owned rvalue receivers keep <code>E0406</code>
+(<code>tests/compile_fail/interface_qualified_rvalue_mut.nife</code>,
+<code>interface_qualified_owned_rvalue.nife</code>; extended
+<code>tests/cases/rvalue_method_receivers.nife</code> and <code>interface_tests.cpp</code>).</li>
+<li>Read-only method receivers on Copy rvalues for structs, scalar/payload/generic
+enums, generic methods, and interface impl dot calls (<code>Make().Get()</code>,
+<code>P(5).Sum()</code>, <code>Color.Red.Code()</code>, <code>Result.Ok(1).Code()</code>,
+<code>Maybe::&lt;i32&gt;.Some(8).UnwrapOr(0)</code>, nested result chains). The receiver
+temporary is evaluated once and passed by read-only pointer; <code>mut</code> methods on
+rvalues, owned/Move rvalue receivers, and type-qualified calls keep <code>E0406</code>
+(<code>tests/cases/rvalue_method_receivers.nife</code>, updated
+<code>method_receiver_rvalue_mut</code>/<code>enum_method_rvalue_mut</code>/
+<code>interface_rvalue_receiver_mut</code>/generic fixtures and unit tests).</li>
+<li>Field reads on Copy struct rvalues (<code>Make().Y</code>, nested <code>MakeLine(1).B.X</code>,
+constructor/method/match results, generic constructors), evaluating the base
+once; owned/Move rvalue bases still report <code>E0328</code>, temporary field
+assignment/borrows keep <code>E0322</code>/<code>E0361</code>, and rvalue method receivers keep
+<code>E0406</code> (<code>tests/cases/rvalue_field_reads.nife</code>,
+<code>struct_member_rvalue_owned</code>/<code>_assign</code>/<code>_borrow</code> fixtures).</li>
+<li>Compile-time constant expressions in fixed-array type lengths (<code>[T; N]</code>,
+<code>[T; Base * 2 + 1]</code>, nested/generic/field/parameter arrays) and array repeat
+counts (<code>[value; N]</code>), resolved in declaration context with <code>E0700</code>/<code>E0701</code>
+on invalid or non-positive counts (<code>tests/cases/array_constant_lengths.nife</code>,
+new <code>array_length_*</code>/<code>array_repeat_*</code> fixtures; the old literal-only
+<code>array_length_expr</code> rejection fixture is removed).</li>
+<li>String literal and qualified string-constant patterns for <code>str</code> scalar
+<code>match</code> scrutinees, compared with <code>Str.Equal</code>; duplicate decoded strings and
+non-exhaustive <code>str</code> matches report <code>E0422</code>/<code>E0423</code>, and string literal
+patterns on non-<code>str</code> scalars report <code>E0310</code>
+(<code>tests/cases/string_match_patterns.nife</code>, six <code>str_match_*</code> fixtures).</li>
+<li>Scalar <code>match</code> patterns: <code>match</code> accepts <code>i32</code>, <code>i64</code>, <code>u32</code>, <code>u64</code>, and
+<code>bool</code> scrutinees with integer literals (including negatives), <code>true</code>/<code>false</code>,
+qualified constant patterns, or-patterns, guards, bindings, <code>_</code>, <code>else</code>, and
+literal subpatterns inside payload/struct patterns. <code>true</code> plus <code>false</code>
+covers <code>bool</code>; duplicate literals and non-exhaustive scalar matches report
+<code>E0422</code>/<code>E0423</code> (<code>tests/cases/scalar_match_patterns.nife</code>, eight
+<code>scalar_match_*</code>/<code>match_scrutinee_f64</code> fixtures).</li>
+<li>Post-tested <code>do { ... } while (cond);</code> loops: the block body runs at least
+once, <code>continue</code> jumps to the condition check, <code>break</code> exits without checking
+the condition, body locals stay out of the condition scope, and <code>do</code> remains
+a contextual identifier. Ownership flow covers the backedge, and
+<code>alwaysReturns</code> recognizes returning bodies (<code>tests/cases/do_while.nife</code>,
+four <code>tests/compile_fail/do_while_*.nife</code> fixtures).</li>
+<li>Enum variant discriminants accept any <code>i32</code> compile-time constant expression
+(named, qualified, and imported constants, arithmetic/shift/bitwise/ternary
+and numeric-cast expressions) instead of only integer literals. Duplicate
+values, non-i32/non-constant expressions, and overflow keep <code>E0414</code>;
+payload and generic enum templates resolve before instantiation
+(<code>tests/cases/enum_constants.nife</code>, seven <code>tests/compile_fail/enum_const_*.nife</code>).</li>
+<li>C-style <code>for</code> loops: <code>for (init; cond; step) body</code> with optional declaration
+or expression initializer, optional boolean condition (empty means true),
+optional step expression, loop-scoped initializer, <code>continue</code> running the
+step, and <code>break</code> leaving without it. Contextual <code>for</code> keeps <code>impl ... for</code>
+and identifiers intact; ownership flow, generic cloning, closures, guards,
+owned buffers, and both targets are covered (<code>tests/cases/for_loops.nife</code>,
+five <code>tests/compile_fail/for_*.nife</code> diagnostics).</li>
+<li>Native Neat: <code>detail</code> secondary text on buttons and checkboxes (attribute and
+<code>update</code> field), checkbox <code>label-width</code>, <code>text-align</code> on buttons,
+<code>accent-color</code>, <code>detail-color</code>, <code>align-self</code>, and transparent borders.</li>
+<li>Nife.WebFrame ABI v3 window controls and custom title bars: <code>nifeweb.h</code>
+bumps <code>NIFEWEB_ABI_VERSION</code> to <code>3</code> and adds seven <code>nifeweb_window_*</code> exports
+(<code>set_decorations</code>, <code>set_title</code>, <code>minimize</code>, <code>toggle_maximize</code>, <code>begin_move</code>,
+<code>request_close</code>, <code>begin_resize</code>) on Linux WebKitGTK/GTK 3 and Windows
+WebView2/Win32, with matching <code>lib/WebFrame.nife</code> wrappers (<code>SetDecorations</code>,
+<code>SetTitle</code>, <code>Minimize</code>, <code>ToggleMaximize</code>, <code>BeginMove</code>, <code>RequestClose</code>,
+<code>BeginResize</code>) and <code>Open</code> now requiring ABI 3 (<code>Close</code> remains destroy). Linux
+uses GTK window APIs and root-pointer move/resize drags; Windows preserves the
+resizable frame while removing the caption, handles <code>WM_NCCALCSIZE</code>, and uses
+native move/resize hit-test drags with WebView2 bounds kept in sync. Both
+helpers inject <code>window.nife.window</code> (<code>minimize</code>, <code>maximize</code>, <code>toggleMaximize</code>,
+<code>restore</code>, <code>close</code>, <code>drag</code>, <code>resize(edge)</code>) over reserved
+<code>__nife_window:&lt;action&gt;</code> messages intercepted before the host message queue.
+Tests cover ABI exports, invalid handles/args, Nife wrapper probes, reserved
+message interception, and isolated-Xvfb title/decorations/request-close/JS
+close behavior; see <code>plans/webframe-window-controls.md</code>.</li>
+<li>String byte/Unicode escapes: string literals now accept <code>\xNN</code> byte escapes and <code>\uNNNN</code> / <code>\u{H...}</code> Unicode scalar escapes encoded as UTF-8, rejecting malformed values, surrogates, out-of-range code points, and NUL with <code>E0105</code>/<code>E0106</code> (<code>plans/string-unicode-escapes.md</code>).</li>
+<li>Compound bitwise/shift assignments: <code>&amp;=</code>, <code>|=</code>, <code>^=</code>, <code>&lt;&lt;=</code>, and <code>&gt;&gt;=</code> are now lexical tokens, parsed as right-associative assignments, accepted for integer variables (floats report <code>E0323</code>) and user-defined <code>BitAnd</code>/<code>BitOr</code>/<code>BitXor</code>/<code>Shl</code>/<code>Shr</code> operators on Copy nominal places, and lowered through the existing compound-assignment/bitwise codegen paths. Tests cover i32/u32/i64/u64/custom operators and float/mismatch diagnostics (<code>plans/compound-bitwise-assign.md</code>).</li>
+<li>Native Neat UI runtime: <code>Neat</code> is now an optional native XML/CSS UI toolkit with no Nife dependency on <code>WebFrame</code> and no <code>.nwap</code> packs. <code>lib/Neat.nife</code> binds the staged <code>libneatui.so</code>/<code>neatui.dll</code> helper directly (ABI prefix <code>neatui_</code>, event/message framing preserved); <code>Neat.Run</code>/<code>Open</code> take markup and stylesheet paths and helper parsing/rendering happens at runtime. Linux uses GTK 3 controls and the shared flex/grid/CSS engine; Windows uses Win32 controls/GDI. Optional <code>&lt;webview&gt;</code>/<code>&lt;webframe&gt;</code> markup embeds WebKitGTK on Linux or WebView2 on Windows without importing <code>WebFrame</code>; core layout/controls use no web engine. <code>lib/catalog.json</code> lists <code>Neat</code> with no requires; <code>cmake/Neat.cmake</code> builds/stages the helper; <code>nifec</code> stages <code>libneatui.so</code>/<code>neatui.dll</code> and WebView2 sidecars for <code>neatui.dll</code>. WebFrame XML sidecar resolution is reverted and WebFrame remains a separate library. <code>tests/neat.py</code>, <code>tests/neat_runtime.py</code>, and <code>library_driver.py</code> cover native helper staging/install and runtime commands/embedded views.</li>
+<li>Capturing closures (issue #16 M8, <code>plans/closures.md</code>): reuse delegate
+function literals and expected types with by-value stack-environment capture
+of Copy scalars/bools/enums/arrays/structs, lexical capture layout, persistent
+creating-frame environment slots, hidden-environment closure functions with
+internal <code>EnvLoad</code> reads, delegate-call environment pointer staging, and
+provenance/escape analysis through branches, loops, and matches. Capturing
+delegates may be invoked locally, copied between local delegate slots, and
+passed/forwarded through <code>in delegate</code> parameters, with synchronous recursion
+through mutable local delegate slots supported. Diagnostics <code>E0710</code>–<code>E0713</code>
+reject unsupported/this/field/by-reference captures (<code>E0710</code>), mutation or
+borrowing of captured snapshots and unresolved capture names (<code>E0712</code>), and
+escaping/captured-again/in-parameter copies (<code>E0711</code>/<code>E0713</code>); <code>E0705</code> is
+retired for captures. No heap allocation, GC, runtime, C ABI, layout, or new
+binary fixup changes; heap/escaping closures and mutable captures remain out
+of scope.</li>
+<li>User-defined operators and explicit conversions (issue #16 M7,
+<code>plans/operators.md</code>): top-level contextual <code>operator</code> declarations for binary
+and unary selectors plus <code>operator as</code> conversions, validated operand/return
+shapes and nominal eligibility, exact-type lookup across current namespace and
+whole-namespace imports with current-namespace precedence, built-in semantics
+preserved for numeric/string/bool/scalar-enum operations, deterministic
+internal <code>$op$</code> call symbols, <code>!=</code> derivation from <code>==</code>, single-evaluation
+compound assignment for Copy nominal locals and pure field chains, explicit
+conversion lookup with built-in numeric cast precedence, and diagnostics
+<code>E0480</code>–<code>E0483</code> plus reused <code>E0404</code>/<code>E0310</code>/<code>E0315</code>/<code>E0703</code>. Operators are
+internal-only (no entry-point/export/shared-export/C ABI surface), work in
+generic clones and normal reachability, and introduce no layout, ABI, runtime,
+or codegen changes; generic operators, operator traits, and implicit
+conversions remain unsupported.</li>
+<li>Delegates and non-capturing closures (issue #16 M6, <code>plans/delegates.md</code>):
+top-level nominal <code>delegate</code> declarations, 16-byte Copy delegate aggregates
+with hidden-environment thunks for function references, non-capturing
+function literals with expected delegate types, delegate locals/parameters/
+returns/struct fields/calls, indirect <code>callReg</code> lowering, reachability and
+shared-export isolation, and diagnostics <code>E0700</code>–<code>E0705</code>. Delegates are
+rejected in generic type arguments, enum payloads, arrays, constants, views,
+<code>ref</code> parameters, and C ABI boundaries; captures remain M8.</li>
+<li>Module imports (issue #16 M5, <code>plans/module-imports.md</code>): selective imports
+(<code>using Path.IsAbsolute;</code>, <code>using Option.Option;</code>) and namespace aliases
+(<code>using Math as M;</code>) alongside existing whole-namespace <code>using</code>; context-free
+file-local import resolution in sema with current-namespace-first precedence,
+whole-before-selective lookup, alias-qualified types/calls/enum paths/constants,
+cross-file private rules, and diagnostics <code>E0470</code>–<code>E0474</code>. Library loading
+now queues the first path segment as the module root and skips alias roots,
+preserving <code>--lib</code>/<code>--lib-dir</code> and transitive loading. Generic clones, methods,
+interfaces, impls, and constants copy resolved imports; emitted symbols,
+layout, ABI, and runtime are unchanged.</li>
+<li>Compile-time constants (issue #16 M4, <code>plans/compile-time-constants.md</code>):
+top-level <code>public</code>/<code>private</code> <code>const</code> declarations for numeric scalars, <code>bool</code>,
+and <code>str</code>; dependency-ordered evaluation with forward references across files,
+typed literal substitution with no runtime storage/symbols/ABI change,
+constant expressions with wrapping integer arithmetic, IEEE floats, runtime-
+matching numeric casts, and string equality. New diagnostics <code>E0460</code>–<code>E0467</code>
+cover declaration shape/modifiers, non-constant expressions, arithmetic traps,
+unsupported types, duplicate/conflicting names, unknown/private references,
+cycles, and storage/borrow/drop places. <code>const</code> remains a valid identifier
+elsewhere; enum discriminants, patterns, array lengths, and const generics
+remain unchanged.</li>
+<li>WebFrame completion (issue #11): native Windows WebView2 backend with a pinned
+SDK loader/license staged beside <code>nifeweb.dll</code> (system Evergreen runtime,
+no bundled browser), schema-generated typed JS↔Nife commands/events and
+binary payloads with explicit capability grants (<code>tools/webframe_bridge</code>),
+portable Linux/Windows app bundler (<code>packaging/webframe</code>), and matched Linux
+benchmarks against Tauri and Electron (<code>benchmarks/webframe</code>). Both manager
+UIs now share <code>manager/manager.nife</code>, <code>manager.nwap</code>, and the web assets;
+Windows setup deploys the Nife host plus worker, WebFrame, and WebView2
+loader/license sidecars in both installation scopes. Native Windows CI
+smoke-tests the WebView2 framework and shared manager; Linux AppImage
+click-through and full default CTest pass.</li>
+<li>Use <code>try</code> to extract <code>Some</code> or <code>Ok</code> and return early on <code>None</code> or <code>Err</code>, including inside generic functions and methods.</li>
+<li>Generic methods with independent own type parameters (issue #7,
+<code>plans/generic-methods.md</code>): methods on concrete and generic structs and on
+scalar, payload, and generic enums may declare their own type-parameter list
+(with #6 inline interface bounds <code>U: A + B</code>) alongside owner parameters; the
+hidden receiver/<code>this</code> stays owner-only and own parameters flow through
+return types, explicit parameters, bodies, locals, nested generic types,
+casts, constructors, enum constructions, patterns, bindings, and guards.
+Owner+method bindings substitute together in one clone with concrete owner
+metadata preserved. Calls resolve receiver-first: explicit
+<code>value.Method::&lt;A, B&gt;(...)</code> covers the full own list, while omitted arguments
+infer own parameters only from explicit value arguments via structural
+unification (no return/assignment inference), preserving literal adaptation
+for concrete expected positions. Reused diagnostics cover <code>E0501</code>
+own-parameter validation/shadowing, <code>E0502</code> wrong/partial/extra/unexpected
+method type arguments, <code>E0503</code> invalid <code>void</code>/<code>buffer</code>/unresolved arguments,
+<code>E0504</code>/<code>E0505</code> missing/conflicting inference, <code>E0506</code> growing recursion,
+<code>E0507</code> generic C ABI boundaries, and <code>E0230</code>/<code>E0231</code> bound
+obligations/ambiguity; <code>E0508</code> now applies only to interface/impl methods.
+Composite owner+method specialization caching lazily checks and emits only
+used clones, same-key recursion reuses the in-progress clone, and boundary
+provenance survives combined cloning so bounded owner/own calls dispatch
+through declared interfaces rather than same-named concrete methods. Link
+names stay unchanged for methods without own parameters and append
+<code>$mg&lt;count&gt;$&lt;encodedArgs&gt;</code> otherwise (<code>Player$Describe$mg1$L</code>,
+<code>Box$g1$I$Convert$mg1$L</code>, <code>N.Option$g1$I$Map$mg1$S</code>); every specialization
+is an internal method excluded from <code>Main</code>/exports/shared exports/inlining
+and emitted once only when reachable. No vtables, fat pointers, heap
+metadata, layout/discriminant/field-offset, ownership/view, or runtime ABI
+changes are added; concrete receiver/argument/aggregate/payload-enum ABI
+paths are reused unchanged on Linux and Windows. Const generics for arrays
+remain an explicit follow-on tracked separately in issue #19. Integrated
+review fixes for bound provenance through local views and constructed
+generic enum/struct values landed in <code>f111036</code>, adding the runtime regression
+<code>tests/cases/generic_methods_provenance.nife</code> (exit 42); issue #7 merged in
+<code>4171474</code>, with full merged verification on <code>1d0608d</code> (before those fixes)
+and post-fix targeted checks recorded under Tests.</li>
+<li>Opt-in <code>Option</code> and <code>Result</code> library modules (issue #16,
+<code>plans/language-expressiveness.md</code> M1): <code>lib/Option.nife</code> and
+<code>lib/Result.nife</code> in a new <code>core</code> catalog group (46 modules, 9 groups)
+provide public generic payload enums <code>Option&lt;T&gt; { None, Some(T) }</code> and
+<code>Result&lt;T, E&gt; { Ok(T), Err(E) }</code>. Public methods use only owner type
+parameters: <code>IsSome()</code>, <code>IsNone()</code>, <code>UnwrapOr(T fallback)</code>; <code>IsOk()</code>,
+<code>IsErr()</code>, <code>UnwrapOr(T fallback)</code>, <code>ErrOr(E fallback)</code>. Explicit <code>::&lt;...&gt;</code>
+and inferred construction, <code>match</code> binding, nested
+<code>Option&lt;Result&lt;...&gt;&gt;</code>, and cross-namespace use reuse existing generic
+enum/method and layout paths. No implicit prelude is added; a local
+<code>Option</code>/<code>Result</code> declaration shadows the imported module unqualified
+while <code>Option.Option</code>/<code>Result.Result</code> qualified paths stay reachable.
+<code>Map</code>/<code>AndThen</code> remain out of scope for issue #16 M1 and are not added;
+own-parameter generic methods now exist via issue #7 and do not block them,
+and <code>E0508</code> is no longer the reason they are absent. <code>void</code>/<code>buffer</code> type
+arguments (<code>E0503</code>) and generic/enum C ABI restrictions (<code>E0507</code>/<code>E0391</code>/
+<code>E0393</code>/<code>E0385</code>) are unchanged. No compiler source, codegen, layout, runtime,
+diagnostics, or ABI changes are added.</li>
+<li>Windows installer library picker groups (issue #18): the installer now
+renders catalog groups and module rows dynamically instead of the fixed 8×6
+picker grid, so the current 46-module/9-group catalog and future groups fit
+without a cap (merged <code>1a99cfc</code>, <code>112eb94</code>). The builder still rejects
+duplicate modules, unknown dependencies, cycles, and namespace mismatches;
+<code>tests/windows_installer.py</code> covers the current catalog plus synthetic
+nine-group/six-module and ten-group/seven-module catalogs. Legacy releases,
+their catalogs, and component IDs are unchanged.</li>
+<li>Interfaces, impls, and type-parameter bounds (issue #6,
+<code>plans/traits-interfaces.md</code>): top-level <code>interface</code> declarations with
+required/default instance methods, optional redundant <code>public</code>, optional
+<code>mut</code> (<code>Ref</code>) receivers, and supertraits; <code>impl Interface for Type</code> for
+scalar/payload enums, structs, and concrete generic instances with namespace
+visibility, target/orphan, canonical duplicate-coherence, contract, and
+explicit supertrait-impl checks (<code>E0227</code>–<code>E0229</code>); per-impl synthesized
+defaults checked with a synthetic <code>Self</code> bound (overrides/recursion resolve
+to concrete impls; no concrete field/inherent/enum-payload leakage); generic
+bounds <code>T: Interface</code> / <code>T: A + B</code> on functions/structs/enums/owner methods
+with concrete instantiation obligations including transitive supertraits
+(<code>E0230</code>), forward-order pending checks, and per-parameter/local/field/enum
+binding provenance preserved through cloning/substitution so bound dispatch
+follows interface identity; inherent-first concrete dot-call resolution,
+out-of-scope/ambiguity diagnostics, and <code>Interface.Method(receiver, ...)</code>
+UFCS; diagnostics <code>E0222</code>–<code>E0234</code> with <code>E0210</code> retired (nested declarations
+<code>E0222</code>, malformed interface/impl declarations <code>E0223</code>, duplicate/cross-kind
+name collisions <code>E0224</code>, unknown/ambiguous interfaces <code>E0225</code>,
+non-interface/duplicate/cyclic constraints <code>E0226</code>, invalid/orphan targets
+<code>E0227</code>, duplicate impls <code>E0228</code>, contract mismatches <code>E0229</code>, missing
+bounds <code>E0230</code>, ambiguous dot-calls/bounds <code>E0231</code>, out-of-scope interface
+methods <code>E0232</code>, invalid UFCS calls <code>E0233</code>, and gated generic
+interface/impl/interface-as-value uses <code>E0234</code>). Dispatch is static through
+monomorphization to internal impl/default functions with link names
+<code>encodeConcreteTypeMangle(self) + "$tr" + len(qualifiedInterface) + ":" +
+qualifiedInterface + "$" + methodName</code> (for example <code>T7:CG.Used0:$tr4:CG.I$F</code>
+or <code>T6:CG.Box1:I$tr4:CG.I$F</code>), emitted once only when reachable from <code>Main</code>
+or an export and never exported. There are no interface values, vtables, fat
+pointers, heap allocation, layout/C ABI changes, WebFrame/native-helper
+changes, or new codegen paths; receiver/borrow/ownership/view and C ABI
+rules reuse existing diagnostics, numeric-only structs with impls keep the
+same C ABI, unused impls/defaults emit no symbols, and interface/impl
+symbols never appear in ELF <code>.dynsym</code> or PE <code>.edata</code>. Generic interfaces,
+generic/blanket/conditional impls, impls for builtins/<code>str</code>/<code>buffer</code>/interfaces,
+static/associated items, operators/conversions, interface-typed values, and
+interface/impl methods with their own type parameters are rejected/deferred
+(<code>E0227</code>/<code>E0234</code>/<code>E0508</code>/<code>E0502</code>); bounds on struct/enum methods' own type
+parameters are supplied by issue #7, and dynamic trait objects remain gated M2.</li>
+<li>Memory-model WP1.1: call-site mode elision infers <code>in</code>/<code>ref</code> from parameter
+declarations for free functions, methods, and builtins while preserving
+explicit mismatch <code>E0360</code> and borrow diagnostics; new <code>ownership_unit</code> CTest
+target.</li>
+<li>Memory-model WP1.2: affine buffer ownership and flow-sensitive move
+analysis. Internal <code>buffer</code> and <code>mut buffer</code> parameters consume and drop
+owners; <code>drop x;</code> releases an owner early; mutable owners can be reassigned;
+moves from outer scopes into nested scopes are allowed; branches, loops,
+matches, ternaries, short-circuit expressions, and pending argument borrows
+join live/moved/maybe-moved states. Adds <code>E0600</code>, <code>E0601</code>, <code>E0602</code>, <code>E0610</code>,
+and <code>E0611</code>, retires <code>E0372</code> and <code>E0374</code>, and narrows <code>E0370</code> to native
+<code>extern</code> buffer parameters. Buffer representation, <code>Buffer.New</code> zero-fill,
+<code>Buffer.Drop</code>, and the internal ABI are unchanged.</li>
+<li>Memory-model WP2 local views: non-escaping local <code>in</code>/<code>ref</code> view
+declarations (<code>in|ref Type name = owner;</code>) for <code>buffer</code> and non-generic
+concrete value structs (<code>067389c</code>, <code>04e282f</code>). Views are local bindings, not
+a new runtime type: one pointer slot, never added to <code>owners_</code>, never
+dropped, with no allocator, runtime helper, ABI, or FFI change. Inferred
+non-lexical loans run from declaration to last use over branches, loops,
+matches, and scope exits; owner moves/drops/reassignments while live report
+<code>E0603</code>, conflicting view declarations, owner mutations, and separate
+call-borrow conflicts report <code>E0605</code>, escape versus owned-use checks report
+<code>E0604</code>/<code>E0608</code>, and same-call aliases keep <code>E0363</code> separate from <code>E0605</code>.
+Deferred field/index, <code>str</code>, and generic-derived forms report <code>E0609</code>;
+unsupported types/view-of-view report <code>E0606</code>; temporary initializers report
+<code>E0607</code>; existing <code>E0310</code>/<code>E0320</code>/<code>E0362</code>/<code>E0373</code>/<code>E0600</code>/<code>E0405</code>/<code>E0611</code>
+interactions are preserved. Byte slices (Gate 2B), returned views,
+field-level or generic-derived views, local view-of-view aliases, lifetime
+annotations, owned fields, and GC remain deferred.</li>
+<li>Match guards (issue #4): statement and expression <code>match</code> arms accept
+<code>Pattern if expr =&gt; ...</code>, including multi-pattern unit arms and payload
+binding arms. Guards run after the pattern matches and its immutable
+bindings are copied, must have type <code>bool</code> (<code>E0310</code>), and a false guard
+continues in source order to later arms without running the body or
+arm-local drops; the scrutinee is still evaluated once. Guarded patterns
+never establish exhaustiveness (<code>E0423</code>), while guarded patterns after
+unguarded coverage or duplicated within one guarded arm report <code>E0422</code>.
+Missing guard expressions report <code>E0201</code> and missing <code>=&gt;</code> reports <code>E0200</code>;
+<code>E0434</code> is repurposed to reject <code>else if ...</code> guards. Ownership and local
+view analysis follows per-variant guard-failure paths, generic clones copy
+and re-check guards under substituted types, and guarded codegen reloads
+the staged tag per arm with bindings copied before guard evaluation;
+guard-free matches keep their existing lowering, and enum layout, internal
+ABI, and C ABI are unchanged.</li>
+<li>Enum methods (issue #5): methods may be declared inside scalar, payload, and
+generic enum bodies alongside variants (<code>public</code>/<code>private</code> default private,
+optional <code>mut</code>, block or <code>=&gt; expression;</code> body). Methods receive a hidden
+first <code>this</code> pointer (<code>In</code> for read-only, <code>Ref</code> for <code>mut</code>) and may read,
+match, pass, return, or call other methods on it; whole-receiver assignment
+<code>this = value;</code> is allowed only in <code>mut</code> methods, and payload enums have no
+fields so payloads are inspected through <code>match (this)</code> with immutable
+bindings and existing guard rules. Calls require lvalue roots, borrow as
+<code>in</code>/<code>ref</code>, respect namespace visibility, and report <code>E0403</code> for unknown
+enum methods, <code>E0402</code> for duplicate names/variant collisions, <code>E0404</code> for
+private cross-namespace calls, <code>E0405</code>/<code>E0406</code>/<code>E0407</code> for receiver
+mutability, lvalue, and read-only assignment errors, <code>E0408</code> for invalid
+modifiers/field-shaped members, and <code>E0502</code>/<code>E0508</code> for method type
+arguments or own type parameters at that milestone (own-parameter
+struct/enum methods are now supported by issue #7 and <code>E0508</code> is
+interface/impl-only). Methods use internal
+<code>Namespace.Enum$Method</code> symbols (generic:
+<code>Namespace.Enum$g&lt;argCount&gt;$&lt;encodedArgs&gt;$Method</code>), are excluded from free
+lookup/entry/export/inlining, and add no enum layout, C ABI, ownership,
+view, or codegen changes. Generic enum methods use the owner enum's type
+parameters, instantiate lazily and cache one clone per concrete enum and
+method, substitute signatures/bodies/patterns/guards, reuse ordinary
+recursion, and report <code>E0506</code> for growing re-entrant instantiation; unused
+template methods and instances produce no clones or symbols. Enum C ABI
+rejection remains unchanged (<code>E0391</code>/<code>E0393</code>/<code>E0385</code>, generic-derived
+<code>E0507</code>).</li>
+<li>Nife.WebFrame phase 1 implementation plan (<code>plans/webframe-phase1.md</code>) and
+postponed macOS support plan (<code>plans/macos-support.md</code>; <code>macos-x64</code> first,
+native <code>macos-arm64</code> later).</li>
+<li>Nife.WebFrame phase 1: native helper ABI v1 with a Linux WebKitGTK 4.1 +
+GTK 3 backend (<code>share/nife/native/linux-x64/libnifeweb.so</code>), identical-symbol
+Windows unsupported stub (<code>share/nife/native/windows-x64/nifeweb.dll</code>), and
+deterministic NWPK v1 asset packs served read-only over <code>nife://app/</code> with a
+fixed CSP/navigation policy and MIME allowlist.</li>
+<li><code>WebFrame</code> library wrapper (44-module catalog, 8 groups, Graphics 5) and the
+standalone <code>nifeweb-pack</code> scaffold/pack/inspect tool; Tauri vanilla example
+ported to phase 1 with local JavaScript only (no JS-to-Nife IPC yet).</li>
+<li><code>nifec</code> discovers and atomically stages imported native helpers from
+<code>share/nife/native/&lt;target&gt;/</code> or <code>--native-dir DIR</code>, emits
+<code>DT_RUNPATH=$ORIGIN</code> on dynamic Linux executables, and leaves static and
+<code>--shared</code> output staging unchanged.</li>
+<li>Linux release packaging builds <code>nifeweb</code>/<code>nifeweb-pack</code> with
+<code>NIFE_WEBFRAME_REQUIRE_WEBKITGTK=ON</code>, rejects stub helpers, and declares
+system WebKitGTK 4.1/GTK 3 runtime dependencies in Debian, RPM, Arch, and
+Nix recipes; release CI installs WebKitGTK/GTK 3/Xvfb tooling. Latest Windows
+installer/portable <code>compiler</code> component includes <code>bin/nifeweb-pack.exe</code> and
+the <code>nifeweb.dll</code> stub; legacy releases, their catalogs, and component IDs
+stay unchanged.</li>
+<li>Recorded WebFrame phase 1 baseline in <code>plans/webframe-baseline.json</code> and the
+scoreboard/roadmap docs (<code>README.md</code>, <code>lib/README.md</code>, <code>src/README.md</code>,
+<code>plans/webframe.md</code>, <code>plans/best-language.md</code>,
+<code>plans/language-completeness.md</code>, <code>plans/README.md</code>).</li>
+<li>Generics G1: generic functions, value structs, payload-free enum type
+arguments, and methods on generic structs with explicit <code>::&lt;...&gt;</code> turbofish
+arguments, conservative value/field inference, on-demand cached
+monomorphization, collision-free internal <code>$</code> mangling, per-instantiation
+checking without bounds, <code>E0501</code>–<code>E0508</code> diagnostics, generic <code>Main</code>
+exclusion, and <code>E0507</code> rejection of generic/generic-derived types at
+export/extern boundaries; non-generic syntax and ABI remain unchanged.</li>
+<li>Generics G2: generic payload-enum templates (<code>Option&lt;T&gt;</code>, <code>Result&lt;T, E&gt;</code>),
+payload substitution, explicit <code>Enum::&lt;...&gt;.Variant</code> construction,
+payload-driven inference, explicit-required payloadless variants (<code>E0504</code>),
+scrutinee-driven <code>match</code> binding substitution, and reuse of M3.3 payload
+layout/match/internal ABI paths; the interim generic-enum guard is removed.
+Codegen and ABI handling required no generic-specific changes.</li>
+<li><code>examples/generics.nife</code> (<code>example_generics</code> CMake target) demonstrates
+<code>Box&lt;T&gt;</code>, <code>Pair&lt;A, B&gt;</code>, generic helpers, explicit/inferred arguments, and
+methods on generic structs; it prints <code>generics: ok</code> on Linux and
+Windows/Wine. No generic container library (<code>Stack&lt;T&gt;</code>) is added; owned
+fields, arrays/slices, and drop rules remain deferred.</li>
+<li>Nightly release channel: <code>.github/workflows/nightly.yml</code> builds the Linux
+tarball/source/deb/AppImage, RPM, Arch package, and Windows installer/portable
+ZIP from one pinned <code>development</code> commit on a daily schedule or manual
+dispatch, runs the portable-toolchain library/WebFrame and Wine installer
+tests, and updates a rolling <code>nightly</code> GitHub prerelease that is never marked
+latest and never publishes AUR or updates package indexes. Docs describe the
+stable <code>v*</code> and nightly two-channel model.</li>
+<li>Fixed-size Copy arrays (issue #8, Wave 1): <code>[T; N]</code> types and list/repeat
+literals, generic substitution, nested field/index reads and writes, checked
+runtime indexing (status <code>101</code>, <code>array index out of bounds\n</code>), array ABI
+classification, local <code>in</code>/<code>ref</code> views, and C ABI rejection. Arrays remain
+Copy-only; owned fields, containers, and const generics remain separate work.</li>
+<li>Typed buffer storage and <code>Stack&lt;T&gt;</code> (issue #8, Wave 3): added safe
+<code>Buffer.SizeOf</code> and <code>Buffer.AlignOf</code> layout queries, unsafe bounds-checked
+<code>Buffer.Load</code> and <code>Buffer.Store</code>, and a growable stack for Copy elements in
+the new <code>containers</code> group. Generic positional constructors now enforce
+private field visibility across namespaces.</li>
+<li>Owned struct fields and Move aggregates (issue #8, Wave 2,
+<code>plans/arrays-containers.md</code>): concrete and generic structs may contain
+<code>buffer</code>, nested Move structs, and fixed arrays of Copy or Move values;
+payload enums stay Copy-only (<code>E0426</code>), generic type arguments stay Copy-only
+(<code>E0503</code>), and Move structs/arrays are always memory-class internally on
+System V and Windows (<code>MEMORY</code>/by-reference/sret). Move flow extends to
+whole locals, parameters, and <code>this</code> with partial move/drop rejection
+(<code>E0702</code>/<code>E0704</code>), ordered field/element drop-replace, self-assignment
+(<code>E0610</code>), and call-site field/element borrows with root-scoped loan
+conflicts and live-view blocking. Codegen emits lazily referenced internal
+drop helpers (reverse field/element order, reverse array loop, zeroed buffer
+leaves), zeroes moved sources and dropped owners, transfers by-value
+parameters/returns, cleans up staged and in-progress temporary aggregate
+values on early <code>try</code> returns, and leaves non-array Copy struct/enum/array
+ABI classification and numeric C interop unchanged. Export/extern/shared
+boundaries reject Move values; helpers stay out of exports. Retirement
+fixtures <code>struct_buffer_field.nife</code>, <code>generic_buffer_field.nife</code>, and
+<code>struct_borrow_member.nife</code> were replaced by owned-field and explicit
+field-borrow coverage; no allocator or GC changes and no version bump or
+published-asset changes.</li>
+<li>Nife Installation Manager (issue #20): Windows <code>NifeInstallationManagerSetup.exe</code>
+installs the persistent manager per-user or machine-wide, while Linux builds
+<code>NifeInstallationManager-&lt;VERSION&gt;-x86_64.AppImage</code> using Nife.WebFrame.
+WebFrame ABI v2 adds bounded UTF-8 JS↔Nife messages for the app. Managers list
+stable and nightly GitHub releases, verify release SHA-256,
+select components and dependency libraries, and manually install, repair,
+switch defaults, or uninstall versioned toolchains. Updates are never silent.
+CI workflows now build and test these artifacts; current published releases
+have not been changed.</li>
+</ul>
+<h3 id="performance">Performance<a class="heading-anchor" href="#performance" aria-label="Permalink to Performance">#</a></h3>
+<ul>
+<li>Pass 74 WP-A vectorizer pure-expression view: pure single-return helper
+calls and constant <code>Str.Length</code>/<code>Str.ByteAt</code> are visible to vector analysis;
+<code>add</code> -80.5%, <code>strlen</code> -71.2%. Unused non-leaf helper arguments stay scalar
+so trap and evaluation behavior matches scalar lowering.</li>
+<li>Pass 74 WP-B: 32-byte SSE2 <code>Str.Equal</code>/<code>NotEqual</code> fast path with mask-based
+mismatch/NUL resolution and page-safe fallbacks; <code>strcompare</code> -19% to -22%
+with +352 B helper size.</li>
+<li>Memory-view benchmark: <code>mem_view_parse</code> (whole-buffer <code>in buffer</code> view)
+against <code>mem_view_copy</code> (copy baseline) both print checksum <code>4266347456</code>;
+compile 3.32 vs 3.42 ms, run 19.173 vs 21.669 ms (-11.5%), binary 12,712 vs
+13,304 B.</li>
+</ul>
+<h3 id="fixed-2">Fixed<a class="heading-anchor" href="#fixed-2" aria-label="Permalink to Fixed">#</a></h3>
+<ul>
+<li>Linux <code>nife://</code> scheme responses now send the pack-declared <code>Content-Type</code>
+header for HTML/CSS/JS/JSON/SVG/image assets, so WebKitGTK applies external
+stylesheets and scripts; the runtime Content-Type regression probe guards it.</li>
+<li>WebFrame build-tree helper and Windows stub staging now follows the compiler
+target directory (<code>&lt;nifec-dir&gt;/share/nife/native/&lt;target&gt;/</code>) in both single-
+and multi-config generators, and WebFrame CTest checks are registered only on
+Linux hosts.</li>
+<li><code>WebFrame.Run</code> now loads the default <code>index.html</code> entry and closes the host
+with status <code>2</code> on immediate <code>Load</code> failure; custom entry paths use <code>Open</code>
+and <code>Load</code> directly.</li>
+<li>Array review fixes preserve NLL behavior for scalar struct fields while
+rejecting owner reads through arrays covered by exclusive struct views;
+generic contextual array literals use already-inferred type arguments; large
+array copies/zeroing use bounded loops, and oversized frames report <code>E0700</code>.</li>
+</ul>
+<h3 id="tests">Tests<a class="heading-anchor" href="#tests" aria-label="Permalink to Tests">#</a></h3>
+<ul>
+<li>Generic-method coverage (issue #7, merged <code>4171474</code>): new
+<code>generic_method_unit</code> CTest target and 16 C++ unit targets total (26 default
+CTest targets: 16 unit plus 10
+Python-driven); four positive cases on <code>1d0608d</code>
+(<code>tests/cases/generic_methods_basic.nife</code>, <code>generic_methods_enums.nife</code>,
+<code>generic_methods_bounds.nife</code>, and <code>generic_methods_abi.nife</code>), with review
+fix <code>f111036</code> adding the fifth positive case
+<code>tests/cases/generic_methods_provenance.nife</code> (exit 42, view-local and
+constructed generic enum/struct bound provenance); 40 new compile-fail
+fixtures (29 new
+<code>generic_method_*</code>, 10 new <code>generic_enum_method_*</code>, and the reworked
+<code>generic_method_own_shadow_owner.nife</code>) with four old rejection fixtures
+removed (<code>enum_method_own_type_param.nife</code>,
+<code>generic_enum_method_own_type_param.nife</code>,
+<code>generic_method_own_concrete_owner.nife</code>, and the renamed
+<code>generic_method_own_generic_owner.nife</code>); generated multi-file
+namespace/private (<code>E0404</code>) and shared <code>GenericMethodApi</code> export-surface
+checks in <code>tests/applications.py</code>; generic-method ABI export/C-host probes
+in <code>tests/struct_abi.py</code>; and <code>examples/generics.nife</code> extended with
+<code>Box&lt;T&gt;.Zip&lt;U&gt;</code>. Unit coverage includes own-parameter retention/validation,
+<code>E0501</code> scope/shadowing and receiver exclusion, combined substitution/deep
+clones, explicit/inferred calls and argument diagnostics, composite
+cache/recursion/chain behavior, bounds/provenance dispatch, <code>$mg</code>
+mangling/identity collisions, reachability/export isolation, unchanged
+layout/ABI classifiers, and interface/impl <code>E0508</code> preservation. WP-GM3
+audit at <code>c1fe533</code> found no codegen, ABI, or ownership source changes
+needed; its composite-link, export/reachability, ABI/disassembly, and
+ownership/view/bound probes are recorded in <code>plans/generic-methods.md</code>.
+Full merged verification on code <code>1d0608d</code> (before review source fixes)
+observed full default CTest 26/26 passed (1236.49 s, Wine + isolated Xvfb,
+including <code>libraries.py</code> 46 libraries/9 groups),
+<code>integration</code> 1219 passed/0 failures with <code>windows_runtime=yes</code>, targeted
+<code>--require-windows</code> filters <code>generic_method</code> 91/0, <code>generic_enum_method</code>
+55/0, <code>generic</code> 305/0, <code>enum</code> 329/0, <code>method</code> 253/0, and <code>ownership</code> 63/0,
+and <code>applications.py</code>, <code>struct_abi.py</code>, and <code>libraries.py</code> passing
+Linux+Wine. Review fixes landed in <code>f111036</code> for view-local and constructed
+generic enum/struct bound provenance; post-fix targeted checks passed 11/11
+unit targets, <code>--require-windows</code> filters <code>generic_method</code> 93/0 (including
+the new <code>generic_methods_provenance.nife</code> case), <code>generic_enum_method</code> 55/0,
+<code>generic</code> 307/0, <code>enum</code> 329/0, <code>method</code> 255/0, and <code>ownership</code> 63/0,
+<code>memory_view --no-windows</code> 123/0, and <code>applications.py</code> plus <code>struct_abi.py</code>
+passing Linux+Wine. No post-fix full CTest is claimed,
+and native Windows execution remains unverified.</li>
+<li>Option/Result library coverage (issue #16): <code>tests/libraries/core.nife</code>
+group program and <code>tests/cases/option_result_lib.nife</code> positive case
+(explicit/inferred construction, matching, all methods, nested
+<code>Option&lt;Result&lt;...&gt;&gt;</code>, cross-namespace use, and local <code>Option</code>/<code>Result</code>
+shadowing with qualified <code>Option.Option</code>/<code>Result.Result</code>; exit 42);
+<code>tests/libraries.py</code> catalog/group checks updated to 46 modules and 9
+groups. Verified on Linux and Windows/Wine (native Windows unverified):
+full build 57/57; <code>tests/libraries.py --nifec build/nifec
+--require-windows</code> passed 46 libraries/9 groups;
+<code>tests/run_tests.py --nifec build/nifec --filter option_result
+--require-windows</code> 25 passed/0 failures; <code>--filter generic --no-windows</code>
+213/0 and <code>--filter enum --no-windows</code> 301/0; CTest
+<code>libraries|library_driver</code> 2/2; installed/staged <code>share/nife/lib</code> layout
+Linux and Windows/Wine exit 0. Integrated review found no Option/Result
+source bugs. Full default CTest was not claimed at that milestone; the later
+full merged CTest on <code>1d0608d</code> passed 26/26 (1236.49 s) and included the
+46-library/9-group catalog run. The Windows installer catalog cap was removed
+in <code>1a99cfc</code> (issue #18).</li>
+<li>Interface/impl/bound coverage (issue #6): new <code>interface_unit</code> CTest target
+and 15 C++ unit targets total (25 default CTest targets: 15 unit plus 10
+Python-driven); four positive cases (<code>tests/cases/interfaces_basic.nife</code>,
+<code>interfaces_generics.nife</code>, <code>interfaces_enums.nife</code>, <code>interfaces_abi.nife</code>);
+<code>tests/apps/interfaces_app.nife</code> plus generated multi-file
+namespace/using/orphan/out-of-scope/private/shared-wrapper checks in
+<code>tests/applications.py</code>; 88 new <code>interface_*</code>/<code>impl_*</code> compile-fail fixtures
+(69/19) covering <code>E0222</code>–<code>E0234</code> and reused diagnostics, with
+<code>impl_unsupported.nife</code>/<code>interface_unsupported.nife</code> removed and
+<code>struct_nested_decl.nife</code> changed to <code>E0222</code>; and
+<code>tests/interop/interface_abi_exports.nife</code>/<code>interface_abi_host.c</code> with
+<code>tests/struct_abi.py</code> checking the <code>InterfaceScore</code> export surface. Snapshot
+verification reported focused <code>interface</code> 167 passed/0 failures and <code>impl</code>
+75 passed/0 failures with <code>--no-windows</code>, applications Linux pass plus
+Windows compile, and the <code>InterfaceScore</code> export-surface check. Final
+verification on code <code>5d50172</code> (later docs/plan commits differ only in
+docs/plans) observed full default CTest 25/25 passed (1196.52 s),
+<code>integration</code> 1137 passed/0 failures with <code>windows_runtime=yes</code>, and
+targeted <code>tests/run_tests.py --nifec build/nifec --filter interface
+--require-windows</code> 171 passed/0 failures with <code>windows_runtime=yes</code> under
+Wine and isolated Xvfb; the Windows SDL2 runtime check was skipped because
+<code>NIFE_SDL2_DLL</code> was unset, and native Windows execution remains unverified.
+Integrated review source fixes were running separately; these counts cover
+code <code>5d50172</code> before those fixes, and no post-fix counts are claimed.</li>
+<li>Enum-method coverage (issue #5): new <code>enum_method_unit</code> CTest target and
+14 C++ unit targets total (24 default CTest targets: 14 unit plus 10
+Python-driven); four positive cases (<code>tests/cases/enum_methods.nife</code>,
+<code>enum_methods_abi.nife</code>, <code>generics_enum_methods.nife</code>,
+<code>generics_enum_methods_abi.nife</code>); <code>tests/apps/enum_methods_app.nife</code>
+with <code>bounds-method</code>/<code>bounds-loop-method</code>/<code>bounds-write-method</code> status-101
+exact-stderr operations; and multi-file namespace/private (<code>E0404</code>) and
+shared-wrapper export checks in <code>tests/applications.py</code>. Added 33
+compile-fail fixtures (26 <code>enum_method_*</code> and 7
+<code>generic_enum_method_*</code>) covering <code>E0402</code>, <code>E0403</code>, <code>E0405</code>, <code>E0406</code>,
+<code>E0407</code>, <code>E0408</code>, <code>E0412</code>, <code>E0414</code>, <code>E0502</code>, <code>E0508</code>, <code>E0506</code>, <code>E0310</code>,
+<code>E0311</code>, <code>E0331</code>, <code>E0360</code>, <code>E0361</code>, and <code>E0363</code>, repurposed
+<code>enum_member_method.nife</code>/<code>enum_payload_method.nife</code> to <code>E0403</code>, and
+removed <code>generic_enum_method_unsupported.nife</code>; private <code>E0404</code> is covered
+by multi-file unit/app tests because single-file compile-fail cases cannot
+declare two namespaces. Verified on Linux and Windows/Wine (native Windows
+execution remains unverified): focused eight C++ unit targets pass;
+<code>run_tests.py --filter enum_method --require-windows</code> 97 passed/0 failures
+(93 passed/0 with <code>--no-windows</code>); filtered <code>generic</code> 202, <code>payload</code> 103,
+<code>match_guard</code> 53, <code>memory_view</code> 123, <code>enum</code> 299 (<code>--require-windows</code>), and
+<code>method</code> 155 (<code>--require-windows</code>); <code>applications.py --require-windows</code>
+Linux+Windows pass; <code>struct_abi.py --require-windows</code> PASS
+Linux+Windows. That milestone left the full default CTest unclaimed; the
+full default CTest on <code>5d50172</code> later passed 25/25 (1196.52 s).</li>
+<li>Match-guard coverage (issue #4): new <code>match_guard_unit</code> CTest target and
+13 C++ unit targets total (23 default CTest targets: 13 unit plus 10
+Python-driven); three positive cases (<code>tests/cases/match_guards.nife</code>,
+<code>match_guards_abi.nife</code>, <code>memory_view_guards.nife</code>),
+<code>tests/apps/match_guards_app.nife</code> with its registered <code>bounds-guard</code>
+operation (status <code>101</code>, exact stderr), 16 guard compile-fail fixtures
+including repurposed <code>match_guard.nife</code> and <code>match_expr_guard.nife</code>
+(<code>E0310</code>), and expanded ownership/view/generics/payload-enum unit tests.
+Verified on Linux and Windows/Wine (native Windows execution remains
+unverified): focused six C++ unit targets pass;
+<code>run_tests.py --filter match_guard --require-windows</code> passed=55,
+failures=0, <code>windows_runtime=yes</code>;
+<code>run_tests.py --filter memory_view --require-windows</code> passed=129,
+failures=0; <code>--no-windows</code> filters reported enum 224, payload 103, and
+guard 58 with 0 failures;
+<code>applications.py --require-windows</code> Linux+Windows pass;
+<code>struct_abi.py --require-windows</code> PASS Linux+Windows.</li>
+<li>Local view coverage (<code>6859834</code>): new <code>view_unit</code> CTest target (then 22
+default targets: 12 C++ unit and 10 Python-driven; now 23 with
+<code>match_guard_unit</code>), five positive
+<code>memory_view_*</code> cases, 47 <code>memory_view_*</code> compile-fail fixtures, and
+<code>tests/apps/memory_views.nife</code> with <code>bounds-view-read</code>/<code>bounds-view-write</code>
+status-101 exact-stderr checks. Verified on Linux and Windows/Wine (native
+Windows execution remains unverified): 12/12 C++ unit targets, filtered
+<code>run_tests.py --filter memory_view</code> 122 checks with <code>--no-windows</code> and 127
+with <code>--require-windows</code> (<code>windows_runtime=yes</code>), <code>applications.py
+--require-windows</code> Linux+Windows pass, and <code>libraries.py --no-windows</code> all
+44 libraries pass.</li>
+<li>Added <code>webframe_pack</code>, <code>webframe_abi</code>, and <code>webframe</code> CTest targets on Linux
+hosts (21 default targets when added, now 23 with <code>view_unit</code> and
+<code>match_guard_unit</code>: 13 C++ unit targets and 10 Python-driven targets)
+covering deterministic
+scaffold/pack/inspect, event
+framing on Linux and Wine, helper ABI/staging and <code>DT_RUNPATH</code>,
+config-relative build-tree staging, Windows stub exports/imports under Wine,
+real WebKitGTK runtime under isolated Xvfb with skip <code>77</code> when unavailable,
+and optional <code>--bench</code> JSON metrics. The runtime check adds isolated security
+regressions: invalid <code>nife://</code> assets are rejected (<code>asset_rejects</code>), CSP
+blocks inline/remote scripts and network fetches, remote navigation and new
+windows are denied with zero loopback hits, and a local <code>ok.html</code> control
+loads.</li>
+<li>Extended Windows installer/portable checks for latest <code>compiler</code> payload
+<code>bin/nifeweb-pack.exe</code> + <code>share/nife/native/windows-x64/nifeweb.dll</code> and
+legacy-release absence, library-driver <code>--native-dir</code>/installed staging
+checks, ELF/PE import unit fixtures, and <code>tests/README.md</code>.</li>
+<li>Added <code>ownership_unit</code>, <code>vector_call_fold.nife</code>, <code>str_equal_masks.nife</code>, and
+<code>check_vector_call_fallback</code> opcode probes for vector fallback/trap parity
+and string-fact clearing.</li>
+<li>Ownership coverage for WP1.2: expanded <code>ownership_unit</code> and added
+<code>ownership_flow.nife</code>/<code>ownership_transfer.nife</code> plus 17 <code>ownership_*</code>
+compile-fail cases covering owned/<code>mut</code> parameters, <code>drop</code>, reassignment,
+nested-scope moves, branch/loop/match/short-circuit joins, pending argument
+borrows, and the updated diagnostics; <code>tests/apps/ownership.nife</code> adds
+<code>bounds-reassign</code>, <code>bounds-drop</code>, <code>bounds-alias</code>, and <code>bounds-loop</code> checks.</li>
+<li>Generics G1/G2 coverage (<code>b419d66</code> G2c): new <code>generics_unit</code> CTest target;
+7 positive <code>generics_*.nife</code> cases including expanded <code>generics_enums.nife</code>
+for <code>Option</code>/<code>Result</code>/tagged/unit/nested/container payload enums; 76
+<code>generic_*.nife</code> compile-fail cases (48 G1 plus 28 new <code>generic_enum_*</code>);
+generic clone/layout/match/ABI unit checks; multi-file
+<code>generics_lib</code>/<code>generics_app</code> privacy/ambiguity checks and shared
+<code>GenericApi</code> wrapper using generic <code>Option</code>/<code>Result</code> enums with only the
+plain export in ELF <code>.dynsym</code>/PE <code>.edata</code>; and <code>tests/libraries.py</code>
+compile/run of <code>examples/generics.nife</code>. Focused G2c <code>--require-windows</code>
+runs reported <code>generic</code> 189, <code>payload</code> 103, and <code>enum</code> 223 checks;
+applications and libraries passed Linux and Windows/Wine. Clean integrated
+Release at <code>09c045e</code> passed 20/21 default CTest targets with Wine disabled
+(<code>integration</code> 630 checks), and <code>struct_interop</code> passed separately with
+Wine.</li>
+<li>Fixed-array Wave 1 verification: fresh Release build completed; the 13
+<code>*_unit</code> CTest targets passed, array fixtures 87/0 with Linux + Wine,
+application checks passed on Linux, and the large repeat-array executable
+is 1000 bytes and returns the expected value. A 1 GiB stack-frame case
+reports <code>E0700</code>.
+Full integrated CTest passed 28/28 in 1318.78 seconds; native Windows is
+unverified.</li>
+<li>Owned-fields Wave 2 verification: new <code>owned_field_unit</code> CTest target
+(20 C++ / 32 default CTest targets registered) covers Move/ABI
+classification, array classification, lazy internal helper omission and
+shared export isolation; positive cases <code>owned_drop_order.nife</code>,
+<code>owned_transfer.nife</code>, <code>owned_try.nife</code>, and <code>owned_partial.nife</code> exercise
+reverse drop order, pointer reuse, field/element drop-replace, by-value
+transfer, early <code>try</code> cleanup, and partial array construction cleanup;
+<code>owned_fields_app</code> runs on Linux and Windows/Wine plus four bounds
+operations with status <code>101</code>/exact array stderr; 16 <code>owned_*</code> compile-fail
+fixtures cover <code>E0600</code>/<code>E0603</code>/<code>E0363</code>/<code>E0373</code>/<code>E0385</code>/<code>E0393</code>/<code>E0426</code>/
+<code>E0503</code>/<code>E0609</code>/<code>E0610</code>/<code>E0702</code>/<code>E0704</code> and field/element loan and
+drop cases. Verification on this branch: all 20 C++ unit binaries passed;
+<code>run_tests.py --require-windows</code> 1381 passed/0 failures
+(<code>windows_runtime=yes</code>), <code>applications.py --require-windows</code> Linux+Windows
+pass, <code>libraries.py --require-windows</code> 46 libraries/9 groups pass both,
+<code>struct_abi.py</code> PASS Linux+Windows, and the owned-buffer stress fixture
+passed 128 iterations on Linux. Copy-only baseline binaries are unchanged
+(40/52 exact hashes); the 12 buffer-bearing baseline fixtures differ
+intentionally because dropped/moved buffer slots are now zeroed/owned.
+Native Windows execution remains Wine-only.</li>
+<li>Installation Manager verification: Linux helper fixture suite passes;
+stable GitHub downloads installed compiler plus <code>Ppm</code> and dependency
+<code>Graphics</code> in an isolated root. Under private Xvfb, the Linux manager
+AppImage fetched releases/catalog through WebFrame IPC and installed a
+toolchain from a local fixture through its GUI. Windows manager/setup lifecycle
+tests passed under Wine, including per-user and machine-wide setup,
+checksum/path rejection, and uninstall preserving toolchains. A private-Xvfb
+click-through also installed
+a compiler from a local fixture release through the Windows GUI. Native
+Windows/UAC verification remains unclaimed. New manager assets have not been
+published; <code>v0.8.1</code> tags/assets remain unchanged.</li>
+</ul>
+<h2 id="0-8-1-2026-12-20">[0.8.1] - 2026-12-20<a class="heading-anchor" href="#0-8-1-2026-12-20" aria-label="Permalink to [0.8.1] - 2026-12-20">#</a></h2>
+<h3 id="added-3">Added<a class="heading-anchor" href="#added-3" aria-label="Permalink to Added">#</a></h3>
+<ul>
+<li>Structs M3.3: payload enums with positional payload fields and deterministic
+tag/payload layout, immutable by-value binding patterns, and <code>match</code>
+expressions returning scalars, <code>str</code>, structs, or payload enums.</li>
+<li>Diagnostics <code>E0426</code>–<code>E0434</code> for payload declarations and layout, payload
+construction and pattern shape, binding rules, match-expression result and
+arm-body restrictions, and deferred match guards; <code>E0425</code> is retired.</li>
+<li>Internal System V <code>MEMORY</code> and Windows by-reference/sret lowering for payload
+enums and structs containing them; payload enums remain rejected at the C ABI
+boundary.</li>
+<li><code>Arena</code> library: fixed-capacity checkpoint allocations over one owned buffer
+slab (<code>Create</code>, <code>Alloc</code>, <code>AllocZeroed</code>, <code>Mark</code>, <code>ResetTo</code>, <code>Reset</code>, <code>Used</code>,
+<code>Capacity</code>). It is an ergonomics library, not a measured performance win.
+The library catalog now holds 43 libraries in 8 groups.</li>
+<li>Language roadmap plans for the memory model, generics, an optimizing IR, and
+the best-language scoreboard, plus baseline memory benchmarks (<code>mem_moves</code>,
+<code>mem_view_copy</code>, <code>mem_slice_copy</code>, and the paired frame baseline/arena
+fixtures).</li>
+<li><code>CHANGELOG.md</code> plus <code>packaging/release_notes.py</code>: each GitHub release now
+uses its curated changelog section instead of an empty auto-generated body.</li>
+</ul>
+<h3 id="performance-2">Performance<a class="heading-anchor" href="#performance-2" aria-label="Permalink to Performance">#</a></h3>
+<ul>
+<li>Pass 73: loop-invariant vector constants are hoisted into spare XMM
+registers, vector block counts are precomputed in 64-bit GPRs, fused
+power-of-two div/mod accumulation is shortened, and simple scalar guard
+functions return before the prologue on their fast path.</li>
+<li>Full-suite runtime 383.823 -&gt; 378.357 ms (-1.42%) against the pre-pass-73
+baseline with identical outputs and artifact hashes: <code>cond</code> -13.0%, <code>divpow</code>
+-12.1%, <code>fib</code> -24.0%, <code>loop</code> -4.0%.</li>
+<li>The Rust <code>bytescopy</code> oracle now keeps all 30 copy/move rounds with per-round
+<code>black_box</code>; the head-to-head result is Nife faster on runtime geomean
+(Rust/Nife 1.05x) with 7 Nife wins, 4 Rust wins, and 4 ties.</li>
+</ul>
+<h3 id="fixed-3">Fixed<a class="heading-anchor" href="#fixed-3" aria-label="Permalink to Fixed">#</a></h3>
+<ul>
+<li>Removed the transitional <code>Pattern</code> expression adapter; codegen and tests
+consume <code>Pattern</code> fields directly.</li>
+</ul>
+<h3 id="tests-2">Tests<a class="heading-anchor" href="#tests-2" aria-label="Permalink to Tests">#</a></h3>
+<ul>
+<li>Added payload-enum, binding-pattern, and match-expression coverage across
+Linux and Windows/Wine: new unit target <code>payload_enum_unit</code>, positive cases,
+an application with bounds checks, and 52 new negative fixtures plus
+repurposed <code>enum_unsupported.nife</code>/<code>match_payload_pattern.nife</code>.</li>
+<li>Full <code>tests/run_tests.py --require-windows</code> 528 passed; applications and
+<code>struct_abi.py</code> passed on Linux and Windows/Wine; CTest now has 16 default
+targets (9 C++ unit, 7 Python-driven) plus optional OpenGL/Vulkan tests.</li>
+<li>Windows installer expanded to an 8-release catalog (0.8.1 latest plus
+granular 0.8.0/0.7.0/0.6.2/0.6.1/0.6.0 and bundles for 0.5.0/0.4.0).</li>
+</ul>
+<h3 id="notes">Notes<a class="heading-anchor" href="#notes" aria-label="Permalink to Notes">#</a></h3>
+<ul>
+<li>Windows runtime testing is verified through Wine; native Windows hardware
+execution is still unverified.</li>
+<li>AUR publication remains on hold until credentials are configured.</li>
+</ul>
+<h2 id="0-8-0-2026-12-20">[0.8.0] - 2026-12-20<a class="heading-anchor" href="#0-8-0-2026-12-20" aria-label="Permalink to [0.8.0] - 2026-12-20">#</a></h2>
+<h3 id="added-4">Added<a class="heading-anchor" href="#added-4" aria-label="Permalink to Added">#</a></h3>
+<ul>
+<li>Value-struct M2a internal by-value parameters and returns with platform
+aggregate ABI (System V and Windows), plus nested and <code>str</code> fields.</li>
+<li>Value-struct M2b numeric-only structs across the C ABI: export by-value
+signatures, native <code>extern</code> by-value/pointer calls, and the C interop test
+harness (<code>tests/struct_abi.py</code>).</li>
+<li>Struct methods and <code>this</code> (M3.1): read-only and <code>mut</code> receivers, implicit
+fields, nested-field lvalues, visibility, recursion, and methods excluded
+from exports and entry points.</li>
+<li>C-like enums and statement <code>match</code> (M3.2): nominal 4-byte discriminants,
+explicit/automatic values, enum equality/ternary/fields/methods,
+exhaustive multi-pattern <code>match</code> with optional <code>else</code>, arm scopes/drops,
+<code>alwaysReturns</code>, and enum C ABI rejection.</li>
+<li>Rust-gap phases 1-2: exact constant propagation, bounds/alias proofs and
+reseeding, fused div/mod and quotient cache, <code>test</code> mask compares, SSE2
+loop and byte-buffer vectorization, direct register updates, and 4x16-byte
+SSE2 buffer copy/move unrolling.</li>
+</ul>
+<h3 id="performance-3">Performance<a class="heading-anchor" href="#performance-3" aria-label="Permalink to Performance">#</a></h3>
+<ul>
+<li>Pass 70-72 runtime work: 64-bit magic division, pure RHS scratch lowering,
+non-loop callee-saved register placement, direct register parameter setup,
+and <code>Sort</code> radix cleanup.</li>
+<li>Full-suite runtime 400.835 -&gt; 387.077 ms (-3.43%) across the pass 71-72
+batch; <code>magicdiv64</code> -50.5%, <code>i64fmt</code> -26.3%, <code>sort</code> -16.4%,
+<code>resize</code> -13.6%, <code>wav</code> -10.9%, <code>collections</code> -10.2%.</li>
+</ul>
+<h3 id="fixed-4">Fixed<a class="heading-anchor" href="#fixed-4" aria-label="Permalink to Fixed">#</a></h3>
+<ul>
+<li>Revalidated bounds proofs after index evaluation so side-effecting index
+calls cannot reuse stale buffer-length facts.</li>
+<li>Unified enum/struct/function/builtin lookup, cross-kind ambiguity handling,
+private-type visibility, and enum test failure codes.</li>
+<li>Hardened the shared-library export table and <code>Main</code>-named method regressions.</li>
+</ul>
+<h3 id="tests-3">Tests<a class="heading-anchor" href="#tests-3" aria-label="Permalink to Tests">#</a></h3>
+<ul>
+<li>CTest expanded to 15 targets with new <code>method_unit</code> and <code>enum_match_unit</code>
+targets; full non-GPU CTest 15/15 and <code>run_tests.py</code> Linux + Windows/Wine
+coverage.</li>
+<li>Windows installer expanded to a 7-release catalog (0.8.0 latest plus
+granular 0.7.0/0.6.2/0.6.1/0.6.0 and bundles for 0.5.0/0.4.0).</li>
+</ul>
+<h2 id="0-7-0-2026-12-20">[0.7.0] - 2026-12-20<a class="heading-anchor" href="#0-7-0-2026-12-20" aria-label="Permalink to [0.7.0] - 2026-12-20">#</a></h2>
+<h3 id="added-5">Added<a class="heading-anchor" href="#added-5" aria-label="Permalink to Added">#</a></h3>
+<ul>
+<li>Value structs M1: declarations, aligned layout, positional construction,
+field access, local value copies/nesting, and <code>in</code>/<code>ref</code> parameters.</li>
+<li>Struct documentation and constructor/function lookup fix.</li>
+</ul>
+<h3 id="performance-4">Performance<a class="heading-anchor" href="#performance-4" aria-label="Permalink to Performance">#</a></h3>
+<ul>
+<li>Pass 69: iterative rel32-to-rel8 branch relaxation with dead jump removal
+and fixup compaction, shrinking generated binaries by ~8.4% at equal
+outputs.</li>
+<li>Linux <code>nifec</code> packages statically link the C++ runtime on GCC/Clang builds.</li>
+</ul>
+<h3 id="tests-4">Tests<a class="heading-anchor" href="#tests-4" aria-label="Permalink to Tests">#</a></h3>
+<ul>
+<li>CTest expanded to 11 targets; Windows installer expanded to a 6-release
+catalog including granular 0.6.2.</li>
+</ul>
+<h2 id="0-6-2-2026-12-19">[0.6.2] - 2026-12-19<a class="heading-anchor" href="#0-6-2-2026-12-19" aria-label="Permalink to [0.6.2] - 2026-12-19">#</a></h2>
+<h3 id="added-6">Added<a class="heading-anchor" href="#added-6" aria-label="Permalink to Added">#</a></h3>
+<ul>
+<li>Two-slot medium/large buffer allocator cache, unsafe-gated
+<code>Buffer.NewUninitialized</code>, and a fifth loop register (R15).</li>
+<li>Head-to-head Nife vs Rust benchmark harness (<code>tests/rust_parity.py</code>) with
+15 equivalent fixtures.</li>
+<li>Native SSE2 JSON string scanning, SWAR JSON number/key scans, and exact
+string-literal length/byte folding.</li>
+<li>Hardware float math (<code>F64.Sqrt</code>/<code>F64.Abs</code>), negative float literal folding,
+and exact power-of-two float division lowering.</li>
+<li>Hardware <code>bswap</code> for <code>U32</code>/<code>U64</code> and inlined <code>Endian</code> bounds checks.</li>
+<li>CSV pair-loop single-word reads and a Win64 RDI/RSI preservation fix.</li>
+</ul>
+<h3 id="performance-5">Performance<a class="heading-anchor" href="#performance-5" aria-label="Permalink to Performance">#</a></h3>
+<ul>
+<li>Passes 63-68: canonical loop-induction and relative buffer-length bounds
+proofs, native whitespace trim scans, JSON scanners, hardware math,
+<code>Endian</code> bswap, and CSV single-load pair scanning.</li>
+<li>Hardware math and string folding delivered <code>strlen</code> -86.5%, <code>floatmath</code>
+-84.0%, <code>floatops</code> -24.9%, and <code>endian</code> -40.2% against their pass baselines.</li>
+</ul>
+<h3 id="fixed-5">Fixed<a class="heading-anchor" href="#fixed-5" aria-label="Permalink to Fixed">#</a></h3>
+<ul>
+<li>Bounds proof epoch revalidation after side-effecting index expressions.</li>
+<li>Plus-guard offset overflow budgeting in loop bounds proofs.</li>
+<li>Preserved Win64 RDI/RSI in the CSV pair scanner.</li>
+</ul>
+<h3 id="tests-5">Tests<a class="heading-anchor" href="#tests-5" aria-label="Permalink to Tests">#</a></h3>
+<ul>
+<li>CTest expanded to 10 targets with Rust parity, loop-bound, JSON scan, float,
+and CSV oracle coverage; full run Linux + Windows/Wine and libraries pass.</li>
+</ul>
+<h2 id="0-6-1-2026-12-19">[0.6.1] - 2026-12-19<a class="heading-anchor" href="#0-6-1-2026-12-19" aria-label="Permalink to [0.6.1] - 2026-12-19">#</a></h2>
+<h3 id="added-7">Added<a class="heading-anchor" href="#added-7" aria-label="Permalink to Added">#</a></h3>
+<ul>
+<li>Native CSV count/field scanners, native SSE2 whitespace trim scanning, and
+compact JSON delimiter fast paths.</li>
+<li>SIB indexed buffer addressing, multiply-by-constant strength reduction, and
+compile-time bounds-check elision for provable loops/constants.</li>
+<li>Two-digit decimal formatting and lean stdout write fast paths for console
+output.</li>
+<li>Native codec helpers and Path/trim/example optimizations, including
+zero-copy <code>Str.Find</code>/<code>Buffer.Find</code>.</li>
+</ul>
+<h3 id="fixed-6">Fixed<a class="heading-anchor" href="#fixed-6" aria-label="Permalink to Fixed">#</a></h3>
+<ul>
+<li>Negative literal folding and column-width boundary handling in new codecs.</li>
+</ul>
+<h3 id="tests-6">Tests<a class="heading-anchor" href="#tests-6" aria-label="Permalink to Tests">#</a></h3>
+<ul>
+<li>Pass 59-62 focused and full suites passed Linux + Windows/Wine; 10/10 CTest
+and libraries both targets.</li>
+</ul>
+<h2 id="0-6-0-2026-12-19">[0.6.0] - 2026-12-19<a class="heading-anchor" href="#0-6-0-2026-12-19" aria-label="Permalink to [0.6.0] - 2026-12-19">#</a></h2>
+<h3 id="added-8">Added<a class="heading-anchor" href="#added-8" aria-label="Permalink to Added">#</a></h3>
+<ul>
+<li>Library catalog with <code>using</code> imports and granular Windows package
+components for every module.</li>
+<li>Small-buffer free-list allocator, shared-library cache spinlock, and
+zeroed <code>Buffer.New</code> reuse.</li>
+<li>Register allocation for up to five hot loop locals and bounded pure-function
+inlining.</li>
+<li>SSE2 string length, equality, case-fold compare, first-byte scanning, and
+buffer compare/copy/move paths.</li>
+<li>Native statistics MinMax/Mean/compensated Variance, JSON whitespace helpers,
+reverse string scans, zero-copy Path helpers, and constant-time civil-date
+conversions.</li>
+<li>Vulkan 3D renderer, engine plugins, software drawing/audio/image/JSON/codec
+libraries, and package index submissions.</li>
+</ul>
+<h3 id="performance-6">Performance<a class="heading-anchor" href="#performance-6" aria-label="Permalink to Performance">#</a></h3>
+<ul>
+<li>Passes 40-52 focused on collection header/loop cleanup, graphics spans,
+codec/JSON/UTF-8/audio/CSV hot paths, 64-bit magic division, word buffer
+operations, SSE2 bulk helpers, and buffer reuse; all outputs verified on
+Linux and Windows/Wine.</li>
+</ul>
+<h2 id="0-5-0-2026-12-18">[0.5.0] - 2026-12-18<a class="heading-anchor" href="#0-5-0-2026-12-18" aria-label="Permalink to [0.5.0] - 2026-12-18">#</a></h2>
+<h3 id="added-9">Added<a class="heading-anchor" href="#added-9" aria-label="Permalink to Added">#</a></h3>
+<ul>
+<li>Initial public Nife release: C++20 compiler emitting static x86-64 ELF64 and
+Windows PE32+ binaries without LLVM, external linker, or separate runtime
+for standalone programs.</li>
+<li>Built-in console/file I/O, owned buffers, UTF-8 strings, C ABI shared
+libraries and native <code>extern</code> calls, library documentation, examples, and
+engine host.</li>
+<li>Linux, Nix, Arch, Debian, AppImage, RPM, portable Windows, and Windows
+installer packaging, plus Homebrew/package index notes.</li>
+</ul>
+<h3 id="notes-2">Notes<a class="heading-anchor" href="#notes-2" aria-label="Permalink to Notes">#</a></h3>
+<ul>
+<li>Windows runtime checks are performed under Wine in CI/local tests; AUR
+publication is on hold.</li>
+</ul>
+<p>[Unreleased]: https://github.com/DauphinDM/nife/compare/v0.8.4...HEAD
+[0.8.4]: https://github.com/DauphinDM/nife/compare/v0.8.3...v0.8.4
+[0.8.3]: https://github.com/DauphinDM/nife/compare/v0.8.1...v0.8.3
+[0.8.1]: https://github.com/DauphinDM/nife/compare/v0.8.0...v0.8.1
+[0.8.0]: https://github.com/DauphinDM/nife/compare/v0.7.0...v0.8.0
+[0.7.0]: https://github.com/DauphinDM/nife/compare/v0.6.2...v0.7.0
+[0.6.2]: https://github.com/DauphinDM/nife/compare/v0.6.1...v0.6.2
+[0.6.1]: https://github.com/DauphinDM/nife/compare/v0.6.0...v0.6.1
+[0.6.0]: https://github.com/DauphinDM/nife/compare/v0.5.0...v0.6.0
+[0.5.0]: https://github.com/DauphinDM/nife/releases/tag/v0.5.0</p>
+          </article>
+
+          <nav class="page-nav" aria-label="Documentation pagination">
+<a class="page-nav-link page-nav-prev" href="../docs/testing.html" rel="prev"><span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg> Previous</span><strong>Testing</strong></a>
+<a class="page-nav-link page-nav-next" href="../docs/neat.html" rel="next"><span>Next <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></span><strong>Neat UI</strong></a>
+</nav>
+        </main>
+
+        <aside class="docs-toc" aria-label="On this page">
+          <div class="toc-sticky">
+            <span class="toc-title">On this page</span>
+            <nav class="toc-list" aria-label="On this page">
+<a class="toc-link toc-l2" href="#unreleased">[Unreleased]</a>
+<a class="toc-link toc-l2" href="#0-8-4-2026-12-30">[0.8.4] - 2026-12-30</a>
+<a class="toc-link toc-l2" href="#0-8-3-2026-12-29">[0.8.3] - 2026-12-29</a>
+<a class="toc-link toc-l2" href="#0-8-1-2026-12-20">[0.8.1] - 2026-12-20</a>
+<a class="toc-link toc-l2" href="#0-8-0-2026-12-20">[0.8.0] - 2026-12-20</a>
+<a class="toc-link toc-l2" href="#0-7-0-2026-12-20">[0.7.0] - 2026-12-20</a>
+<a class="toc-link toc-l2" href="#0-6-2-2026-12-19">[0.6.2] - 2026-12-19</a>
+<a class="toc-link toc-l2" href="#0-6-1-2026-12-19">[0.6.1] - 2026-12-19</a>
+<a class="toc-link toc-l2" href="#0-6-0-2026-12-19">[0.6.0] - 2026-12-19</a>
+<a class="toc-link toc-l2" href="#0-5-0-2026-12-18">[0.5.0] - 2026-12-18</a>
+</nav>
+            <a class="toc-top" href="#top"><svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg> Back to top</a>
+          </div>
+        </aside>
+      </div>
+
+      <footer class="docs-footer">
+        <span>Nife docs · v0.8.4 · Generated from repository Markdown and <code>lib/catalog.json</code>.</span>
+        <span><a href="https://github.com/DauphinDM/nife/blob/development/README.md">README source</a> · <a href="https://github.com/DauphinDM/nife/issues">Report an issue</a> · <a href="../docs/index.html#sources">All docs sources</a></span>
+      </footer>
+    </div>
+  </div>
+
+  <button class="back-to-top" type="button" data-back-to-top aria-label="Back to top" title="Back to top">
+    <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg>
+  </button>
+
+  <dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title">
+    <div class="search-box">
+      <h2 id="search-title" class="sr-only">Search documentation</h2>
+      <form class="search-form" role="search" data-search-form>
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <input type="search" data-search-input placeholder="Search Nife docs…" autocomplete="off" spellcheck="false" aria-label="Search documentation" aria-controls="search-results">
+        <button class="icon-btn search-close" type="button" data-search-close aria-label="Close search">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </form>
+      <div class="search-status" data-search-status aria-live="polite">Type to search every docs page.</div>
+      <ul class="search-results" id="search-results" data-search-results></ul>
+      <div class="search-footer">
+        <span><kbd>↑</kbd> <kbd>↓</kbd> navigate</span>
+        <span><kbd>Enter</kbd> open</span>
+        <span><kbd>Esc</kbd> close</span>
+        <span><kbd>/</kbd> open search</span>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="../assets/js/site.js" defer></script>
+  <script src="../assets/js/docs.js" defer></script>
+</body>
+</html>

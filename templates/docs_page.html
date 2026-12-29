@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{TITLE}} · Nife Docs</title>
+  <meta name="description" content="{{DESCRIPTION}}">
+  <meta name="theme-color" content="#060911">
+  <link rel="icon" href="{{ROOT}}assets/favicon.svg" type="image/svg+xml">
+  <script src="{{ROOT}}assets/js/theme.js"></script>
+  <link rel="stylesheet" href="{{ROOT}}assets/css/base.css">
+  <link rel="stylesheet" href="{{ROOT}}assets/css/docs.css">
+</head>
+<body class="docs-page" id="top" data-page="docs" data-page-id="{{PAGE_ID}}" data-root="{{ROOT}}">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  {{ICONS}}
+
+  <header class="site-header docs-header">
+    <div class="container-wide header-inner">
+      <button class="icon-btn docs-menu-toggle nav-toggle" type="button" data-nav-toggle aria-controls="docs-sidebar" aria-expanded="false" aria-label="Open documentation navigation">
+        <svg class="icon nav-icon-open" aria-hidden="true"><use href="#i-menu"/></svg>
+        <svg class="icon nav-icon-close" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+      <a class="brand" href="{{ROOT}}index.html" aria-label="Nife home">
+        <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><use href="#i-logo"/></svg>
+        <span class="brand-word">nife</span>
+      </a>
+      <span class="header-divider" aria-hidden="true"></span>
+      <a class="docs-header-title" href="{{ROOT}}docs/index.html">Docs <span class="badge">v{{VERSION}}</span></a>
+      <div class="header-spacer"></div>
+      <nav class="docs-top-nav" aria-label="Site">
+        <a href="{{ROOT}}index.html">Home</a>
+        <a href="{{ROOT}}index.html#download">Download</a>
+        <a href="{{ROOT}}index.html#libraries">Libraries</a>
+        <a href="{{GITHUB}}">GitHub</a>
+      </nav>
+      <button class="docs-search-trigger" type="button" data-search-open aria-label="Search documentation" aria-haspopup="dialog">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <span>Search docs</span>
+        <kbd>/</kbd>
+      </button>
+      <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme" title="Toggle color theme">
+        <svg class="icon theme-icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+        <svg class="icon theme-icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="nav-backdrop" data-nav-close hidden></div>
+
+  <div class="docs-shell container-wide">
+    <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation">
+      <div class="sidebar-head">
+        <span class="sidebar-title">Documentation</span>
+        <span class="badge">v{{VERSION}}</span>
+        <button class="icon-btn sidebar-close" type="button" data-nav-close aria-label="Close documentation navigation">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </div>
+      <nav class="sidebar-nav" aria-label="Docs sections">
+        {{SIDEBAR}}
+      </nav>
+      <div class="sidebar-foot">
+        <a href="{{GITHUB}}"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg> GitHub repository</a>
+        <a href="{{ROOT}}index.html#download"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Download v{{VERSION}}</a>
+      </div>
+    </aside>
+
+    <div class="docs-main">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="{{ROOT}}index.html">Home</a></li>
+          <li><a href="{{ROOT}}docs/index.html"{{BREADCRUMB_CURRENT_ATTR}}>Docs</a></li>
+          {{BREADCRUMB_GROUP}}
+        </ol>
+      </nav>
+
+      <div class="docs-layout">
+        <main id="main-content" class="docs-content">
+          <header class="page-head">
+            <span class="eyebrow">{{EYEBROW}}</span>
+            <h1>{{TITLE}}</h1>
+            <p class="page-lede">{{DESCRIPTION}}</p>
+            <div class="page-meta">
+              <span class="badge">{{GROUP_LABEL}}</span>
+              {{SOURCE_BADGES}}
+            </div>
+          </header>
+
+          {{MOBILE_TOC}}
+
+          <article class="prose">
+            {{BODY}}
+          </article>
+
+          {{PREV_NEXT}}
+        </main>
+
+        <aside class="docs-toc" aria-label="On this page">
+          <div class="toc-sticky">
+            <span class="toc-title">On this page</span>
+            {{TOC}}
+            <a class="toc-top" href="#top"><svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg> Back to top</a>
+          </div>
+        </aside>
+      </div>
+
+      <footer class="docs-footer">
+        <span>Nife docs · v{{VERSION}} · Generated from repository Markdown and <code>lib/catalog.json</code>.</span>
+        <span><a href="{{GITHUB}}/blob/development/README.md">README source</a> · <a href="{{GITHUB}}/issues">Report an issue</a> · <a href="{{SOURCES_ANCHOR}}">All docs sources</a></span>
+      </footer>
+    </div>
+  </div>
+
+  <button class="back-to-top" type="button" data-back-to-top aria-label="Back to top" title="Back to top">
+    <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg>
+  </button>
+
+  <dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title">
+    <div class="search-box">
+      <h2 id="search-title" class="sr-only">Search documentation</h2>
+      <form class="search-form" role="search" data-search-form>
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <input type="search" data-search-input placeholder="Search Nife docs…" autocomplete="off" spellcheck="false" aria-label="Search documentation" aria-controls="search-results">
+        <button class="icon-btn search-close" type="button" data-search-close aria-label="Close search">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </form>
+      <div class="search-status" data-search-status aria-live="polite">Type to search every docs page.</div>
+      <ul class="search-results" id="search-results" data-search-results></ul>
+      <div class="search-footer">
+        <span><kbd>↑</kbd> <kbd>↓</kbd> navigate</span>
+        <span><kbd>Enter</kbd> open</span>
+        <span><kbd>Esc</kbd> close</span>
+        <span><kbd>/</kbd> open search</span>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="{{ROOT}}assets/js/site.js" defer></script>
+  <script src="{{ROOT}}assets/js/docs.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Standard library catalog · Nife Docs</title>
+  <meta name="description" content="Browse all 48 Nife library modules across 10 groups. See each module&#x27;s purpose, dependencies and using directive; filter by name, group or description.">
+  <meta name="theme-color" content="#060911">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <script src="../../assets/js/theme.js"></script>
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/docs.css">
+</head>
+<body class="docs-page" id="top" data-page="docs" data-page-id="catalog" data-root="../../">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <svg class="icon-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+  <defs>
+    <linearGradient id="nife-grad" x1="2" y1="3" x2="28" y2="33" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4bdcff"/>
+      <stop offset="1" stop-color="#1677ff"/>
+    </linearGradient>
+  </defs>
+  <symbol id="i-logo" viewBox="0 0 36 36">
+    <rect x="2" y="3" width="8" height="8" rx="0.6" fill="url(#nife-grad)"/>
+    <path d="M2 17 16 3h8v30h-7V12h-2l-6 6v15H2Z" fill="url(#nife-grad)"/>
+  </symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5H6.5A2.5 2.5 0 0 0 4 21Z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4.5 18a9 9 0 1 1 15 0"/><path d="m12 14 4-5"/><circle cx="12" cy="14" r="1.5"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 8.5A2.5 2.5 0 0 0 7.2 21h9.6a2.5 2.5 0 0 0 2.2-3.5L14 9V3"/><path d="M7.5 15h9"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 4v4.5H8M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-layout" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.4 3 7.8 7.5 9.5 4.5-1.7 7.5-5.1 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 9-12h-7l1-8Z"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3Z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 15.2A8.5 8.5 0 0 1 8.8 4 8.5 8.5 0 1 0 20 15.2Z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.3-4.3-2.2-6-2.6m12 5v-3.6c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 3.1 5.6 3.4 5.6 3.4a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.8c0 4.5 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2.5 8.5 4.7v9.6L12 21.5l-8.5-4.7V7.2L12 2.5Z"/><path d="m3.5 7.2 8.5 4.7 8.5-4.7M12 11.9v9.6"/></symbol>
+</svg>
+
+
+  <header class="site-header docs-header">
+    <div class="container-wide header-inner">
+      <button class="icon-btn docs-menu-toggle nav-toggle" type="button" data-nav-toggle aria-controls="docs-sidebar" aria-expanded="false" aria-label="Open documentation navigation">
+        <svg class="icon nav-icon-open" aria-hidden="true"><use href="#i-menu"/></svg>
+        <svg class="icon nav-icon-close" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+      <a class="brand" href="../../index.html" aria-label="Nife home">
+        <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><use href="#i-logo"/></svg>
+        <span class="brand-word">nife</span>
+      </a>
+      <span class="header-divider" aria-hidden="true"></span>
+      <a class="docs-header-title" href="../../docs/index.html">Docs <span class="badge">v0.8.4</span></a>
+      <div class="header-spacer"></div>
+      <nav class="docs-top-nav" aria-label="Site">
+        <a href="../../index.html">Home</a>
+        <a href="../../index.html#download">Download</a>
+        <a href="../../index.html#libraries">Libraries</a>
+        <a href="https://github.com/DauphinDM/nife">GitHub</a>
+      </nav>
+      <button class="docs-search-trigger" type="button" data-search-open aria-label="Search documentation" aria-haspopup="dialog">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <span>Search docs</span>
+        <kbd>/</kbd>
+      </button>
+      <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme" title="Toggle color theme">
+        <svg class="icon theme-icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+        <svg class="icon theme-icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="nav-backdrop" data-nav-close hidden></div>
+
+  <div class="docs-shell container-wide">
+    <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation">
+      <div class="sidebar-head">
+        <span class="sidebar-title">Documentation</span>
+        <span class="badge">v0.8.4</span>
+        <button class="icon-btn sidebar-close" type="button" data-nav-close aria-label="Close documentation navigation">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </div>
+      <nav class="sidebar-nav" aria-label="Docs sections">
+        <div class="sidebar-group"><span class="sidebar-label">Start here</span><ul>
+<li><a href="../../docs/index.html">Docs Home</a></li>
+<li><a href="../../docs/getting-started.html">Getting Started</a></li>
+</ul></div>
+<div class="sidebar-group"><span class="sidebar-label">Language</span><ul>
+<li><a href="../../docs/language/index.html">Language Guide</a></li>
+<li><a href="../../docs/language/built-ins.html">Built-ins</a></li>
+<li><a href="../../docs/language/rules.html">Language Rules</a></li>
+</ul></div>
+<div class="sidebar-group"><span class="sidebar-label">Reference</span><ul>
+<li><a href="../../docs/reference/libraries.html">Libraries &amp; API</a></li>
+<li><a href="../../docs/reference/catalog.html" class="is-active" aria-current="page">Library Catalog<span class="nav-count">48</span></a></li>
+<li><a href="../../docs/reference/abi.html">Shared Libraries &amp; ABI</a></li>
+<li><a href="../../docs/reference/readme.html">Full README</a></li>
+<li><a href="../../docs/reference/limits.html">Limits &amp; Status</a></li>
+</ul></div>
+<div class="sidebar-group"><span class="sidebar-label">Guides</span><ul>
+<li><a href="../../docs/examples.html">Examples<span class="nav-count">11</span></a></li>
+<li><a href="../../docs/engine.html">Engine Plugin</a></li>
+<li><a href="../../docs/cli.html">CLI</a></li>
+<li><a href="../../docs/packaging.html">Packaging</a></li>
+<li><a href="../../docs/packaging-linux.html">Linux Packaging</a></li>
+<li><a href="../../docs/packaging-windows.html">Windows Packaging</a></li>
+<li><a href="../../docs/release-guide.html">Release Guide</a></li>
+<li><a href="../../docs/performance.html">Performance</a></li>
+</ul></div>
+<div class="sidebar-group"><span class="sidebar-label">Internals</span><ul>
+<li><a href="../../docs/compiler.html">Compiler Source</a></li>
+<li><a href="../../docs/testing.html">Testing</a></li>
+<li><a href="../../docs/changelog.html">Changelog</a></li>
+<li><a href="../../docs/neat.html">Neat UI</a></li>
+<li><a href="../../docs/shaders.html">Shaders</a></li>
+</ul></div>
+      </nav>
+      <div class="sidebar-foot">
+        <a href="https://github.com/DauphinDM/nife"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg> GitHub repository</a>
+        <a href="../../index.html#download"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Download v0.8.4</a>
+      </div>
+    </aside>
+
+    <div class="docs-main">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../docs/index.html">Docs</a></li>
+          <li><span>Reference</span></li><li aria-current="page">Standard library catalog</li>
+        </ol>
+      </nav>
+
+      <div class="docs-layout">
+        <main id="main-content" class="docs-content">
+          <header class="page-head">
+            <span class="eyebrow">Reference · Catalog</span>
+            <h1>Standard library catalog</h1>
+            <p class="page-lede">Browse all 48 Nife library modules across 10 groups. See each module&#x27;s purpose, dependencies and using directive; filter by name, group or description.</p>
+            <div class="page-meta">
+              <span class="badge">Reference</span>
+              <a class="badge source-badge" href="https://github.com/DauphinDM/nife/blob/development/lib/catalog.json" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg> lib/catalog.json <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+            </div>
+          </header>
+
+          <details class="toc-mobile"><summary><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg> On this page <svg class="icon toc-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><nav aria-label="On this page">
+<a class="toc-link toc-l2" href="#group-core">Core</a>
+<a class="toc-link toc-l2" href="#group-math">Math</a>
+<a class="toc-link toc-l2" href="#group-geometry">Geometry</a>
+<a class="toc-link toc-l2" href="#group-text-paths">Text &amp; paths</a>
+<a class="toc-link toc-l2" href="#group-binary">Binary</a>
+<a class="toc-link toc-l2" href="#group-collections">Collections</a>
+<a class="toc-link toc-l2" href="#group-containers">Containers</a>
+<a class="toc-link toc-l2" href="#group-data-formats">Data formats</a>
+<a class="toc-link toc-l2" href="#group-media">Media</a>
+<a class="toc-link toc-l2" href="#group-graphics">Graphics</a>
+<a class="toc-link toc-l2" href="#catalog-source">Source and layout</a>
+</nav></details>
+
+          <article class="prose">
+            <div class="callout"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><p><strong>48 modules in 10 groups.</strong> Every module is plain Nife source under <code>lib/</code> and installs with the compiler. Add <code>using Name;</code> to load a module and its dependencies automatically, or use selective and alias imports.</p></div>
+<div class="catalog-toolbar">
+  <label class="sr-only" for="catalog-search">Filter library modules</label>
+  <div class="catalog-search-wrap"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input class="catalog-search-input" id="catalog-search" type="search" placeholder="Filter modules by name, group or description…" autocomplete="off" data-catalog-search></div>
+  <div class="catalog-chips" aria-label="Jump to library group"><a class="catalog-chip" href="#group-core">Core <span>2</span></a><a class="catalog-chip" href="#group-math">Math <span>5</span></a><a class="catalog-chip" href="#group-geometry">Geometry <span>5</span></a><a class="catalog-chip" href="#group-text-paths">Text &amp; paths <span>6</span></a><a class="catalog-chip" href="#group-binary">Binary <span>6</span></a><a class="catalog-chip" href="#group-collections">Collections <span>6</span></a><a class="catalog-chip" href="#group-containers">Containers <span>1</span></a><a class="catalog-chip" href="#group-data-formats">Data formats <span>6</span></a><a class="catalog-chip" href="#group-media">Media <span>5</span></a><a class="catalog-chip" href="#group-graphics">Graphics <span>6</span></a></div>
+</div>
+<p class="catalog-status" data-catalog-status aria-live="polite">Showing 48 of 48 modules in 10 groups.</p>
+<section class="catalog-group" data-catalog-group data-group="core">
+  <div class="catalog-group-head"><h2 id="group-core">Core</h2><span class="catalog-group-count">2 modules</span><p>Opt-in Option and Result enums with presence checks, fallbacks and prefix try propagation.</p></div>
+  <div class="module-grid">
+<article class="module-card" data-module-card data-group="core" data-search="option core optional values with presence checks and fallbacks using option; requires ">
+  <div class="module-card-head"><h3>Option</h3><span class="badge badge-accent">Core</span></div>
+  <p>Optional values with presence checks and fallbacks</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Option.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Option;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Option directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+<article class="module-card" data-module-card data-group="core" data-search="result core success or failure values with checks and fallbacks using result; requires ">
+  <div class="module-card-head"><h3>Result</h3><span class="badge badge-accent">Core</span></div>
+  <p>Success or failure values with checks and fallbacks</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Result.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Result;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Result directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+  </div>
+</section>
+<section class="catalog-group" data-catalog-group data-group="Math">
+  <div class="catalog-group-head"><h2 id="group-math">Math</h2><span class="catalog-group-count">5 modules</span><p>Scalar math, deterministic random numbers, statistics, seeded noise, easing curves and interpolation.</p></div>
+  <div class="module-grid">
+<article class="module-card" data-module-card data-group="Math" data-search="math math scalar math, square roots and trigonometry using math; requires ">
+  <div class="module-card-head"><h3>Math</h3><span class="badge badge-accent">Math</span></div>
+  <p>Scalar math, square roots and trigonometry</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Math.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Math;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Math directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+<article class="module-card" data-module-card data-group="Math" data-search="random math repeatable random numbers from a seed using random; requires ">
+  <div class="module-card-head"><h3>Random</h3><span class="badge badge-accent">Math</span></div>
+  <p>Repeatable random numbers from a seed</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Random.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Random;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Random directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+<article class="module-card" data-module-card data-group="Math" data-search="statistics math mean, variance and ranges of samples using statistics; requires ">
+  <div class="module-card-head"><h3>Statistics</h3><span class="badge badge-accent">Math</span></div>
+  <p>Mean, variance and ranges of samples</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Statistics.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Statistics;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Statistics directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+<article class="module-card" data-module-card data-group="Math" data-search="noise math seeded 2d value noise and fractal noise using noise; requires ">
+  <div class="module-card-head"><h3>Noise</h3><span class="badge badge-accent">Math</span></div>
+  <p>Seeded 2D value noise and fractal noise</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Noise.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Noise;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Noise directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+<article class="module-card" data-module-card data-group="Math" data-search="easing math animation curves and interpolation using easing; requires ">
+  <div class="module-card-head"><h3>Easing</h3><span class="badge badge-accent">Math</span></div>
+  <p>Animation curves and interpolation</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Easing.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Easing;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Easing directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+  </div>
+</section>
+<section class="catalog-group" data-catalog-group data-group="Geometry">
+  <div class="catalog-group-head"><h2 id="group-geometry">Geometry</h2><span class="catalog-group-count">5 modules</span><p>Vectors, column-major 4x4 matrices, quaternions, planar geometry and collision predicates.</p></div>
+  <div class="module-grid">
+<article class="module-card" data-module-card data-group="Geometry" data-search="vector geometry 3d vectors, dot products and cross products using vector; requires math">
+  <div class="module-card-head"><h3>Vector</h3><span class="badge badge-accent">Geometry</span></div>
+  <p>3D vectors, dot products and cross products</p>
+  <div class="module-meta"><a class="badge" href="#group-math">requires Math</a><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Vector.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Vector;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Vector directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+<article class="module-card" data-module-card data-group="Geometry" data-search="matrix geometry column-major 4x4 transforms using matrix; requires ">
+  <div class="module-card-head"><h3>Matrix</h3><span class="badge badge-accent">Geometry</span></div>
+  <p>Column-major 4x4 transforms</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Matrix.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Matrix;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Matrix directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+<article class="module-card" data-module-card data-group="Geometry" data-search="quaternion geometry compose rotations and rotate vectors using quaternion; requires math">
+  <div class="module-card-head"><h3>Quaternion</h3><span class="badge badge-accent">Geometry</span></div>
+  <p>Compose rotations and rotate vectors</p>
+  <div class="module-meta"><a class="badge" href="#group-math">requires Math</a><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Quaternion.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Quaternion;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Quaternion directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+<article class="module-card" data-module-card data-group="Geometry" data-search="geometry geometry points, lines and planar geometry using geometry; requires ">
+  <div class="module-card-head"><h3>Geometry</h3><span class="badge badge-accent">Geometry</span></div>
+  <p>Points, lines and planar geometry</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Geometry.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Geometry;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Geometry directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+<article class="module-card" data-module-card data-group="Geometry" data-search="collision geometry intersection and collision tests using collision; requires ">
+  <div class="module-card-head"><h3>Collision</h3><span class="badge badge-accent">Geometry</span></div>
+  <p>Intersection and collision tests</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Collision.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Collision;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Collision directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+  </div>
+</section>
+<section class="catalog-group" data-catalog-group data-group="Text &amp; paths">
+  <div class="catalog-group-head"><h2 id="group-text-paths">Text &amp; paths</h2><span class="catalog-group-count">6 modules</span><p>ASCII and UTF-8 helpers, buffer text operations, integer formatting, paths and glob matching.</p></div>
+  <div class="module-grid">
+<article class="module-card" data-module-card data-group="Text &amp; paths" data-search="ascii text &amp; paths character classes and case conversion using ascii; requires ">
+  <div class="module-card-head"><h3>Ascii</h3><span class="badge badge-accent">Text &amp; paths</span></div>
+  <p>Character classes and case conversion</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Ascii.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Ascii;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Ascii directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+<article class="module-card" data-module-card data-group="Text &amp; paths" data-search="utf8 text &amp; paths validate, decode and encode utf-8 using utf8; requires ">
+  <div class="module-card-head"><h3>Utf8</h3><span class="badge badge-accent">Text &amp; paths</span></div>
+  <p>Validate, decode and encode UTF-8</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Utf8.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Utf8;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Utf8 directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+<article class="module-card" data-module-card data-group="Text &amp; paths" data-search="text text &amp; paths search and transform strings using text; requires ">
+  <div class="module-card-head"><h3>Text</h3><span class="badge badge-accent">Text &amp; paths</span></div>
+  <p>Search and transform strings</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Text.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Text;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Text directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+<article class="module-card" data-module-card data-group="Text &amp; paths" data-search="numbers text &amp; paths parse and format decimal integers using numbers; requires ">
+  <div class="module-card-head"><h3>Numbers</h3><span class="badge badge-accent">Text &amp; paths</span></div>
+  <p>Parse and format decimal integers</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Numbers.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Numbers;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Numbers directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+<article class="module-card" data-module-card data-group="Text &amp; paths" data-search="path text &amp; paths work with windows and linux paths using path; requires ">
+  <div class="module-card-head"><h3>Path</h3><span class="badge badge-accent">Text &amp; paths</span></div>
+  <p>Work with Windows and Linux paths</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Path.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Path;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Path directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+<article class="module-card" data-module-card data-group="Text &amp; paths" data-search="glob text &amp; paths match text against wildcard patterns using glob; requires ">
+  <div class="module-card-head"><h3>Glob</h3><span class="badge badge-accent">Text &amp; paths</span></div>
+  <p>Match text against wildcard patterns</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Glob.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Glob;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Glob directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+  </div>
+</section>
+<section class="catalog-group" data-catalog-group data-group="Binary">
+  <div class="catalog-group-head"><h2 id="group-binary">Binary</h2><span class="catalog-group-count">6 modules</span><p>Byte-buffer operations, endian reads and writes, hex, Base64, checksums and bit sets.</p></div>
+  <div class="module-grid">
+<article class="module-card" data-module-card data-group="Binary" data-search="bytes binary copy, slice and compare byte buffers using bytes; requires ">
+  <div class="module-card-head"><h3>Bytes</h3><span class="badge badge-accent">Binary</span></div>
+  <p>Copy, slice and compare byte buffers</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Bytes.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Bytes;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Bytes directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+<article class="module-card" data-module-card data-group="Binary" data-search="endian binary read and write little- and big-endian integers using endian; requires ">
+  <div class="module-card-head"><h3>Endian</h3><span class="badge badge-accent">Binary</span></div>
+  <p>Read and write little- and big-endian integers</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Endian.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Endian;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Endian directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+<article class="module-card" data-module-card data-group="Binary" data-search="hex binary convert bytes to and from hexadecimal using hex; requires ">
+  <div class="module-card-head"><h3>Hex</h3><span class="badge badge-accent">Binary</span></div>
+  <p>Convert bytes to and from hexadecimal</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Hex.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Hex;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Hex directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+<article class="module-card" data-module-card data-group="Binary" data-search="base64 binary encode and decode rfc 4648 base64 using base64; requires ">
+  <div class="module-card-head"><h3>Base64</h3><span class="badge badge-accent">Binary</span></div>
+  <p>Encode and decode RFC 4648 Base64</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Base64.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Base64;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Base64 directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+<article class="module-card" data-module-card data-group="Binary" data-search="checksum binary crc-32 and adler-32 checksums using checksum; requires ">
+  <div class="module-card-head"><h3>Checksum</h3><span class="badge badge-accent">Binary</span></div>
+  <p>CRC-32 and Adler-32 checksums</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Checksum.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Checksum;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Checksum directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+<article class="module-card" data-module-card data-group="Binary" data-search="bitset binary store and query packed flags using bitset; requires ">
+  <div class="module-card-head"><h3>BitSet</h3><span class="badge badge-accent">Binary</span></div>
+  <p>Store and query packed flags</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/BitSet.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using BitSet;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using BitSet directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+  </div>
+</section>
+<section class="catalog-group" data-catalog-group data-group="Collections">
+  <div class="catalog-group-head"><h2 id="group-collections">Collections</h2><span class="catalog-group-count">6 modules</span><p>Packed integer lists, maps, queues, heaps, sorting and a checkpoint arena.</p></div>
+  <div class="module-grid">
+<article class="module-card" data-module-card data-group="Collections" data-search="intlist collections indexed lists of signed integers using intlist; requires ">
+  <div class="module-card-head"><h3>IntList</h3><span class="badge badge-accent">Collections</span></div>
+  <p>Indexed lists of signed integers</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/IntList.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using IntList;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using IntList directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+<article class="module-card" data-module-card data-group="Collections" data-search="intmap collections look up integer values by key using intmap; requires ">
+  <div class="module-card-head"><h3>IntMap</h3><span class="badge badge-accent">Collections</span></div>
+  <p>Look up integer values by key</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/IntMap.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using IntMap;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using IntMap directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+<article class="module-card" data-module-card data-group="Collections" data-search="queue collections first-in, first-out ring buffers using queue; requires ">
+  <div class="module-card-head"><h3>Queue</h3><span class="badge badge-accent">Collections</span></div>
+  <p>First-in, first-out ring buffers</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Queue.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Queue;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Queue directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+<article class="module-card" data-module-card data-group="Collections" data-search="heap collections min-heap priority queues using heap; requires ">
+  <div class="module-card-head"><h3>Heap</h3><span class="badge badge-accent">Collections</span></div>
+  <p>Min-heap priority queues</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Heap.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Heap;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Heap directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+<article class="module-card" data-module-card data-group="Collections" data-search="sort collections sort and search packed integers using sort; requires ">
+  <div class="module-card-head"><h3>Sort</h3><span class="badge badge-accent">Collections</span></div>
+  <p>Sort and search packed integers</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Sort.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Sort;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Sort directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+<article class="module-card" data-module-card data-group="Collections" data-search="arena collections fixed-capacity checkpoint arena over one byte buffer using arena; requires ">
+  <div class="module-card-head"><h3>Arena</h3><span class="badge badge-accent">Collections</span></div>
+  <p>Fixed-capacity checkpoint arena over one byte buffer</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Arena.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Arena;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Arena directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+  </div>
+</section>
+<section class="catalog-group" data-catalog-group data-group="containers">
+  <div class="catalog-group-head"><h2 id="group-containers">Containers</h2><span class="catalog-group-count">1 modules</span><p>Generic growable owned storage for Copy values.</p></div>
+  <div class="module-grid">
+<article class="module-card" data-module-card data-group="containers" data-search="stack containers growable generic stack for copy values using stack; requires ">
+  <div class="module-card-head"><h3>Stack</h3><span class="badge badge-accent">Containers</span></div>
+  <p>Growable generic stack for Copy values</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Stack.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Stack;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Stack directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+  </div>
+</section>
+<section class="catalog-group" data-catalog-group data-group="Data formats">
+  <div class="catalog-group-head"><h2 id="group-data-formats">Data formats</h2><span class="catalog-group-count">6 modules</span><p>JSON validation and lookup, CSV, INI, URL codecs, Gregorian dates and LEB128 varints.</p></div>
+  <div class="module-grid">
+<article class="module-card" data-module-card data-group="Data formats" data-search="json data formats validate json and read object members using json; requires utf8">
+  <div class="module-card-head"><h3>Json</h3><span class="badge badge-accent">Data formats</span></div>
+  <p>Validate JSON and read object members</p>
+  <div class="module-meta"><a class="badge" href="#group-text-paths">requires Utf8</a><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Json.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Json;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Json directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+<article class="module-card" data-module-card data-group="Data formats" data-search="csv data formats read comma-separated and quoted fields using csv; requires ">
+  <div class="module-card-head"><h3>Csv</h3><span class="badge badge-accent">Data formats</span></div>
+  <p>Read comma-separated and quoted fields</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Csv.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Csv;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Csv directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+<article class="module-card" data-module-card data-group="Data formats" data-search="ini data formats look up configuration sections and keys using ini; requires ">
+  <div class="module-card-head"><h3>Ini</h3><span class="badge badge-accent">Data formats</span></div>
+  <p>Look up configuration sections and keys</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Ini.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Ini;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Ini directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+<article class="module-card" data-module-card data-group="Data formats" data-search="url data formats percent-encode and decode url components using url; requires ">
+  <div class="module-card-head"><h3>Url</h3><span class="badge badge-accent">Data formats</span></div>
+  <p>Percent-encode and decode URL components</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Url.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Url;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Url directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+<article class="module-card" data-module-card data-group="Data formats" data-search="datetime data formats gregorian dates and unix epoch days using datetime; requires ">
+  <div class="module-card-head"><h3>DateTime</h3><span class="badge badge-accent">Data formats</span></div>
+  <p>Gregorian dates and Unix epoch days</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/DateTime.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using DateTime;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using DateTime directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+<article class="module-card" data-module-card data-group="Data formats" data-search="varint data formats variable-length integer encoding using varint; requires ">
+  <div class="module-card-head"><h3>VarInt</h3><span class="badge badge-accent">Data formats</span></div>
+  <p>Variable-length integer encoding</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/VarInt.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using VarInt;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using VarInt directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+  </div>
+</section>
+<section class="catalog-group" data-catalog-group data-group="Media">
+  <div class="catalog-group-head"><h2 id="group-media">Media</h2><span class="catalog-group-count">5 modules</span><p>RGB color helpers, canvas image transforms, binary PPM, PCM audio and mono WAV files.</p></div>
+  <div class="module-grid">
+<article class="module-card" data-module-card data-group="Media" data-search="color media rgb channels, conversion and blending using color; requires ">
+  <div class="module-card-head"><h3>Color</h3><span class="badge badge-accent">Media</span></div>
+  <p>RGB channels, conversion and blending</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Color.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Color;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Color directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+<article class="module-card" data-module-card data-group="Media" data-search="image media transform images on a graphics canvas using image; requires graphics">
+  <div class="module-card-head"><h3>Image</h3><span class="badge badge-accent">Media</span></div>
+  <p>Transform images on a Graphics canvas</p>
+  <div class="module-meta"><a class="badge" href="#group-graphics">requires Graphics</a><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Image.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Image;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Image directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+<article class="module-card" data-module-card data-group="Media" data-search="ppm media read and write binary ppm images using ppm; requires graphics">
+  <div class="module-card-head"><h3>Ppm</h3><span class="badge badge-accent">Media</span></div>
+  <p>Read and write binary PPM images</p>
+  <div class="module-meta"><a class="badge" href="#group-graphics">requires Graphics</a><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Ppm.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Ppm;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Ppm directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+<article class="module-card" data-module-card data-group="Media" data-search="audio media generate and mix 16-bit pcm samples using audio; requires ">
+  <div class="module-card-head"><h3>Audio</h3><span class="badge badge-accent">Media</span></div>
+  <p>Generate and mix 16-bit PCM samples</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Audio.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Audio;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Audio directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+<article class="module-card" data-module-card data-group="Media" data-search="wav media read and write mono pcm wav audio using wav; requires ">
+  <div class="module-card-head"><h3>Wav</h3><span class="badge badge-accent">Media</span></div>
+  <p>Read and write mono PCM WAV audio</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Wav.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Wav;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Wav directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+  </div>
+</section>
+<section class="catalog-group" data-catalog-group data-group="Graphics">
+  <div class="catalog-group-head"><h2 id="group-graphics">Graphics</h2><span class="catalog-group-count">6 modules</span><p>Software canvas, SDL2 windows, OpenGL, Vulkan, WebFrame WebView apps and native Neat UI.</p></div>
+  <div class="module-grid">
+<article class="module-card" data-module-card data-group="Graphics" data-search="graphics graphics draw shapes, manipulate pixels and use bmp using graphics; requires ">
+  <div class="module-card-head"><h3>Graphics</h3><span class="badge badge-accent">Graphics</span></div>
+  <p>Draw shapes, manipulate pixels and use BMP</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Graphics.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Graphics;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Graphics directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+<article class="module-card" data-module-card data-group="Graphics" data-search="window graphics sdl2 windows, events and presentation using window; requires graphics">
+  <div class="module-card-head"><h3>Window</h3><span class="badge badge-accent">Graphics</span></div>
+  <p>SDL2 windows, events and presentation</p>
+  <div class="module-meta"><a class="badge" href="#group-graphics">requires Graphics</a><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Window.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Window;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Window directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+<article class="module-card" data-module-card data-group="Graphics" data-search="opengl graphics sdl2 contexts and opengl rendering using opengl; requires ">
+  <div class="module-card-head"><h3>OpenGL</h3><span class="badge badge-accent">Graphics</span></div>
+  <p>SDL2 contexts and OpenGL rendering</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/OpenGL.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using OpenGL;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using OpenGL directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+<article class="module-card" data-module-card data-group="Graphics" data-search="vulkan graphics vulkan 1.0 window and offscreen rendering using vulkan; requires ">
+  <div class="module-card-head"><h3>Vulkan</h3><span class="badge badge-accent">Graphics</span></div>
+  <p>Vulkan 1.0 window and offscreen rendering</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Vulkan.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Vulkan;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Vulkan directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+<article class="module-card" data-module-card data-group="Graphics" data-search="webframe graphics os webview windows and nife:// asset packs using webframe; requires ">
+  <div class="module-card-head"><h3>WebFrame</h3><span class="badge badge-accent">Graphics</span></div>
+  <p>OS WebView windows and nife:// asset packs</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/WebFrame.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using WebFrame;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using WebFrame directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+<article class="module-card" data-module-card data-group="Graphics" data-search="neat graphics native xml/css declarative ui toolkit (gtk 3/win32) using neat; requires ">
+  <div class="module-card-head"><h3>Neat</h3><span class="badge badge-accent">Graphics</span></div>
+  <p>Native XML/CSS declarative UI toolkit (GTK 3/Win32)</p>
+  <div class="module-meta"><span class="badge">no Nife deps</span><a class="badge module-source" href="https://github.com/DauphinDM/nife/blob/development/lib/Neat.nife" target="_blank" rel="noopener noreferrer">source <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a></div>
+  <div class="module-using"><code>using Neat;</code><button class="copy-btn" type="button" data-copy aria-label="Copy using Neat directive"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+</article>
+  </div>
+</section>
+<div class="catalog-empty" data-catalog-empty>No modules match that filter. Try a module name, group, or a word from its description.</div>
+<div class="catalog-sources"><h2 id="catalog-source">Source and layout</h2><p>The catalog is generated from <code>lib/catalog.json</code>. Each card links to its <code>lib/&lt;Name&gt;.nife</code> source in the Nife repository. Packaging uses the same catalog to build <code>lib-&lt;lowercase-name&gt;</code> components and include module dependencies.</p></div>
+          </article>
+
+          <nav class="page-nav" aria-label="Documentation pagination">
+<a class="page-nav-link page-nav-prev" href="../../docs/reference/libraries.html" rel="prev"><span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg> Previous</span><strong>Libraries &amp; API</strong></a>
+<a class="page-nav-link page-nav-next" href="../../docs/reference/abi.html" rel="next"><span>Next <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></span><strong>Shared Libraries &amp; ABI</strong></a>
+</nav>
+        </main>
+
+        <aside class="docs-toc" aria-label="On this page">
+          <div class="toc-sticky">
+            <span class="toc-title">On this page</span>
+            <nav class="toc-list" aria-label="On this page">
+<a class="toc-link toc-l2" href="#group-core">Core</a>
+<a class="toc-link toc-l2" href="#group-math">Math</a>
+<a class="toc-link toc-l2" href="#group-geometry">Geometry</a>
+<a class="toc-link toc-l2" href="#group-text-paths">Text &amp; paths</a>
+<a class="toc-link toc-l2" href="#group-binary">Binary</a>
+<a class="toc-link toc-l2" href="#group-collections">Collections</a>
+<a class="toc-link toc-l2" href="#group-containers">Containers</a>
+<a class="toc-link toc-l2" href="#group-data-formats">Data formats</a>
+<a class="toc-link toc-l2" href="#group-media">Media</a>
+<a class="toc-link toc-l2" href="#group-graphics">Graphics</a>
+<a class="toc-link toc-l2" href="#catalog-source">Source and layout</a>
+</nav>
+            <a class="toc-top" href="#top"><svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg> Back to top</a>
+          </div>
+        </aside>
+      </div>
+
+      <footer class="docs-footer">
+        <span>Nife docs · v0.8.4 · Generated from repository Markdown and <code>lib/catalog.json</code>.</span>
+        <span><a href="https://github.com/DauphinDM/nife/blob/development/README.md">README source</a> · <a href="https://github.com/DauphinDM/nife/issues">Report an issue</a> · <a href="../../docs/index.html#sources">All docs sources</a></span>
+      </footer>
+    </div>
+  </div>
+
+  <button class="back-to-top" type="button" data-back-to-top aria-label="Back to top" title="Back to top">
+    <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg>
+  </button>
+
+  <dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title">
+    <div class="search-box">
+      <h2 id="search-title" class="sr-only">Search documentation</h2>
+      <form class="search-form" role="search" data-search-form>
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <input type="search" data-search-input placeholder="Search Nife docs…" autocomplete="off" spellcheck="false" aria-label="Search documentation" aria-controls="search-results">
+        <button class="icon-btn search-close" type="button" data-search-close aria-label="Close search">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </form>
+      <div class="search-status" data-search-status aria-live="polite">Type to search every docs page.</div>
+      <ul class="search-results" id="search-results" data-search-results></ul>
+      <div class="search-footer">
+        <span><kbd>↑</kbd> <kbd>↓</kbd> navigate</span>
+        <span><kbd>Enter</kbd> open</span>
+        <span><kbd>Esc</kbd> close</span>
+        <span><kbd>/</kbd> open search</span>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="../../assets/js/site.js" defer></script>
+  <script src="../../assets/js/docs.js" defer></script>
+</body>
+</html>

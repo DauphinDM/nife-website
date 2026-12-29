@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Libraries &amp; API · Nife Docs</title>
+  <meta name="description" content="The complete reusable library reference: Stack, Option/Result and try, text, math, geometry, binary data, collections, data formats, media, Graphics, Window, WebFrame, Neat, OpenGL and Vulkan.">
+  <meta name="theme-color" content="#060911">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <script src="../../assets/js/theme.js"></script>
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/docs.css">
+</head>
+<body class="docs-page" id="top" data-page="docs" data-page-id="libraries" data-root="../../">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <svg class="icon-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+  <defs>
+    <linearGradient id="nife-grad" x1="2" y1="3" x2="28" y2="33" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4bdcff"/>
+      <stop offset="1" stop-color="#1677ff"/>
+    </linearGradient>
+  </defs>
+  <symbol id="i-logo" viewBox="0 0 36 36">
+    <rect x="2" y="3" width="8" height="8" rx="0.6" fill="url(#nife-grad)"/>
+    <path d="M2 17 16 3h8v30h-7V12h-2l-6 6v15H2Z" fill="url(#nife-grad)"/>
+  </symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5H6.5A2.5 2.5 0 0 0 4 21Z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4.5 18a9 9 0 1 1 15 0"/><path d="m12 14 4-5"/><circle cx="12" cy="14" r="1.5"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 8.5A2.5 2.5 0 0 0 7.2 21h9.6a2.5 2.5 0 0 0 2.2-3.5L14 9V3"/><path d="M7.5 15h9"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 4v4.5H8M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-layout" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.4 3 7.8 7.5 9.5 4.5-1.7 7.5-5.1 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 9-12h-7l1-8Z"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3Z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 15.2A8.5 8.5 0 0 1 8.8 4 8.5 8.5 0 1 0 20 15.2Z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.3-4.3-2.2-6-2.6m12 5v-3.6c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 3.1 5.6 3.4 5.6 3.4a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.8c0 4.5 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2.5 8.5 4.7v9.6L12 21.5l-8.5-4.7V7.2L12 2.5Z"/><path d="m3.5 7.2 8.5 4.7 8.5-4.7M12 11.9v9.6"/></symbol>
+</svg>
+
+
+  <header class="site-header docs-header">
+    <div class="container-wide header-inner">
+      <button class="icon-btn docs-menu-toggle nav-toggle" type="button" data-nav-toggle aria-controls="docs-sidebar" aria-expanded="false" aria-label="Open documentation navigation">
+        <svg class="icon nav-icon-open" aria-hidden="true"><use href="#i-menu"/></svg>
+        <svg class="icon nav-icon-close" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+      <a class="brand" href="../../index.html" aria-label="Nife home">
+        <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><use href="#i-logo"/></svg>
+        <span class="brand-word">nife</span>
+      </a>
+      <span class="header-divider" aria-hidden="true"></span>
+      <a class="docs-header-title" href="../../docs/index.html">Docs <span class="badge">v0.8.4</span></a>
+      <div class="header-spacer"></div>
+      <nav class="docs-top-nav" aria-label="Site">
+        <a href="../../index.html">Home</a>
+        <a href="../../index.html#download">Download</a>
+        <a href="../../index.html#libraries">Libraries</a>
+        <a href="https://github.com/DauphinDM/nife">GitHub</a>
+      </nav>
+      <button class="docs-search-trigger" type="button" data-search-open aria-label="Search documentation" aria-haspopup="dialog">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <span>Search docs</span>
+        <kbd>/</kbd>
+      </button>
+      <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme" title="Toggle color theme">
+        <svg class="icon theme-icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+        <svg class="icon theme-icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="nav-backdrop" data-nav-close hidden></div>
+
+  <div class="docs-shell container-wide">
+    <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation">
+      <div class="sidebar-head">
+        <span class="sidebar-title">Documentation</span>
+        <span class="badge">v0.8.4</span>
+        <button class="icon-btn sidebar-close" type="button" data-nav-close aria-label="Close documentation navigation">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </div>
+      <nav class="sidebar-nav" aria-label="Docs sections">
+        <div class="sidebar-group"><span class="sidebar-label">Start here</span><ul>
+<li><a href="../../docs/index.html">Docs Home</a></li>
+<li><a href="../../docs/getting-started.html">Getting Started</a></li>
+</ul></div>
+<div class="sidebar-group"><span class="sidebar-label">Language</span><ul>
+<li><a href="../../docs/language/index.html">Language Guide</a></li>
+<li><a href="../../docs/language/built-ins.html">Built-ins</a></li>
+<li><a href="../../docs/language/rules.html">Language Rules</a></li>
+</ul></div>
+<div class="sidebar-group"><span class="sidebar-label">Reference</span><ul>
+<li><a href="../../docs/reference/libraries.html" class="is-active" aria-current="page">Libraries &amp; API</a></li>
+<li><a href="../../docs/reference/catalog.html">Library Catalog<span class="nav-count">48</span></a></li>
+<li><a href="../../docs/reference/abi.html">Shared Libraries &amp; ABI</a></li>
+<li><a href="../../docs/reference/readme.html">Full README</a></li>
+<li><a href="../../docs/reference/limits.html">Limits &amp; Status</a></li>
+</ul></div>
+<div class="sidebar-group"><span class="sidebar-label">Guides</span><ul>
+<li><a href="../../docs/examples.html">Examples<span class="nav-count">11</span></a></li>
+<li><a href="../../docs/engine.html">Engine Plugin</a></li>
+<li><a href="../../docs/cli.html">CLI</a></li>
+<li><a href="../../docs/packaging.html">Packaging</a></li>
+<li><a href="../../docs/packaging-linux.html">Linux Packaging</a></li>
+<li><a href="../../docs/packaging-windows.html">Windows Packaging</a></li>
+<li><a href="../../docs/release-guide.html">Release Guide</a></li>
+<li><a href="../../docs/performance.html">Performance</a></li>
+</ul></div>
+<div class="sidebar-group"><span class="sidebar-label">Internals</span><ul>
+<li><a href="../../docs/compiler.html">Compiler Source</a></li>
+<li><a href="../../docs/testing.html">Testing</a></li>
+<li><a href="../../docs/changelog.html">Changelog</a></li>
+<li><a href="../../docs/neat.html">Neat UI</a></li>
+<li><a href="../../docs/shaders.html">Shaders</a></li>
+</ul></div>
+      </nav>
+      <div class="sidebar-foot">
+        <a href="https://github.com/DauphinDM/nife"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg> GitHub repository</a>
+        <a href="../../index.html#download"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Download v0.8.4</a>
+      </div>
+    </aside>
+
+    <div class="docs-main">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../docs/index.html">Docs</a></li>
+          <li><span>Reference</span></li><li aria-current="page">Libraries &amp; API</li>
+        </ol>
+      </nav>
+
+      <div class="docs-layout">
+        <main id="main-content" class="docs-content">
+          <header class="page-head">
+            <span class="eyebrow">Reference · Standard library</span>
+            <h1>Libraries &amp; API</h1>
+            <p class="page-lede">The complete reusable library reference: Stack, Option/Result and try, text, math, geometry, binary data, collections, data formats, media, Graphics, Window, WebFrame, Neat, OpenGL and Vulkan.</p>
+            <div class="page-meta">
+              <span class="badge">Reference</span>
+              <a class="badge source-badge" href="https://github.com/DauphinDM/nife/blob/development/lib/README.md" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg> lib/README.md <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+            </div>
+          </header>
+
+          <details class="toc-mobile"><summary><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg> On this page <svg class="icon toc-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><nav aria-label="On this page">
+<a class="toc-link toc-l2" href="#reusable-libraries">Reusable libraries</a>
+<a class="toc-link toc-l3" href="#stack">Stack</a>
+<a class="toc-link toc-l3" href="#option-and-result">Option and Result</a>
+<a class="toc-link toc-l3" href="#propagating-failure-with-try">Propagating failure with try</a>
+<a class="toc-link toc-l3" href="#utilities-for-strings-and-files">Utilities for strings and files</a>
+<a class="toc-link toc-l3" href="#math-random-numbers-and-animation">Math, random numbers and animation</a>
+<a class="toc-link toc-l3" href="#geometry-and-collision">Geometry and collision</a>
+<a class="toc-link toc-l3" href="#binary-data-and-codecs">Binary data and codecs</a>
+<a class="toc-link toc-l3" href="#collections">Collections</a>
+<a class="toc-link toc-l3" href="#data-formats">Data formats</a>
+<a class="toc-link toc-l3" href="#graphics-and-media">Graphics and media</a>
+<a class="toc-link toc-l3" href="#graphics">Graphics</a>
+<a class="toc-link toc-l3" href="#window">Window</a>
+<a class="toc-link toc-l3" href="#webframe">WebFrame</a>
+<a class="toc-link toc-l4" href="#webframe-messaging">WebFrame messaging</a>
+<a class="toc-link toc-l4" href="#webframe-window-controls">WebFrame window controls</a>
+<a class="toc-link toc-l3" href="#neat">Neat</a>
+<a class="toc-link toc-l3" href="#opengl">OpenGL</a>
+<a class="toc-link toc-l3" href="#vulkan">Vulkan</a>
+</nav></details>
+
+          <article class="prose">
+            <div class="callout"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><p><strong>Looking for a specific module?</strong> The <a href="../../docs/reference/catalog.html">Standard Library Catalog</a> lists all 48 modules in 10 groups with dependencies and <code>using</code> directives. Compiler built-ins live in <a href="../../docs/language/built-ins.html">Built-ins</a>.</p></div>
+<h2 id="reusable-libraries">Reusable libraries<a class="heading-anchor" href="#reusable-libraries" aria-label="Permalink to Reusable libraries">#</a></h2>
+<h3 id="stack">Stack<a class="heading-anchor" href="#stack" aria-label="Permalink to Stack">#</a></h3>
+<div class="code-block">
+  <div class="code-head"><span class="code-lang">nife</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <pre tabindex="0"><code class="language-nife">using Stack;
+public i32 Main() {
+    mut Stack.Stack&lt;i32&gt; values = Stack.New::&lt;i32&gt;();
+    mut i32 result = 0;
+    if (!values.Push(42) || !values.Pop(ref result)) { return 1; }
+    return result;
+}</code></pre>
+</div>
+<p><code>Stack.WithCapacity::&lt;T&gt;(n)</code> reserves <code>n</code> slots. Nonpositive counts and counts
+exceeding <code>2147483647 / Buffer.SizeOf::&lt;T&gt;()</code> create an empty stack with zero
+capacity. <code>Reserve(n)</code> grows without shrinking and rejects negative or oversized
+requests. <code>Push</code> grows automatically. <code>Count()</code>, <code>Capacity()</code> and <code>IsEmpty()</code>
+report current state. <code>Get(index, ref value)</code> reads from zero at the bottom;
+<code>Peek(ref value)</code> reads the top and <code>Pop(ref value)</code> also removes it. Failed
+reads leave <code>value</code> unchanged. <code>Clear()</code> keeps allocated capacity.</p>
+<p>Elements must be Copy. The stack owns its buffer, so passing a stack by value
+transfers ownership. Synchronize concurrent access externally.</p>
+<p><code>Buffer.SizeOf::&lt;T&gt;()</code> and <code>Buffer.AlignOf::&lt;T&gt;()</code> return layout constants in
+bytes. Inside <code>unsafe</code>, <code>Buffer.Store::&lt;T&gt;(ref data, offset, value)</code> writes a
+Copy value and <code>Buffer.Load::&lt;T&gt;(in data, offset)</code> reads one. Byte offsets may
+be unaligned. Out-of-range access exits with status <code>101</code> and writes
+<code>buffer index out of bounds\n</code> to stderr. Only load initialized, valid values
+of the requested type. In particular, stored <code>str</code> pointers must remain valid.</p>
+<p>The libraries are plain Nife source files under <code>lib/</code>. A complete toolchain installs them with the compiler, and <code>nifec</code> finds <code>using</code> imports automatically. <code>nifec --list-libs</code> prints the sorted module names. For example:</p>
+<div class="code-block">
+  <div class="code-head"><span class="code-lang">nife</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <pre tabindex="0"><code class="language-nife">using std;
+using Json;
+using Base64;
+
+public i32 Main() {
+    buffer text = Str.ToBuffer(Args.Get(0));
+    if (!Json.IsValidBytes(in text)) { return 1; }
+    buffer encoded = Base64.Encode(in text);
+    return Console.WriteBytes(in encoded, Buffer.Length(in encoded)) ? 0 : 2;
+}</code></pre>
+</div>
+<div class="code-block">
+  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <pre tabindex="0"><code class="language-sh">./build/nifec --target linux-x64 -o inspect inspect.nife
+# Or use an explicit source directory (including with a compiler outside the repo):
+./build/nifec --lib-dir lib --target windows-x64 -o inspect.exe inspect.nife
+# Load a module explicitly, even without a using directive:
+./build/nifec --lib Base64 --target linux-x64 -o inspect inspect.nife</code></pre>
+</div>
+<p>Libraries have no hidden Nife library dependencies beyond those listed here. <code>Window</code> requires <code>Graphics</code>; <code>Image</code> and <code>Ppm</code> require <code>Graphics</code>; <code>Json</code> requires <code>Utf8</code>; <code>Vector</code> and <code>Quaternion</code> require <code>Math</code>. <code>WebFrame</code> and <code>Neat</code> have no Nife library dependencies and each loads its own staged native helper (<code>libnifeweb.so</code>/<code>nifeweb.dll</code> and <code>libneatui.so</code>/<code>neatui.dll</code>); <code>Neat</code> is optional and only needed for XML/CSS UI apps. The compiler loads these dependencies transitively. If you pass library sources explicitly, namespaces already supplied are not loaded again from the toolchain. <code>--lib-dir DIR</code> replaces that toolchain directory for both listing and compilation. Without <code>--lib-dir</code>, the compiler checks next to itself (<code>share/nife/lib</code>), the build tree layout used by CMake, and the Windows default-version layout <code>root\share\nife\lib</code> or <code>root\&lt;version&gt;\share\nife\lib</code>.</p>
+<p>The catalog is in <a href="../../docs/reference/catalog.html"><code>lib/catalog.json</code></a> (48 modules in 10 groups; the <code>core</code> group contains <code>Option</code> and <code>Result</code>). Libraries where an operation fails return <code>false</code>, an empty buffer, or a negative count as noted below. In <code>buffer</code> layouts, multi-byte integers are little-endian unless specified. Several libraries reserve metadata at the start of a buffer; treat their data as opaque and operate through the functions.</p>
+<h3 id="option-and-result">Option and Result<a class="heading-anchor" href="#option-and-result" aria-label="Permalink to Option and Result">#</a></h3>
+<p><code>Option</code> and <code>Result</code> live in the <code>core</code> catalog group and are opt-in: add <code>using Option;</code> and/or <code>using Result;</code> (there is no implicit prelude). Both enums and all listed methods are <code>public</code>.</p>
+<div class="table-wrap" role="region" aria-label="Scrollable table" tabindex="0">
+<table>
+<thead>
+<tr><th scope="col">Module</th><th scope="col">Public operations</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Option</code></td><td><code>public enum Option&lt;T&gt; { None, Some(T), ... }</code> with <code>IsSome() -&gt; bool</code>, <code>IsNone() -&gt; bool</code>, and <code>UnwrapOr(T fallback) -&gt; T</code>.</td></tr>
+<tr><td><code>Result</code></td><td><code>public enum Result&lt;T, E&gt; { Ok(T), Err(E), ... }</code> with <code>IsOk() -&gt; bool</code>, <code>IsErr() -&gt; bool</code>, <code>UnwrapOr(T fallback) -&gt; T</code>, and <code>ErrOr(E fallback) -&gt; E</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="code-block">
+  <div class="code-head"><span class="code-lang">nife</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <pre tabindex="0"><code class="language-nife">using std;
+using Option;
+using Result;
+
+Option&lt;i32&gt; Find(bool found) {
+    if (found) { return Option.Some(7); }
+    return Option::&lt;i32&gt;.None;
+}
+
+i32 Score(Result&lt;i32, str&gt; r) =&gt; r.UnwrapOr(0);</code></pre>
+</div>
+<p>Construct with explicit type arguments (<code>Option::&lt;i32&gt;.None</code>, <code>Result::&lt;i32, str&gt;.Ok(11)</code>) or infer all type parameters from payload values (<code>Option.Some(7)</code>); payloadless variants require explicit <code>::&lt;...&gt;</code> (<code>E0504</code>), and <code>void</code>/<code>buffer</code> payloads remain rejected (<code>E0503</code>). <code>match</code> and match expressions use ordinary payload-enum binding patterns (<code>Option.Some(v)</code>, <code>Option.None</code>, <code>Result.Ok(v)</code>, <code>Result.Err(e)</code>), including nested <code>Option&lt;Result&lt;...&gt;&gt;</code> values. The bundled methods use only their owner type parameters; <code>Map</code>, <code>AndThen</code>, and callback-based helpers remain out of scope for issue #16 M1 and are not declared, although own-parameter generic methods are now supported by issue #7 and do not require <code>E0508</code>. A user-declared <code>Option</code> or <code>Result</code> enum in the same namespace shadows the imported module's type unqualified, while the library types remain reachable as <code>Option.Option&lt;T&gt;</code>/<code>Result.Result&lt;T, E&gt;</code> (and qualified variant paths such as <code>Option.Option.Some(...)</code>). These are ordinary generic payload-enum modules: no compiler source, layout, codegen, runtime, diagnostics, or C ABI changes are added, and generic/enum types remain rejected across the C ABI (<code>E0507</code>/<code>E0391</code>/<code>E0393</code>/<code>E0385</code>).</p>
+<h3 id="propagating-failure-with-try">Propagating failure with <code>try</code><a class="heading-anchor" href="#propagating-failure-with-try" aria-label="Permalink to Propagating failure with try">#</a></h3>
+<div class="code-block">
+  <div class="code-head"><span class="code-lang">nife</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <pre tabindex="0"><code class="language-nife">using Option;
+
+Option&lt;i32&gt; Add(Option&lt;i32&gt; left, Option&lt;i32&gt; right) {
+    i32 a = try left;
+    i32 b = try right;
+    return Option.Some(a + b);
+}</code></pre>
+</div>
+<p><code>try</code> evaluates its operand once. <code>Some</code> and <code>Ok</code> yield their payload. <code>None</code> and <code>Err</code> return immediately from the enclosing function or method, with normal buffer cleanup. The success type can change, but both types must belong to the same family and <code>Result</code> must keep the exact error type. Diagnostics cover unsupported operands (<code>E0450</code>), incompatible returns (<code>E0451</code>) and match guards (<code>E0452</code>).</p>
+<p><code>try Read().Value</code> propagates the field; <code>(try Read()).Value</code> reads the field after propagation. Use <code>try (value)</code> for a parenthesized operand. <code>try(value)</code> calls a function named <code>try</code>.</p>
+<h3 id="utilities-for-strings-and-files">Utilities for strings and files<a class="heading-anchor" href="#utilities-for-strings-and-files" aria-label="Permalink to Utilities for strings and files">#</a></h3>
+<p>Most new libraries accept <code>in buffer</code> data as well as <code>str</code>. Use <code>Str.ToBuffer(text)</code> to copy a string once when processing it repeatedly. The text functions are byte-oriented: a buffer index is a byte offset, not a Unicode character index. All buffer reads and writes are bounded by the buffer length.</p>
+<div class="table-wrap" role="region" aria-label="Scrollable table" tabindex="0">
+<table>
+<thead>
+<tr><th scope="col">Module</th><th scope="col">Public operations</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Ascii</code></td><td><code>IsAscii</code>, <code>IsControl</code>, <code>IsPrintable</code>, <code>IsSpace</code>, <code>IsDigit</code>, <code>IsLower</code>, <code>IsUpper</code>, <code>IsLetter</code>, <code>IsAlphaNumeric</code>, <code>IsHexDigit</code> classify an <code>i32</code> code unit. <code>ToLower</code>/<code>ToUpper</code> change ASCII letters; <code>EqualsIgnoreCase(str, str)</code> compares ASCII case-insensitively via zero-copy, page-safe SSE2 <code>Str.EqualIgnoreCase</code> (non-ASCII and punctuation bytes must match exactly).</td></tr>
+<tr><td><code>Utf8</code></td><td><code>Width(scalar)</code> returns 1–4 code units or <code>-1</code> for invalid scalars. <code>Decode(in data, offset, ref scalar)</code> returns bytes consumed or <code>-1</code>; it rejects overlong forms, surrogates and values above U+10FFFF. <code>Encode(ref data, offset, scalar)</code> writes at the offset and returns bytes written or <code>-1</code>. <code>Count(in data)</code> returns code points or <code>-1</code>; <code>Validate(in data)</code> is its boolean form. Both <code>Count</code> and <code>Validate</code> skip ASCII runs with bounded <code>Buffer.AsciiEnd</code> SSE2 scans before decoding non-ASCII scalar code points.</td></tr>
+<tr><td><code>Text</code></td><td><code>StartsWith</code>/<code>EndsWith</code>, <code>Find(in buffer, part, offset) -&gt; i32</code> (first byte index or <code>-1</code>, via zero-copy <code>Buffer.Find</code>), <code>IndexOf(str, str)</code> (via <code>Str.Find</code>), <code>Trim(in buffer) -&gt; buffer</code> (trims spaces and tab/line-break whitespace), and <code>Replace(in buffer, part, replacement, ref output) -&gt; i32</code> (non-overlapping replacements; bytes written or <code>-1</code> for an empty part or short output). <code>Trim</code> delegates leading/trailing edges to native bounded SSE2 <code>Buffer.SkipSpace</code>/<code>Buffer.TrimEndSpace</code> (ASCII 9–13 and 32 only), then copies the middle with <code>Buffer.Copy</code>. <code>Replace</code> scans with zero-copy <code>Buffer.Find</code>, and copied ranges use 16-byte SSE2 <code>Buffer.Copy</code>.</td></tr>
+<tr><td><code>Numbers</code></td><td><code>ParseI64(str, ref i64)</code> (delegating to allocation-free <code>Str.ParseI64</code>) and <code>ParseI32(str, ref i32)</code> accept an optional <code>+</code>/<code>-</code> and ASCII digits, check the destination range, and leave the output unchanged on failure. <code>FormatI64</code>/<code>FormatI32</code> write decimal digits at an offset without a terminator and return bytes written or <code>-1</code>; digit count comes from a power-of-ten threshold tree and emission computes <code>remaining / 100</code> once per two digits with exact <code>tens = (r * 205) &gt;&gt; 11</code> and <code>ones = r - tens * 10</code>.</td></tr>
+<tr><td><code>Path</code></td><td>Syntactic path helpers without filesystem access: <code>IsSeparator</code>, <code>HasDrive</code> (<code>C:</code>), <code>IsAbsolute</code>, <code>FileNameStart</code>, <code>DirectoryLength</code>, and <code>ExtensionStart</code> (<code>-1</code> if none). Both <code>/</code> and <code>\</code> count as separators; the offsets are byte positions. Functions use one <code>Str.Length</code> plus direct indexed bytes and bounded reverse <code>Str.LastByte</code>/<code>Str.LastNotByte</code> scans without allocating or copying buffers.</td></tr>
+<tr><td><code>Glob</code></td><td><code>Matches(pattern, text) -&gt; bool</code> and <code>MatchesBytes(in pattern, in text) -&gt; bool</code>: case-sensitive byte wildcard match with <code>*</code> and <code>?</code>, using an iterative matcher with no recursive backtracking. <code>MatchesBytes</code> accepts buffers directly and avoids per-call string copies.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="math-random-numbers-and-animation">Math, random numbers and animation<a class="heading-anchor" href="#math-random-numbers-and-animation" aria-label="Permalink to Math, random numbers and animation">#</a></h3>
+<div class="table-wrap" role="region" aria-label="Scrollable table" tabindex="0">
+<table>
+<thead>
+<tr><th scope="col">Module</th><th scope="col">Public operations</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Math</code></td><td><code>Pi</code>, <code>Abs(f64)</code>, <code>Clamp(x, low, high)</code>, <code>Lerp(a, b, t)</code>, <code>Sqrt(f64)</code>, <code>Sin(f64 radians)</code>, <code>Cos(f64 radians)</code>. <code>Abs</code> clears the sign bit via hardware <code>F64.Abs</code>. <code>Sqrt</code> is a pure inlineable ternary: NaNs (including signaling NaN bits) pass through unchanged, otherwise hardware <code>sqrtsd</code> produces exact positive finite/subnormal/±0/+Inf results and the canonical indefinite NaN for negative operands. Nonfinite or inverted clamp bounds return NaN where noted; <code>Lerp</code> avoids losing the midpoint for opposite large signs but does not clamp <code>t</code>.</td></tr>
+<tr><td><code>Random</code></td><td>Deterministic SplitMix64: <code>Next(ref u64 state)</code> advances the state and returns the next raw <code>u64</code>; <code>Unit(ref state)</code> returns <code>[0, 1)</code>; <code>Range(ref state, low, high, ref i32 value)</code> returns a uniform integer in <code>[low, high)</code> and <code>false</code> when <code>low &gt;= high</code> (state unchanged). Used for simulation, not cryptography.</td></tr>
+<tr><td><code>Statistics</code></td><td>Operate on a nonempty packed little-endian <code>i32</code> buffer whose length is a multiple of 4: <code>MinMax(in data, ref i32 min, ref i32 max)</code>, <code>Mean(in data, ref f64)</code>, and population <code>Variance(in data, ref f64)</code>. Return <code>false</code> and leave outputs unchanged for an empty or misaligned buffer; <code>MinMax</code>/<code>Mean</code>/<code>Variance</code> delegate to native SSE2 <code>Buffer.MinMax32</code>, <code>Buffer.Mean32</code>, and ordered compensated <code>Buffer.Variance32</code> preserving exact results and sum order.</td></tr>
+<tr><td><code>Noise</code></td><td><code>Value2D(seed, x, y) -&gt; f64</code> interpolates a seeded 2D lattice value in <code>[0, 1]</code>; <code>Fbm2D(seed, x, y, octaves) -&gt; f64</code> combines 1–24 octaves, normalized. Nonfinite or out-of-range inputs return NaN. Both are deterministic and continuous across integer lattice cells. <code>Value2D</code> inlines floor/smooth interpolation and shares corner coordinate multiplications across the four lattice hashes.</td></tr>
+<tr><td><code>Easing</code></td><td>Clamp the input to <code>[0, 1]</code> and evaluate <code>SmoothStep</code>, <code>InCubic</code>, <code>OutCubic</code>, <code>InOutCubic</code>, or <code>OutBounce</code> with <code>f64</code>. Nonfinite inputs propagate NaN.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="geometry-and-collision">Geometry and collision<a class="heading-anchor" href="#geometry-and-collision" aria-label="Permalink to Geometry and collision">#</a></h3>
+<p>Vector and quaternion operations take and return scalar components rather than structs. Angles are radians; points use <code>f32</code>.</p>
+<div class="table-wrap" role="region" aria-label="Scrollable table" tabindex="0">
+<table>
+<thead>
+<tr><th scope="col">Module</th><th scope="col">Public operations</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Vector</code></td><td><code>Dot</code>, <code>Cross</code> (three <code>ref f32</code> outputs), <code>Length</code>, <code>Distance</code>, <code>Normalize</code> (returns <code>false</code> for zero or nonfinite length and leaves outputs unchanged), and <code>Lerp</code>.</td></tr>
+<tr><td><code>Quaternion</code></td><td>Buffers store 16 bytes of four <code>f32</code> components <code>x, y, z, w</code> at offsets 0, 4, 8, 12. <code>Set</code>, <code>Identity</code>, <code>AxisAngle</code> (axis and radians), <code>Normalize</code>, <code>Conjugate</code>, <code>Multiply(out, left, right)</code>, and <code>Rotate(in q, vx, vy, vz, ref rx, ref ry, ref rz)</code>. Invalid lengths, zero axes, or nonfinite inputs or results return <code>false</code> without writing scalar outputs.</td></tr>
+<tr><td><code>Matrix</code></td><td>Buffers store a 64-byte column-major <code>4×4</code> <code>f32</code> matrix. <code>Identity</code>, <code>Translation</code>, <code>Scale</code>, <code>Rotation(out, in quaternion)</code>, <code>Frustum(out, nearWidth, nearHeight, nearPlane, farPlane)</code> (Vulkan-style <code>0..1</code> depth, inverted Y), <code>Multiply(out, left, right)</code>, and <code>TransformPoint(in m, x, y, z, ref rx, ref ry, ref rz)</code> (divides by <code>w</code>; fails when <code>w == 0</code>). Outputs and matrix operands require at least 64 bytes; quaternion operands require 16 bytes.</td></tr>
+<tr><td><code>Geometry</code></td><td>2D predicates and queries: <code>Orient</code>, <code>InTriangle</code> (rejects degenerate triangles; includes boundaries), <code>ClosestOnSegment</code> (returns the interpolated parameter <code>t</code> in <code>[0, 1]</code>), and <code>SegmentsIntersect</code> (including endpoints and collinear overlaps). Exact <code>f32</code> comparisons are used.</td></tr>
+<tr><td><code>Collision</code></td><td>Bounds are <code>(x, y, width, height)</code> rectangles or center/radius circles: <code>Circles</code>, <code>Boxes</code> (touching counts), <code>CircleBox</code>, <code>RayBox</code> (first nonnegative hit parameter in <code>ref time</code>), and <code>SweepBox</code> (first contact parameter in <code>[0, 1]</code> for a moving box; touching at time 0 counts). Negative sizes/radii and zero-length rays return <code>false</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="binary-data-and-codecs">Binary data and codecs<a class="heading-anchor" href="#binary-data-and-codecs" aria-label="Permalink to Binary data and codecs">#</a></h3>
+<div class="table-wrap" role="region" aria-label="Scrollable table" tabindex="0">
+<table>
+<thead>
+<tr><th scope="col">Module</th><th scope="col">Public operations</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Bytes</code></td><td><code>FromString(str) -&gt; buffer</code> copies the exact UTF-8 bytes without a terminator. <code>Copy(in source, start, ref dest, offset, count)</code>, overlap-safe <code>Move(ref data, start, offset, count)</code> (both delegating to 16-byte SSE2 <code>Buffer.Copy</code>/<code>Buffer.Move</code> and leaving data unchanged on invalid ranges), <code>Slice(in source, start, count) -&gt; buffer</code> (empty on invalid range), and <code>Compare(in left, in right) -&gt; i32</code> (<code>-1</code>, <code>0</code>, or <code>1</code>, delegating to SSE2 <code>Buffer.Compare</code>).</td></tr>
+<tr><td><code>Endian</code></td><td><code>TryRead16</code>/<code>TryRead32</code>/<code>TryRead64(in data, offset, bool littleEndian, ref value)</code> read unsigned integers with inline bounds checks; <code>Write16</code>/<code>Write32</code>/<code>Write64</code> write them. 32- and 64-bit accesses use packed buffer loads/stores and hardware <code>bswap</code>/<code>U32.Bswap</code>/<code>U64.Bswap</code> for big-endian order. Invalid offsets or an out-of-range 16-bit value return <code>false</code> without writing.</td></tr>
+<tr><td><code>Hex</code></td><td><code>Encode(in data) -&gt; buffer</code> writes lowercase hexadecimal. Payloads under 32 bytes use direct nibble branches; larger payloads delegate to native <code>Buffer.HexEncode</code> (stack 16-entry map, two 32-bit stores per 4 bytes). <code>TryDecode(in text, ref dest) -&gt; i32</code> accepts upper or lower case, requires an even number of digits, returns bytes decoded or <code>-1</code> (validated first with <code>Buffer.IsHex</code> before writing). Inputs up to 64 characters decode with direct arithmetic; longer inputs delegate to native <code>Buffer.HexDecode</code> with stack map, validation before writes and scalar pair tails.</td></tr>
+<tr><td><code>Base64</code></td><td>RFC 4648 standard alphabet with mandatory <code>=</code> padding, no whitespace or URL-safe variant. <code>Encode(in data) -&gt; buffer</code>: payloads up to 45 bytes use inline ASCII arithmetic; larger payloads delegate to native <code>Buffer.Base64Encode</code> (stack 64-byte map, exact padding, 64-bit capacity check, false unchanged on short result). <code>TryDecode(in text, ref dest) -&gt; i32</code> returns bytes decoded or <code>-1</code> for invalid length, noncanonical padding bits, invalid characters or short output. Empty input decodes to 0 bytes. Prefixes are validated with <code>Buffer.IsBase64</code>; inputs up to 64 characters use inline arithmetic validation/decode, while longer inputs delegate to native <code>Buffer.Base64Decode</code> with full validation order, stack 256-byte map, padding-bit checks and no write on failure.</td></tr>
+<tr><td><code>Checksum</code></td><td><code>Crc32(in data) -&gt; u32</code> (IEEE/reflected polynomial <code>0xEDB88320</code>; buffers of at least 1024 bytes build eight 256-entry 32-bit lookup tables per call and process eight bytes per loop with eight table XORs, then a byte-table tail, while shorter inputs use the bitwise loop) and <code>Adler32(in data) -&gt; u32</code> (modulus 65521; delegates to native SSE2 <code>Buffer.Adler32</code>, accumulating 16-byte blocks in prefix and weighted-column vectors with deferred reduction and a scalar byte tail).</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="collections">Collections<a class="heading-anchor" href="#collections" aria-label="Permalink to Collections">#</a></h3>
+<p>Collections use packed <code>i32</code> buffers. <code>Create</code> returns an empty buffer for an invalid capacity; <code>Count</code>/<code>Capacity</code> return <code>-1</code>/<code>0</code> for malformed metadata. Mutating methods return <code>false</code> on full, empty, invalid or out-of-range operations and leave data unchanged.</p>
+<div class="table-wrap" role="region" aria-label="Scrollable table" tabindex="0">
+<table>
+<thead>
+<tr><th scope="col">Module</th><th scope="col">Public operations and layout</th></tr>
+</thead>
+<tbody>
+<tr><td><code>IntList</code></td><td>Fixed-capacity indexed list: <code>Create(capacity)</code>, <code>Capacity</code>, <code>Count</code>, <code>Get</code>, <code>Set</code>, <code>Add</code>, <code>RemoveAt</code> (shifts the tail down with SSE2 <code>Buffer.Move</code>). The last <code>i32</code> slot stores the count; <code>Add</code> and <code>RemoveAt</code> validate the header size and count inline.</td></tr>
+<tr><td><code>IntMap</code></td><td>Fixed-capacity integer-to-integer hash map with linear probing, tombstones and key reuse: <code>Create(capacity)</code>, <code>Capacity</code>, <code>Count</code>, <code>Put</code>, <code>Get</code>, <code>Remove</code>. Keys and values are <code>i32</code>; linear probes increment and wrap at capacity instead of taking a modulo per step, and <code>Put</code>/<code>Get</code>/<code>Remove</code> validate payload size and count inline.</td></tr>
+<tr><td><code>BitSet</code></td><td>Fixed number of bits: <code>Create(bits)</code>, <code>Capacity</code>, <code>Get</code>, <code>Set</code>, <code>Count</code> (number of set bits).</td></tr>
+<tr><td><code>Queue</code></td><td>Fixed-capacity FIFO: <code>Create(capacity)</code>, <code>Capacity</code>, <code>Count</code>, <code>Enqueue</code>, <code>Peek</code>, <code>Dequeue</code>. Enqueue and Dequeue use single-add wrap arithmetic for the head/tail indices instead of modulo division; all three operations validate header size, head, and count inline.</td></tr>
+<tr><td><code>Heap</code></td><td>Fixed-capacity min-heap: <code>Create(capacity)</code>, <code>Capacity</code>, <code>Count</code>, <code>Push</code>, <code>Peek</code>, <code>Pop</code>. Smaller integers are popped first; <code>Push</code>/<code>Peek</code>/<code>Pop</code> validate header size and count inline, and <code>Pop</code> sifting reads both children once and reuses the smaller value.</td></tr>
+<tr><td><code>Sort</code></td><td><code>Ascending(ref buffer data, i32 count) -&gt; bool</code> sorts the packed <code>i32</code> values in place: counts under 32 use insertion sort; larger counts use three-pass 11-bit LSD radix sort with a signed-key bias, histogram buffer, temporary packed buffer, and SSE2 <code>Buffer.Copy</code> back to the input, falling back to heap sort near the maximum count. Trailing bytes past <code>count</code> are preserved. <code>BinarySearch(in data, i32 count, value) -&gt; i32</code> returns a matching index in a sorted range or <code>-1</code>; invalid counts return <code>false</code>/<code>-1</code>.</td></tr>
+<tr><td><code>Arena</code></td><td>Fixed-capacity checkpoint arena over one owned <code>buffer</code> slab with a 16-byte header: <code>Create(capacity) -&gt; buffer</code> (valid capacities <code>0..2147483631</code>; invalid returns an empty slab), <code>Capacity(in arena) -&gt; i32</code>, <code>Used(in arena) -&gt; i32</code>, <code>Alloc(ref arena, size, alignment) -&gt; i32</code>, <code>AllocZeroed(ref arena, size, alignment) -&gt; i32</code>, <code>Mark(in arena) -&gt; i32</code>, <code>ResetTo(ref arena, mark) -&gt; bool</code>, and <code>Reset(ref arena) -&gt; bool</code>. Allocation aligns to a positive power-of-two alignment and returns an absolute slab byte offset for use with <code>Buffer.*</code> on the arena buffer, or <code>-1</code> without changing state on invalid arguments, overflow, malformed slab, or exhaustion; never pass an arena offset to <code>Buffer.Drop</code>. <code>Capacity</code> returns <code>0</code>, <code>Used</code>/<code>Mark</code> return <code>-1</code>, <code>Reset</code>/<code>ResetTo</code> return <code>false</code>, and allocations return <code>-1</code> for invalid, empty, or malformed slabs. The cursor only moves backward: <code>ResetTo</code> accepts any mark in <code>[16, cursor]</code> (not only a previous allocation boundary) and rejects other marks without changing state; <code>Reset</code>/<code>ResetTo</code> never zero bytes, while <code>AllocZeroed</code> clears only its returned range. Separate arenas are independent, one arena needs external synchronization across threads, offsets are not lifetime-checked, and native pointers or offsets are valid only until reset or owner drop. Published as an ergonomics library: the frame benchmark is slower than per-block <code>Buffer.New</code>/<code>Buffer.Drop</code> on this compiler, so it is not a performance win.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="data-formats">Data formats<a class="heading-anchor" href="#data-formats" aria-label="Permalink to Data formats">#</a></h3>
+<p>JSON, CSV, INI and URL functions accept <code>str</code> or exact byte buffers; line and field processing is byte-oriented.</p>
+<div class="table-wrap" role="region" aria-label="Scrollable table" tabindex="0">
+<table>
+<thead>
+<tr><th scope="col">Module</th><th scope="col">Public operations</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Json</code></td><td><code>IsValid(str)</code> / <code>IsValidBytes(in buffer)</code> validate JSON syntax and UTF-8, rejecting trailing data and container nesting deeper than 64; all whitespace skipping delegates to bounded native SSE2 <code>Buffer.SkipJsonSpace</code> (space, tab, LF, CR only; 16-byte all-space block skipping within the validated range) with compact lookahead fast paths that avoid helper calls when the next byte is already a required token/delimiter; <code>StringEnd</code> delegates to native SSE2 <code>Buffer.JsonStringEnd</code> (16-byte blocks within <code>n</code>, scalar escape and strict UTF-8 handling); <code>NumberEnd</code> skips 4-byte plain-ASCII digit words in integer/fraction/exponent runs before scalar tails. <code>Quote(str, ref dest)</code> / <code>QuoteBytes(in text, ref dest)</code> write a quoted JSON string (escaping control characters) and return bytes written or <code>-1</code>; invalid UTF-8 or short output fails. <code>TryGet(in source, key, ref offset, ref length) -&gt; bool</code> finds the first top-level object member with a matching decoded key (including <code>\u</code> escapes and UTF-8) and returns the raw value's byte range. It validates the whole document and leaves outputs unchanged on <code>false</code>. <code>TryGetBytes(in source, in key, ...)</code> takes a prebuilt key buffer but still validates the source and leaves outputs unchanged on <code>false</code>. <code>TryGetValidBytes(in source, in key, ...)</code> skips whole-document validation and key copying for callers that already validated the source with <code>IsValidBytes</code>, matching the same keys and leaving outputs unchanged on <code>false</code>. Escaped surrogate pairs in keys are decoded; validation checks <code>\uXXXX</code> syntax without rejecting lone escaped surrogates. Lookup validates and matches each key in one pass (4-byte plain-ASCII key words while still matching, scalar escape/surrogate/UTF-8 decoding, and it always validates the remainder of malformed nonmatching keys before returning <code>false</code>). Inside arrays/objects and lookup member values, <code>true</code>, <code>false</code>, and <code>null</code> literals are matched inline with 32-bit word reads, single-digit/simple numbers advance without a recursive value call, extended numbers call <code>NumberEnd</code> directly, and string values call <code>Buffer.JsonStringEnd</code> directly; nested arrays/objects recurse through <code>Value</code> with incremented depth. <code>IsValidRange(in text, start, length)</code> validates <code>[start, start+length)</code> as exactly one JSON value with optional leading/trailing JSON whitespace, returning <code>false</code> without out-of-bounds reads for invalid bounds, bad UTF-8/escapes, or trailing data. <code>TryGetField(in source, start, length, key, ref offset, ref outLength)</code> / <code>TryGetFieldBytes(in source, start, length, in key, ref offset, ref outLength)</code> validate the slice and return the first top-level member's raw value range as absolute offsets into <code>source</code>; <code>TryGetFieldValidBytes</code> skips slice validation for callers that validated with <code>IsValidRange</code>/<code>IsValidBytes</code>, still bounds-checks, and returns <code>false</code> on malformed/non-object slices; all leave outputs unchanged on <code>false</code>. <code>ArrayLengthBytes(in source, start, length, ref count)</code> validates a JSON array slice and writes its element count to <code>count</code>, returning <code>true</code>; <code>ArrayLengthValidBytes</code> skips whole-slice validation with the same bounded safe scan. <code>ArrayItemBytes(in source, start, length, index, ref offset, ref outLength)</code> validates the slice and writes the zero-based item's raw byte range as absolute offsets into <code>source</code>; <code>ArrayItemValidBytes</code> skips whole-slice validation with the bounded scan. All array helpers leave outputs unchanged on <code>false</code>, including non-array or invalid slices, negative indexes, and out-of-range indexes. <code>DecodeStringBytes(in source, start, length, ref dest)</code> decodes exactly one JSON string token (quotes required at both ends, no trailing whitespace, same escapes/UTF-8 rules as <code>IsValid</code>) into <code>dest</code> as UTF-8 without a NUL terminator, returning bytes written (<code>0</code> for <code>""</code>) or <code>-1</code> on invalid bounds/token/escape/UTF-8/short destination, leaving <code>dest</code> unchanged on <code>-1</code>; <code>\uXXXX</code> escapes (including surrogate pairs) are encoded to UTF-8 and lone surrogates are rejected.</td></tr>
+<tr><td><code>Csv</code></td><td><code>Count(str)</code> / <code>CountBytes(in row)</code> and <code>Field(str, index, ref dest)</code> / <code>FieldBytes(in row, index, ref dest)</code>. One record per call (no line terminator); quotes may contain commas, newlines and doubled quotes. Count returns number of fields or <code>-1</code> (CountBytes scans without allocating a destination); Field returns bytes written or <code>-1</code> for invalid input, missing field or short output. Delegates to native <code>Buffer.CsvCount</code>/<code>Buffer.CsvField</code>: pairs of short single-byte fields load one 32-bit word per pair and skip two commas, quoted/unquoted scanning preserves embedded high/NUL/newline bytes, doubled quotes emit one quote, malformed quotes/LF/CR return <code>-1</code>, and selected-field bytes copy progressively with capacity checks.</td></tr>
+<tr><td><code>Ini</code></td><td><code>Get(str, section, key, ref dest) -&gt; i32</code> and <code>GetBytes(in text, section, key, ref dest) -&gt; i32</code>. Section and key names are case-sensitive; <code>""</code> is the global section. Whole-line <code>#</code>/<code>;</code> comments, surrounding spaces/tabs, and <code>key = value</code> are supported. Returns value bytes or <code>-1</code> for malformed input, a missing key, or short output; line ends are found with 4-byte SWAR <code>\n</code>/<code>\r</code> checks and trim/section/key scans are inline, and values are copied with <code>Buffer.Copy</code>.</td></tr>
+<tr><td><code>Url</code></td><td><code>Encode</code>/<code>EncodeBytes(in text, ref dest) -&gt; i32</code> percent-encode every byte except RFC 3986 unreserved <code>A-Z a-z 0-9 - . _ ~</code>; <code>Decode</code>/<code>DecodeBytes</code> decode <code>%XX</code>, leave <code>+</code> literal, and accept arbitrary decoded bytes. Encode/decode return bytes or <code>-1</code> on malformed escapes or short output; hex digit emission and validation use inline nibble arithmetic.</td></tr>
+<tr><td><code>DateTime</code></td><td>Proleptic Gregorian dates <code>0001-01-01</code> through <code>9999-12-31</code>: <code>IsLeapYear</code>, <code>DaysInMonth</code>, <code>IsValid</code>, <code>ToEpochDay(year, month, day, ref result)</code> and <code>FromEpochDay(days, ref year, ref month, ref day)</code>. Both conversions use <a href="https://howardhinnant.github.io/date_algorithms.html" target="_blank" rel="noopener noreferrer">Howard Hinnant’s civil-date formulas</a> with <code>1970-01-01</code> as day 0. Invalid dates or epoch days outside <code>-719162..2932896</code> return <code>false</code> without changing any <code>ref</code> output.</td></tr>
+<tr><td><code>VarInt</code></td><td>Unsigned canonical LEB128 up to ten bytes: <code>Size(u64) -&gt; i32</code> (1–10-byte threshold tree), <code>Write(ref dest, offset, value) -&gt; i32</code> (bytes written or <code>-1</code>), and <code>TryRead(in data, offset, ref u64 value) -&gt; i32</code> (bytes consumed, next offset, or <code>-1</code> on truncation, overflow or overlong encodings).</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="graphics-and-media">Graphics and media<a class="heading-anchor" href="#graphics-and-media" aria-label="Permalink to Graphics and media">#</a></h3>
+<p><code>Graphics</code>, <code>Window</code>, <code>WebFrame</code>, <code>Neat</code>, <code>OpenGL</code>, and <code>Vulkan</code> are installed modules too; their APIs and dependencies are documented in the <a href="#graphics">Graphics</a>, <a href="#window">Window</a>, <a href="#webframe">WebFrame</a>, <a href="#neat">Neat</a>, <a href="#opengl">OpenGL</a>, and <a href="#vulkan">Vulkan</a> sections below. The media modules share <code>Graphics</code> canvases (<code>0x00RRGGBB</code> per pixel) and raw 16-bit mono PCM buffers.</p>
+<div class="table-wrap" role="region" aria-label="Scrollable table" tabindex="0">
+<table>
+<thead>
+<tr><th scope="col">Module</th><th scope="col">Public operations</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Color</code></td><td>Packed <code>0xRRGGBB</code> helpers: <code>Rgb(r, g, b)</code> clamps each channel to 0–255; <code>Red</code>/<code>Green</code>/<code>Blue</code> extract channels; <code>Gray(rgb)</code> uses integer luminance <code>(299R + 587G + 114B + 500) / 1000</code>; <code>Blend(background, foreground, alpha)</code> mixes channels with <code>alpha</code> clamped to 0–255; it inlines channel extraction, clamped alpha, and the <code>+127/255</code> rounded blend without helper calls.</td></tr>
+<tr><td><code>Image</code></td><td>Requires <code>Graphics</code>. <code>Crop(in canvas, x, y, width, height) -&gt; buffer</code> copies each row of an in-bounds crop with SSE2 <code>Buffer.Copy</code>; <code>Resize(in canvas, width, height) -&gt; buffer</code> performs nearest-neighbor resampling with exact quotient/remainder steps, using an i32 byte-stride fast path when both row and column remainders are zero and the general accumulator loop otherwise; <code>FlipHorizontal(ref canvas) -&gt; bool</code> swaps two pixel pairs per loop and handles the remaining pair. Invalid ranges or sizes return an empty canvas; <code>FlipHorizontal</code> returns <code>false</code> for an empty canvas.</td></tr>
+<tr><td><code>Ppm</code></td><td>Requires <code>Graphics</code>. <code>Encode(in canvas) -&gt; buffer</code> and <code>Decode(in data) -&gt; buffer</code> are binary PPM <code>P6</code>, 8-bit RGB, maxval 255; 4-pixel loops pack/unpack 16 canvas bytes and 12 PPM bytes with 32-bit reads/writes, followed by scalar pixel and byte tails. <code>Save(in canvas, str path)</code> and <code>Load(str path)</code> read/write files. Headers may include whitespace and <code>#</code> comments; <code>Load</code> grows its header read buffer up to the 64 MiB file limit. Invalid headers, unsupported dimensions, truncated files and files over 64 MiB fail with an empty canvas or <code>false</code>.</td></tr>
+<tr><td><code>Audio</code></td><td>Raw mono signed 16-bit little-endian PCM: <code>SampleCount(in pcm)</code> (<code>0</code> for an odd byte count), <code>GetSample</code>/<code>SetSample</code> (bounded; writes clamp to <code>-32768..32767</code>), <code>Square(sampleRate, frequency, samples, amplitude) -&gt; buffer</code> (valid rates/frequencies, up to 32M samples, amplitude 0–32767; writes two samples per 32-bit word and compares phase against <code>(sampleRate + 1) / 2</code> for the half-period sign), <code>Volume(ref pcm, i32 percent)</code> (returns <code>false</code> for negative percent, empty audio, or an odd byte count; <code>100</code> returns <code>true</code> unchanged; percents under 100 use a direct i32 <code>sample * percent / 100</code> packed-word loop with arithmetic-shift i16 sign extension and no 64-bit scaling or clamping, while percents above 100 use saturating split multiply/divide and clamping; processes two samples per 32-bit read/write with an odd-sample tail), and <code>Mix(ref pcm, in other)</code> (equal lengths, arithmetic-shift i16 sign extension, two samples per 32-bit read/write with tail, saturating sum).</td></tr>
+<tr><td><code>Wav</code></td><td><code>Encode(in pcm, sampleRate) -&gt; buffer</code> writes a 44-byte-header mono 16-bit PCM WAV at any valid sample rate; <code>Decode(in data, ref sampleRate) -&gt; buffer</code> returns the raw PCM and sample rate, accepting standard <code>fmt </code> and <code>data</code> chunks plus padded metadata chunks. Invalid headers, formats or truncated data return an empty buffer and set <code>sampleRate</code> to <code>0</code>. PCM payload copies use 16-byte SSE2 <code>Buffer.Copy</code>; output buffers use internal uninitialized allocation after proving every byte is written.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="graphics">Graphics<a class="heading-anchor" href="#graphics" aria-label="Permalink to Graphics">#</a></h3>
+<p><code>lib/Graphics.nife</code> implements drawing in an owned top-down <code>buffer</code>. Each pixel is four bytes holding <code>0x00RRGGBB</code> in little-endian order, starting at byte zero. The last eight bytes of the canvas store width and height.</p>
+<div class="table-wrap" role="region" aria-label="Scrollable table" tabindex="0">
+<table>
+<thead>
+<tr><th scope="col">Function</th><th scope="col">Notes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Create(width, height) -&gt; buffer</code></td><td>Allocate a canvas. Invalid or overflowing dimensions return an empty canvas (<code>Width == 0</code>).</td></tr>
+<tr><td><code>Width(in canvas) -&gt; i32</code>, <code>Height(in canvas) -&gt; i32</code></td><td>Canvas size from the trailer; <code>0</code> for an invalid canvas.</td></tr>
+<tr><td><code>GetPixel(in canvas, x, y) -&gt; i32</code>, <code>SetPixel(ref canvas, x, y, color)</code></td><td>Pixel access with inline canvas-header validation. Out-of-range positions are ignored or return <code>0</code>; color is masked to 24 bits.</td></tr>
+<tr><td><code>Clear(ref canvas, color)</code>, <code>FillRect(ref canvas, x, y, w, h, color)</code></td><td>Clear or fill an axis-aligned rectangle with clipping; row spans write four 32-bit pixels per loop iteration with a single-pixel tail.</td></tr>
+<tr><td><code>Line(ref canvas, x0, y0, x1, y1, color)</code></td><td>Clipped straight line between two points; vertical and horizontal lines use direct column/span writes; other slopes use an incremental floor-quotient/remainder DDA when the interpolated endpoint pair shares a sign, removing per-pixel i64 division and multiplies, and fall back to the original exact formula when endpoint signs straddle zero.</td></tr>
+<tr><td><code>FillCircle(ref canvas, cx, cy, radius, color)</code></td><td>Clipped filled circle.</td></tr>
+<tr><td><code>LoadBmp(str path) -&gt; buffer</code></td><td>Load a 24- or 32-bit uncompressed <code>BI_RGB</code> BMP. Returns an empty canvas on an invalid or truncated file.</td></tr>
+<tr><td><code>SaveBmp(in canvas, str path) -&gt; bool</code></td><td>Save as a top-down 32-bit BMP, copying canvas pixels with SSE2 <code>Buffer.Copy</code>. Returns <code>false</code> for an empty canvas or I/O failure.</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>LoadBmp</code> accepts DIB header sizes 40, 52, 56, 108, and 124, both row orders, and padded rows. The declared file size must match the file. Input files and decoded canvases are each limited to 64 MiB, and alpha is ignored.</p>
+<h3 id="window">Window<a class="heading-anchor" href="#window" aria-label="Permalink to Window">#</a></h3>
+<p><code>lib/Window.nife</code> wraps SDL2 windows, renderers, textures, and events using opaque <code>u64</code> handles. It uses <code>Graphics.Width</code> and <code>Graphics.Height</code>, so include <code>Graphics.nife</code> as well.</p>
+<div class="table-wrap" role="region" aria-label="Scrollable table" tabindex="0">
+<table>
+<thead>
+<tr><th scope="col">Function</th><th scope="col">Safe?</th><th scope="col">Notes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Open(title, in canvas, headless, ref window, ref renderer, ref texture) -&gt; bool</code></td><td>yes</td><td>Create the window, renderer, and streaming texture. <code>headless</code> selects SDL's dummy video driver.</td></tr>
+<tr><td><code>OpenVulkan(str title, i32 width, i32 height, ref u64 window) -&gt; bool</code></td><td>yes</td><td>Create an SDL2 window with <code>SDL_WINDOW_VULKAN</code>. Use the resulting window handle with <code>Vulkan.CreateWindow</code>.</td></tr>
+<tr><td><code>CloseVulkan(ref u64 window)</code></td><td>no</td><td>Destroy a Vulkan window and call <code>SDL_Quit</code>; resets the handle to zero.</td></tr>
+<tr><td><code>Poll(ref event) -&gt; i32</code></td><td>yes</td><td>Drain SDL events into a buffer of at least 56 bytes. Returns a key code, <code>-1</code> on quit, or <code>0</code> when nothing else is queued. Drag-and-drop event strings are freed.</td></tr>
+<tr><td><code>Present(renderer, texture, in canvas, verify) -&gt; bool</code></td><td>no</td><td>Upload the canvas and present it. With <code>verify</code>, read the frame back and compare RGB pixels.</td></tr>
+<tr><td><code>Delay(u32 milliseconds)</code></td><td>yes</td><td>Sleep through SDL.</td></tr>
+<tr><td><code>Close(ref window, ref renderer, ref texture)</code></td><td>no</td><td>Destroy remaining resources and reset the handles to zero.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="webframe">WebFrame<a class="heading-anchor" href="#webframe" aria-label="Permalink to WebFrame">#</a></h3>
+<p><code>lib/WebFrame.nife</code> wraps the ABI v3 Nife.WebFrame native helper and its fixed event-frame decoder. The library catalog has 48 modules in 10 groups (<code>core</code> contains <code>Option</code> and <code>Result</code>); <code>WebFrame</code> is the fifth module in <code>Graphics</code> and has no <code>requires</code> entries; optional <code>Neat</code> is the sixth and also has no <code>requires</code> entries. The real Linux helper is <code>share/nife/native/linux-x64/libnifeweb.so</code>, linked against the system WebKitGTK 4.1 and GTK 3 (runtime packages <code>libwebkitgtk-4.1-0</code> and <code>libgtk-3-0</code>/equivalent; no bundled browser engine). The Windows helper <code>share/nife/native/windows-x64/nifeweb.dll</code> uses the installed Microsoft Edge WebView2 Evergreen runtime with <code>WebView2Loader.dll</code> and <code>WebView2-LICENSE.txt</code> staged beside it. <code>nifec</code> discovers the active helper next to itself at <code>&lt;nifec-dir&gt;/share/nife/native/&lt;target&gt;/</code> (single- or multi-config build tree or installed), accepts <code>--native-dir DIR</code>, and stages an imported helper and sidecars beside generated executables. Dynamic Linux executables also emit <code>DT_RUNPATH=$ORIGIN</code>; <code>--shared</code> output does not stage helpers.</p>
+<p><code>nifeweb-pack</code> creates the scaffold, packs assets, and inspects packs:</p>
+<div class="code-block">
+  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <pre tabindex="0"><code class="language-sh">./build/nifeweb-pack create demo --name Demo
+./build/nifeweb-pack pack demo -o demo.nwap
+./build/nifeweb-pack inspect demo.nwap --json
+./build/nifec --target linux-x64 -o demo-app demo/app.nife
+./demo-app demo.nwap --test</code></pre>
+</div>
+<p><code>webframe.json</code> is a strict UTF-8 manifest with <code>name</code>, <code>entry</code> (a canonical <code>.html</code> path in the pack), <code>width</code>, and <code>height</code>. <code>pack</code> collects files under <code>web/</code>, validates canonical ASCII paths, content, and the MIME allowlist (<code>.html</code>, <code>.css</code>, <code>.js</code>, <code>.json</code>, <code>.svg</code>, <code>.png</code>, <code>.jpg</code>/<code>.jpeg</code>), and writes a deterministic read-only NWPK v1 <code>.nwap</code> file as an external asset (not embedded in the executable). Caps are 4096 entries, 64 MiB pack size, 512-byte paths, and a 4 KiB manifest; the manifest is never served as an asset. The helper serves only bodyless GET requests for canonical <code>nife://app/&lt;path&gt;</code> entries from a read-only mapping, with a fixed CSP (<code>default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'</code>), <code>X-Content-Type-Options: nosniff</code>, <code>Cache-Control: no-store</code>, and navigation/new-window denial outside pack entries. A pack may include <code>neat-frames.json</code> to opt into <code>frame-src 'self' https: http:</code> plus remote http(s) frame loads/responses for embedded iframes while remote parent fetches, popups, downloads, inline script/style, and non-pack top-level navigation remain denied. The native Neat runtime does not use packs or this marker; WebFrame keeps the opt-in for existing pack-based embed use cases.</p>
+<div class="table-wrap" role="region" aria-label="Scrollable table" tabindex="0">
+<table>
+<thead>
+<tr><th scope="col">Function</th><th scope="col">Notes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Open(str title, i32 width, i32 height, str packPath) -&gt; u64</code></td><td>Validates dimensions, requires helper ABI version 3, and creates the host/window/WebView and mapped pack. Returns <code>0</code> on failure; startup text is available from <code>LastError(0, ...)</code>.</td></tr>
+<tr><td><code>Load(u64 host, str assetPath) -&gt; i32</code></td><td>Loads a canonical relative asset path as <code>nife://app/&lt;assetPath&gt;</code>. Returns <code>0</code> on success, negative on invalid host/path or helper error.</td></tr>
+<tr><td><code>Wait(u64 host, i32 timeoutMs) -&gt; i32</code></td><td>Blocking event-driven wait: <code>1</code> when events or messages are pending, <code>0</code> on timeout, negative on error/policy rejection; no sleep-poll loop.</td></tr>
+<tr><td><code>Poll(u64 host, ref buffer out, i32 capacity) -&gt; i32</code></td><td>Pops one event frame into caller memory. Returns bytes written (<code>&gt; 0</code>), <code>0</code> when empty, or negative (<code>-5</code> when the frame does not fit and stays queued). <code>capacity</code> must be between 16 and the buffer length.</td></tr>
+<tr><td><code>PollMessage(u64 host, ref buffer out, i32 capacity) -&gt; i32</code></td><td>Reads one NUL-terminated UTF-8 message. Returns bytes excluding the terminator, <code>0</code> if empty, or <code>-5</code> if too small (retry the same message). Capacity must be positive and no larger than the buffer.</td></tr>
+<tr><td><code>SendBuffer(u64 host, in buffer message, i32 length) -&gt; i32</code></td><td>Queues the first <code>length</code> bytes for the loaded page. Returns <code>0</code> on acceptance, not delivery, or a negative error. Length must be <code>0..65536</code> and fit the buffer. Do not include a terminator.</td></tr>
+<tr><td><code>LastError(u64 host, ref buffer out, i32 capacity) -&gt; i32</code></td><td>Writes NUL-terminated UTF-8 error text and returns bytes excluding the NUL, or negative. <code>host == 0</code> reads the thread-local startup error.</td></tr>
+<tr><td><code>Close(u64 host)</code></td><td>Destroys the host/window/view and releases the pack mapping. Repeated or invalid handles are ignored. Requesting close uses <code>RequestClose</code>, not <code>Close</code>.</td></tr>
+<tr><td><code>SetDecorations(u64 host, bool decorations) -&gt; i32</code></td><td><code>true</code> keeps system decorations (title bar/borders); <code>false</code> selects a frameless/custom title bar. Returns <code>0</code> on success, <code>-1</code> on invalid handle/state or helper error.</td></tr>
+<tr><td><code>SetTitle(u64 host, str title) -&gt; i32</code></td><td>Updates the native window title (UTF-8 up to 4096 bytes). Returns <code>0</code> on success, <code>-1</code> on invalid handle/title or helper error.</td></tr>
+<tr><td><code>Minimize(u64 host) -&gt; i32</code></td><td>Minimizes/iconifies the window. Returns <code>0</code> on success, <code>-1</code> on invalid handle/state.</td></tr>
+<tr><td><code>ToggleMaximize(u64 host) -&gt; i32</code></td><td>Toggles between maximized and restored. Returns <code>0</code> on success, <code>-1</code> on invalid handle/state.</td></tr>
+<tr><td><code>BeginMove(u64 host) -&gt; i32</code></td><td>Starts a native move drag for a custom title bar. Returns <code>0</code> on success, <code>-1</code> on invalid handle/state. Call from a pressed mouse button.</td></tr>
+<tr><td><code>RequestClose(u64 host) -&gt; i32</code></td><td>Hides the window and queues <code>CLOSE_REQUESTED</code> through the native close path without destroying the host handle; repeated calls are idempotent. Returns <code>0</code> on success, <code>-1</code> on invalid handle/state.</td></tr>
+<tr><td><code>BeginResize(u64 host, i32 edge) -&gt; i32</code></td><td>Starts a native resize drag. Edges: <code>0</code> left, <code>1</code> right, <code>2</code> top, <code>3</code> bottom, <code>4</code> top-left, <code>5</code> top-right, <code>6</code> bottom-left, <code>7</code> bottom-right. Invalid handles/edges return <code>-1</code>; success returns <code>0</code>.</td></tr>
+<tr><td><code>Run(str title, i32 width, i32 height, str packPath) -&gt; i32</code></td><td>Convenience <code>Open</code>/<code>Load("index.html")</code>/<code>Wait</code>/<code>Poll</code>/<code>Close</code> loop returning <code>0</code> on <code>CLOSE_REQUESTED</code>, <code>2</code> on synchronous default-entry <code>Load</code> failure or <code>LOAD_FAILED</code>, <code>4</code> if <code>Open</code> fails, or <code>5</code> on host/error frames. It closes the host before returning <code>2</code> on a synchronous <code>Load</code> failure. Use <code>Open</code> and <code>Load</code> directly for a custom entry path; the helper does not auto-load the manifest entry.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Event frames are little-endian with a 16-byte header: <code>u32 total_size</code> (<code>16..1024</code>, includes header), <code>u16 kind</code>, <code>u16 flags</code> (must be <code>0</code>), and <code>u64 request_id</code> (reserved; phase 1 helpers emit <code>0</code>), followed by payload bytes. Asset bytes never travel in event frames. Constants are <code>EventHeaderSize() == 16</code>, <code>EventMaxSize() == 1024</code>, kinds <code>EventLoadStarted() == 1</code>, <code>EventLoadFinished() == 2</code>, <code>EventLoadFailed() == 3</code> (payload: little-endian <code>i32</code> error + UTF-8 message), <code>EventCloseRequested() == 4</code>, and <code>EventHostError() == 5</code>. <code>EventValid</code>, <code>EventSize</code>, <code>EventKind</code>, <code>EventFlags</code>, <code>EventRequestId</code>, <code>EventPayloadSize</code>, and <code>EventPayloadByte</code> decode validated frames; invalid headers return <code>-1</code>/<code>false</code>/<code>0</code> as documented in <code>lib/WebFrame.nife</code>. Helper error codes are <code>0</code> success, <code>-1</code> invalid argument/handle, <code>-2</code> unsupported, <code>-3</code> pack/I/O/format error, <code>-4</code> policy/security rejection, <code>-5</code> buffer too small/overflow, and <code>-6</code> internal/display error.</p>
+<h4 id="webframe-messaging">WebFrame messaging<a class="heading-anchor" href="#webframe-messaging" aria-label="Permalink to WebFrame messaging">#</a></h4>
+<p>Use <code>Open</code> and <code>Load</code> for a message loop. <code>Run</code> drains and discards messages. Put this example in a packed <code>app.js</code> loaded with <code>&lt;script src="app.js" defer&gt;&lt;/script&gt;</code>; the CSP blocks inline scripts and network fetches.</p>
+<div class="code-block">
+  <div class="code-head"><span class="code-lang">js</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <pre tabindex="0"><code class="language-js">window.nife.onmessage = text =&gt; { document.title = text; };
+window.addEventListener("load", () =&gt; window.nife.send("hello"));</code></pre>
+</div>
+<p><code>Wait</code> wakes for either queue. Drain lifecycle events with <code>Poll</code> and handle close and failure before processing messages. Once <code>EventLoadFinished()</code> arrives, this fragment echoes one message. Repeat until <code>PollMessage</code> returns <code>0</code> before waiting again; handle negative results as errors.</p>
+<div class="code-block">
+  <div class="code-head"><span class="code-lang">nife</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <pre tabindex="0"><code class="language-nife">i32 capacity = WebFrame.MessageMaxSize() + 1;
+mut buffer message = Buffer.New(capacity);
+i32 count = WebFrame.PollMessage(host, ref message, capacity);
+if (count &gt; 0) {
+    i32 status = WebFrame.SendBuffer(host, in message, count);
+    if (status &lt; 0) { WebFrame.Close(host); return 5; }
+}</code></pre>
+</div>
+<p>Both directions accept UTF-8 without embedded NUL, up to <code>MessageMaxSize()</code> (65,536 bytes). Allocate 65,537 bytes for polling. Each direction allows at most 64 pending messages and 2 MiB of payload per host. The helper drops empty, invalid, oversized or excess page messages. Host sends may be empty; invalid data returns <code>-1</code>, and a full send queue or unavailable page returns <code>-6</code>. Register <code>onmessage</code> before expecting a reply. The bridge provides no typed commands or authorization; validate requests in the host.</p>
+<h4 id="webframe-window-controls">WebFrame window controls<a class="heading-anchor" href="#webframe-window-controls" aria-label="Permalink to WebFrame window controls">#</a></h4>
+<p>ABI v3 injects <code>window.nife.window</code> for custom/frameless title bars and OS window controls:</p>
+<div class="code-block">
+  <div class="code-head"><span class="code-lang">js</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <pre tabindex="0"><code class="language-js">const bar = document.getElementById("titlebar");
+bar.addEventListener("mousedown", event =&gt; {
+    if (event.button === 0) window.nife.window.drag();
+});
+document.getElementById("minimize").addEventListener("click", () =&gt; window.nife.window.minimize());
+document.getElementById("maximize").addEventListener("click", () =&gt; window.nife.window.toggleMaximize());
+document.getElementById("close").addEventListener("click", () =&gt; window.nife.window.close());
+
+const edge = document.getElementById("resize-corner");
+edge.addEventListener("mousedown", event =&gt; {
+    if (event.button === 0) window.nife.window.resize(7);
+});</code></pre>
+</div>
+<p>The object exposes <code>minimize()</code>, <code>maximize()</code>, <code>toggleMaximize()</code>, <code>restore()</code>, <code>close()</code>, <code>drag()</code>, and <code>resize(edge)</code> with the same edge codes as <code>BeginResize</code>. Methods post reserved internal messages prefixed <code>__nife_window:</code> through the page-to-helper channel; native handlers intercept that exact prefix before the host message queue, so these actions never appear in <code>PollMessage</code> and unknown actions/invalid edges are dropped. <code>close()</code> requests native close (hides the window and queues <code>CLOSE_REQUESTED</code>) without relying on JS <code>window.close()</code>, and the host handle remains valid until <code>Close</code> destroys it. On Linux GTK, <code>SetDecorations(false)</code> calls <code>gtk_window_set_decorated(FALSE)</code> and move/resize drags use <code>gtk_window_begin_move_drag</code>/<code>gtk_window_begin_resize_drag</code> with the root pointer position. On Windows, <code>SetDecorations(false)</code> removes the caption while preserving the resizable frame with <code>WM_NCCALCSIZE</code>, and controls use <code>SetWindowTextW</code>, <code>ShowWindow</code>, and <code>WM_NCLBUTTONDOWN</code> hit codes.</p>
+<p>The <a href="https://github.com/DauphinDM/nife/blob/development/examples/webframe/tauri-vanilla/README.md" target="_blank" rel="noopener noreferrer">vanilla example</a> still computes its greeting locally. Packs remain external and uncompressed. There is no dev reload, multi-window, tray, dialog or updater support. Typed commands, events, binary payloads and explicit capability grants are generated by <code>tools/webframe_bridge/generate.py</code>; special method names remain reserved for future APIs. <code>packaging/webframe/build_bundle.py</code> packages Linux and Windows app directories and requires WebView2's loader and license on Windows. Matched Linux medians for startup, tree RSS and 64-byte echo are recorded in <code>benchmarks/webframe/README.md</code>.</p>
+<h3 id="neat">Neat<a class="heading-anchor" href="#neat" aria-label="Permalink to Neat">#</a></h3>
+<p><code>lib/Neat.nife</code> is the optional native XML/CSS UI library. It has no Nife library dependency on <code>WebFrame</code> and does not use <code>.nwap</code> packs: <code>Neat.Open</code>/<code>Neat.Run</code> take the markup (<code>app.ui.xml</code>) and stylesheet (<code>app.ui.css</code>) paths directly, and the staged native helper parses them at runtime and renders native controls. On Linux the helper is <code>share/nife/native/linux-x64/libneatui.so</code> (GTK 3); on Windows it is <code>share/nife/native/windows-x64/neatui.dll</code> (Win32 controls/GDI plus <code>WebView2Loader.dll</code>/<code>WebView2-LICENSE.txt</code> when optional embeds are used). The Linux helper links WebKitGTK 4.1 only for optional <code>&lt;webview&gt;</code>/<code>&lt;webframe&gt;</code> elements; the Neat layout and controls themselves are pure native GTK/Win32. <code>nifec</code> stages <code>libneatui.so</code>/<code>neatui.dll</code> (and WebView2 sidecars) next to executable output and discovers the helper under <code>&lt;nifec-dir&gt;/share/nife/native/&lt;target&gt;/</code> or <code>--native-dir DIR</code>.</p>
+<div class="code-block">
+  <div class="code-head"><span class="code-lang">nife</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <pre tabindex="0"><code class="language-nife">using Neat;
+public i32 Main() =&gt; Neat.Run("Neat App", 960, 640, "src/app.ui.xml", "src/app.ui.css");</code></pre>
+</div>
+<p>No compiler/packer invocation is needed for the native runtime. <code>tools/neat/neat.py</code> remains as a markup/CSS validator and browser-preview generator (<code>webframe.json</code>, <code>web/index.html</code>, <code>web/app.css</code>, <code>web/app.js</code>) for editor/tooling tests; see <a href="../../docs/neat.html">tools/neat/README.md</a> for markup, CSS validation, and host message details. The Arc Nife plugin adds a drag-and-drop Neat UI editor; its in-editor preview is HTML, while saved apps run with the native helper.</p>
+<p>The library exposes <code>Version</code>, <code>Open</code>, <code>Run</code>, <code>Load</code>, <code>Wait</code>, <code>Poll</code>, <code>PollMessage</code>, <code>SendBuffer</code>, <code>Send</code>, <code>LastError</code>, <code>Metrics</code>, <code>Close</code>, and the event/decoder helpers (<code>EventLoadStarted</code>, <code>EventLoadFinished</code>, <code>EventLoadFailed</code>, <code>EventCloseRequested</code>, <code>EventHostError</code>, <code>EventValid</code>, <code>EventSize</code>, <code>EventKind</code>, <code>EventFlags</code>, <code>EventRequestId</code>, <code>EventPayloadSize</code>, <code>EventPayloadByte</code>). Markup supports layout containers (<code>row</code>, <code>col</code>, <code>panel</code>, <code>card</code>, <code>grid</code>, <code>scroll</code>, <code>spacer</code>, <code>divider</code>), text (<code>text</code>, <code>label</code>, <code>heading</code>, <code>badge</code>), controls (<code>button</code>, <code>input</code>, <code>textarea</code>, <code>checkbox</code>, <code>select</code>/<code>option</code>, <code>slider</code>, <code>progress</code>), local <code>image</code>, and optional <code>webview</code> (alias <code>webframe</code>) elements that embed the platform WebView. Inline <code>style</code> attributes are rejected; CSS rejects <code>@import</code>, remote <code>url(...)</code>, <code>javascript:</code>, <code>expression()</code>, and <code>&lt;/style&gt;</code>. The native helper writes JSON event messages (<code>event</code>, <code>ready</code>) to <code>PollMessage</code> and accepts host <code>update</code>, <code>value</code>, <code>class</code>, <code>visible</code>, and <code>navigate</code> commands sent through <code>Send</code>/<code>SendBuffer</code>; <code>action="close"</code> requests window close. Optional embedded views emit <code>{"neat":"webview","event":"loaded","id":...,"src":...}</code> after loading. Native CSS coverage is the practical subset used by Neat templates (flex, grid, spacing, colors, borders, radii, fonts, background, visibility).</p>
+<h3 id="opengl">OpenGL<a class="heading-anchor" href="#opengl" aria-label="Permalink to OpenGL">#</a></h3>
+<p><code>lib/OpenGL.nife</code> wraps an SDL2 OpenGL context and fixed-function compatibility calls. It does not include <code>Window.nife</code>; programs that need both event polling and drawing pass both libraries.</p>
+<div class="table-wrap" role="region" aria-label="Scrollable table" tabindex="0">
+<table>
+<thead>
+<tr><th scope="col">Function</th><th scope="col">Safe?</th><th scope="col">Notes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Open(title, width, height, hidden, ref window, ref context) -&gt; bool</code></td><td>yes</td><td>Create a hidden or visible SDL2 OpenGL window and context.</td></tr>
+<tr><td><code>Perspective(window, halfHeight, near, far) -&gt; bool</code></td><td>no</td><td>Set viewport and perspective projection for the window's drawable size.</td></tr>
+<tr><td><code>Clear(r, g, b)</code>, <code>Translate(x, y, z)</code>, <code>Rotate(angle, x, y, z)</code></td><td>yes</td><td>Basic state and transform calls for the active context.</td></tr>
+<tr><td><code>Triangles()</code>, <code>Lines()</code>, <code>Color(r, g, b)</code>, <code>Vertex(x, y, z)</code>, <code>End()</code></td><td>yes</td><td>Fixed-function drawing wrappers.</td></tr>
+<tr><td><code>ReadRGBA(window, x, y, width, height, ref pixels) -&gt; bool</code></td><td>no</td><td>Read pixels into a buffer after checking bounds.</td></tr>
+<tr><td><code>Present(window) -&gt; bool</code></td><td>no</td><td>Check GL errors and swap buffers.</td></tr>
+<tr><td><code>Close(ref window, ref context)</code></td><td>no</td><td>Destroy the context and window and clear the handles.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The <code>unsafe</code> functions must be called inside an <code>unsafe</code> block or another <code>unsafe</code> function. Handles must be valid; <code>Close</code> invalidates them, and using an invalid handle is undefined behavior.</p>
+<h3 id="vulkan">Vulkan<a class="heading-anchor" href="#vulkan" aria-label="Permalink to Vulkan">#</a></h3>
+<p><code>lib/Vulkan.nife</code> is a self-contained Vulkan 1.0 renderer for triangle-list meshes. It wraps instance and device setup, <code>VK_KHR_swapchain</code>, depth buffering, SPIR-V shaders, a graphics pipeline with dynamic viewport/scissor state, vertex upload, command buffers, semaphores, and offscreen readback. Native calls are kept inside <code>unsafe</code> helpers; the public API validates its state buffer and returns <code>false</code> on failure.</p>
+<p>The vertex layout is fixed at 36 bytes: <code>position</code> (<code>f32</code> × 3 at byte 0), <code>normal</code> (<code>f32</code> × 3 at byte 12), and <code>color</code> (<code>f32</code> × 3 at byte 24). Triangles are stored as a flat vertex list. The pipeline takes 128 bytes of push constants: <code>mvp</code> (<code>mat4</code> at byte 0) followed by <code>model</code> (<code>mat4</code> at byte 64), both column-major <code>f32</code>.</p>
+<div class="table-wrap" role="region" aria-label="Scrollable table" tabindex="0">
+<table>
+<thead>
+<tr><th scope="col">Function</th><th scope="col">Notes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>CreateWindow(u64 window, i32 width, i32 height, in buffer vertices) -&gt; buffer</code></td><td>Create a swapchain renderer for a window from <code>Window.OpenVulkan</code>. Returns a state buffer, or an empty buffer (<code>Buffer.Length == 0</code>) on failure.</td></tr>
+<tr><td><code>CreateOffscreen(i32 width, i32 height, in buffer vertices) -&gt; buffer</code></td><td>Create a renderer with an <code>R8G8B8A8_UNORM</code> color image, depth image, and host-visible readback buffer. Returns a state buffer or an empty buffer.</td></tr>
+<tr><td><code>Width(in state) -&gt; i32</code>, <code>Height(in state) -&gt; i32</code></td><td>Current render target size, including any swapchain extent adjustment.</td></tr>
+<tr><td><code>Frame(ref state, in buffer pushConstants) -&gt; bool</code></td><td>Upload a frame using the current pipeline. Swapchain mode acquires, renders, and presents; offscreen mode renders and copies to the readback buffer. Reuses a scratch arena stored in the state buffer instead of allocating native structures per frame.</td></tr>
+<tr><td><code>ReadPixels(in state, ref buffer pixels) -&gt; bool</code></td><td>Offscreen mode only. Copy RGBA8 pixels into <code>pixels</code>, which must hold at least <code>width * height * 4</code> bytes. Call after <code>Frame</code>.</td></tr>
+<tr><td><code>Destroy(ref state)</code></td><td>Wait for the device and destroy all renderer resources. This does not close the SDL window; call <code>Window.CloseVulkan</code> after it. Safe to call on an empty state.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Matrix helpers write column-major <code>f32</code> data into buffers: <code>WriteIdentity</code>, <code>WritePerspective</code>, <code>WriteLookAt</code>, <code>WriteRotationX</code>, <code>WriteRotationY</code>, <code>WriteTranslation</code>, <code>WriteMultiply</code>, and <code>WriteMultiplyInPlace</code>. <code>WriteMultiplyInPlace(ref data, outOffset, leftOffset, rightOffset)</code> writes <code>left * right</code> into <code>data</code>; the output range must not overlap either input range. Small scalar helpers <code>Sqrt</code>, <code>Sin</code>, <code>Cos</code>, and <code>Radians</code> are also included; <code>Sin</code>/<code>Cos</code> use a range-reduced polynomial.</p>
+<p>The vertex shader and fragment shader sources are in <code>shaders/vulkan.vert</code> and <code>shaders/vulkan.frag</code>. Their SPIR-V words are embedded in <code>lib/Vulkan.nife</code>; <code>examples/vulkan_scene.nife</code> shows how to build the vertex buffer, animation matrices, interactive loop, and offscreen pixel verification.</p>
+          </article>
+
+          <nav class="page-nav" aria-label="Documentation pagination">
+<a class="page-nav-link page-nav-prev" href="../../docs/language/rules.html" rel="prev"><span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg> Previous</span><strong>Language Rules</strong></a>
+<a class="page-nav-link page-nav-next" href="../../docs/reference/catalog.html" rel="next"><span>Next <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></span><strong>Library Catalog</strong></a>
+</nav>
+        </main>
+
+        <aside class="docs-toc" aria-label="On this page">
+          <div class="toc-sticky">
+            <span class="toc-title">On this page</span>
+            <nav class="toc-list" aria-label="On this page">
+<a class="toc-link toc-l2" href="#reusable-libraries">Reusable libraries</a>
+<a class="toc-link toc-l3" href="#stack">Stack</a>
+<a class="toc-link toc-l3" href="#option-and-result">Option and Result</a>
+<a class="toc-link toc-l3" href="#propagating-failure-with-try">Propagating failure with try</a>
+<a class="toc-link toc-l3" href="#utilities-for-strings-and-files">Utilities for strings and files</a>
+<a class="toc-link toc-l3" href="#math-random-numbers-and-animation">Math, random numbers and animation</a>
+<a class="toc-link toc-l3" href="#geometry-and-collision">Geometry and collision</a>
+<a class="toc-link toc-l3" href="#binary-data-and-codecs">Binary data and codecs</a>
+<a class="toc-link toc-l3" href="#collections">Collections</a>
+<a class="toc-link toc-l3" href="#data-formats">Data formats</a>
+<a class="toc-link toc-l3" href="#graphics-and-media">Graphics and media</a>
+<a class="toc-link toc-l3" href="#graphics">Graphics</a>
+<a class="toc-link toc-l3" href="#window">Window</a>
+<a class="toc-link toc-l3" href="#webframe">WebFrame</a>
+<a class="toc-link toc-l4" href="#webframe-messaging">WebFrame messaging</a>
+<a class="toc-link toc-l4" href="#webframe-window-controls">WebFrame window controls</a>
+<a class="toc-link toc-l3" href="#neat">Neat</a>
+<a class="toc-link toc-l3" href="#opengl">OpenGL</a>
+<a class="toc-link toc-l3" href="#vulkan">Vulkan</a>
+</nav>
+            <a class="toc-top" href="#top"><svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg> Back to top</a>
+          </div>
+        </aside>
+      </div>
+
+      <footer class="docs-footer">
+        <span>Nife docs · v0.8.4 · Generated from repository Markdown and <code>lib/catalog.json</code>.</span>
+        <span><a href="https://github.com/DauphinDM/nife/blob/development/README.md">README source</a> · <a href="https://github.com/DauphinDM/nife/issues">Report an issue</a> · <a href="../../docs/index.html#sources">All docs sources</a></span>
+      </footer>
+    </div>
+  </div>
+
+  <button class="back-to-top" type="button" data-back-to-top aria-label="Back to top" title="Back to top">
+    <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg>
+  </button>
+
+  <dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title">
+    <div class="search-box">
+      <h2 id="search-title" class="sr-only">Search documentation</h2>
+      <form class="search-form" role="search" data-search-form>
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <input type="search" data-search-input placeholder="Search Nife docs…" autocomplete="off" spellcheck="false" aria-label="Search documentation" aria-controls="search-results">
+        <button class="icon-btn search-close" type="button" data-search-close aria-label="Close search">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </form>
+      <div class="search-status" data-search-status aria-live="polite">Type to search every docs page.</div>
+      <ul class="search-results" id="search-results" data-search-results></ul>
+      <div class="search-footer">
+        <span><kbd>↑</kbd> <kbd>↓</kbd> navigate</span>
+        <span><kbd>Enter</kbd> open</span>
+        <span><kbd>Esc</kbd> close</span>
+        <span><kbd>/</kbd> open search</span>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="../../assets/js/site.js" defer></script>
+  <script src="../../assets/js/docs.js" defer></script>
+</body>
+</html>

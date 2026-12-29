@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Built-ins · Nife Docs</title>
+  <meta name="description" content="Compiler built-in calls available through using std: Args, Str, Buffer, bit reinterpretation, Console and File operations, with exact bounds, failure and exit-code rules.">
+  <meta name="theme-color" content="#060911">
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <script src="../../assets/js/theme.js"></script>
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/docs.css">
+</head>
+<body class="docs-page" id="top" data-page="docs" data-page-id="built-ins" data-root="../../">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <svg class="icon-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+  <defs>
+    <linearGradient id="nife-grad" x1="2" y1="3" x2="28" y2="33" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4bdcff"/>
+      <stop offset="1" stop-color="#1677ff"/>
+    </linearGradient>
+  </defs>
+  <symbol id="i-logo" viewBox="0 0 36 36">
+    <rect x="2" y="3" width="8" height="8" rx="0.6" fill="url(#nife-grad)"/>
+    <path d="M2 17 16 3h8v30h-7V12h-2l-6 6v15H2Z" fill="url(#nife-grad)"/>
+  </symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5H6.5A2.5 2.5 0 0 0 4 21Z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4.5 18a9 9 0 1 1 15 0"/><path d="m12 14 4-5"/><circle cx="12" cy="14" r="1.5"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 8.5A2.5 2.5 0 0 0 7.2 21h9.6a2.5 2.5 0 0 0 2.2-3.5L14 9V3"/><path d="M7.5 15h9"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 4v4.5H8M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-layout" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.4 3 7.8 7.5 9.5 4.5-1.7 7.5-5.1 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 9-12h-7l1-8Z"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3Z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 15.2A8.5 8.5 0 0 1 8.8 4 8.5 8.5 0 1 0 20 15.2Z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.3-4.3-2.2-6-2.6m12 5v-3.6c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 3.1 5.6 3.4 5.6 3.4a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.8c0 4.5 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2.5 8.5 4.7v9.6L12 21.5l-8.5-4.7V7.2L12 2.5Z"/><path d="m3.5 7.2 8.5 4.7 8.5-4.7M12 11.9v9.6"/></symbol>
+</svg>
+
+
+  <header class="site-header docs-header">
+    <div class="container-wide header-inner">
+      <button class="icon-btn docs-menu-toggle nav-toggle" type="button" data-nav-toggle aria-controls="docs-sidebar" aria-expanded="false" aria-label="Open documentation navigation">
+        <svg class="icon nav-icon-open" aria-hidden="true"><use href="#i-menu"/></svg>
+        <svg class="icon nav-icon-close" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+      <a class="brand" href="../../index.html" aria-label="Nife home">
+        <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><use href="#i-logo"/></svg>
+        <span class="brand-word">nife</span>
+      </a>
+      <span class="header-divider" aria-hidden="true"></span>
+      <a class="docs-header-title" href="../../docs/index.html">Docs <span class="badge">v0.8.4</span></a>
+      <div class="header-spacer"></div>
+      <nav class="docs-top-nav" aria-label="Site">
+        <a href="../../index.html">Home</a>
+        <a href="../../index.html#download">Download</a>
+        <a href="../../index.html#libraries">Libraries</a>
+        <a href="https://github.com/DauphinDM/nife">GitHub</a>
+      </nav>
+      <button class="docs-search-trigger" type="button" data-search-open aria-label="Search documentation" aria-haspopup="dialog">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <span>Search docs</span>
+        <kbd>/</kbd>
+      </button>
+      <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme" title="Toggle color theme">
+        <svg class="icon theme-icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+        <svg class="icon theme-icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="nav-backdrop" data-nav-close hidden></div>
+
+  <div class="docs-shell container-wide">
+    <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation">
+      <div class="sidebar-head">
+        <span class="sidebar-title">Documentation</span>
+        <span class="badge">v0.8.4</span>
+        <button class="icon-btn sidebar-close" type="button" data-nav-close aria-label="Close documentation navigation">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </div>
+      <nav class="sidebar-nav" aria-label="Docs sections">
+        <div class="sidebar-group"><span class="sidebar-label">Start here</span><ul>
+<li><a href="../../docs/index.html">Docs Home</a></li>
+<li><a href="../../docs/getting-started.html">Getting Started</a></li>
+</ul></div>
+<div class="sidebar-group"><span class="sidebar-label">Language</span><ul>
+<li><a href="../../docs/language/index.html">Language Guide</a></li>
+<li><a href="../../docs/language/built-ins.html" class="is-active" aria-current="page">Built-ins</a></li>
+<li><a href="../../docs/language/rules.html">Language Rules</a></li>
+</ul></div>
+<div class="sidebar-group"><span class="sidebar-label">Reference</span><ul>
+<li><a href="../../docs/reference/libraries.html">Libraries &amp; API</a></li>
+<li><a href="../../docs/reference/catalog.html">Library Catalog<span class="nav-count">48</span></a></li>
+<li><a href="../../docs/reference/abi.html">Shared Libraries &amp; ABI</a></li>
+<li><a href="../../docs/reference/readme.html">Full README</a></li>
+<li><a href="../../docs/reference/limits.html">Limits &amp; Status</a></li>
+</ul></div>
+<div class="sidebar-group"><span class="sidebar-label">Guides</span><ul>
+<li><a href="../../docs/examples.html">Examples<span class="nav-count">11</span></a></li>
+<li><a href="../../docs/engine.html">Engine Plugin</a></li>
+<li><a href="../../docs/cli.html">CLI</a></li>
+<li><a href="../../docs/packaging.html">Packaging</a></li>
+<li><a href="../../docs/packaging-linux.html">Linux Packaging</a></li>
+<li><a href="../../docs/packaging-windows.html">Windows Packaging</a></li>
+<li><a href="../../docs/release-guide.html">Release Guide</a></li>
+<li><a href="../../docs/performance.html">Performance</a></li>
+</ul></div>
+<div class="sidebar-group"><span class="sidebar-label">Internals</span><ul>
+<li><a href="../../docs/compiler.html">Compiler Source</a></li>
+<li><a href="../../docs/testing.html">Testing</a></li>
+<li><a href="../../docs/changelog.html">Changelog</a></li>
+<li><a href="../../docs/neat.html">Neat UI</a></li>
+<li><a href="../../docs/shaders.html">Shaders</a></li>
+</ul></div>
+      </nav>
+      <div class="sidebar-foot">
+        <a href="https://github.com/DauphinDM/nife"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg> GitHub repository</a>
+        <a href="../../index.html#download"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Download v0.8.4</a>
+      </div>
+    </aside>
+
+    <div class="docs-main">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../docs/index.html">Docs</a></li>
+          <li><span>Language</span></li><li aria-current="page">Built-ins</li>
+        </ol>
+      </nav>
+
+      <div class="docs-layout">
+        <main id="main-content" class="docs-content">
+          <header class="page-head">
+            <span class="eyebrow">Language · Built-ins</span>
+            <h1>Built-ins</h1>
+            <p class="page-lede">Compiler built-in calls available through using std: Args, Str, Buffer, bit reinterpretation, Console and File operations, with exact bounds, failure and exit-code rules.</p>
+            <div class="page-meta">
+              <span class="badge">Language</span>
+              <a class="badge source-badge" href="https://github.com/DauphinDM/nife/blob/development/lib/README.md" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg> lib/README.md <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+            </div>
+          </header>
+
+          <details class="toc-mobile"><summary><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg> On this page <svg class="icon toc-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><nav aria-label="On this page">
+<a class="toc-link toc-l2" href="#arguments-and-strings">Arguments and strings</a>
+<a class="toc-link toc-l2" href="#buffers">Buffers</a>
+<a class="toc-link toc-l2" href="#bit-reinterpreting">Bit reinterpreting</a>
+<a class="toc-link toc-l2" href="#console-and-files">Console and files</a>
+</nav></details>
+
+          <article class="prose">
+            <div class="callout" id="built-ins"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg><p><strong><code>std</code> is built in.</strong> Add <code>using std;</code> to a file to call the built-ins by name, or write <code>std.Console.WriteLine(...)</code> without a using directive.</p></div>
+<p>Lengths, byte offsets, counts, and integer arguments use <code>i32</code>.</p>
+<h2 id="arguments-and-strings">Arguments and strings<a class="heading-anchor" href="#arguments-and-strings" aria-label="Permalink to Arguments and strings">#</a></h2>
+<div class="table-wrap" role="region" aria-label="Scrollable table" tabindex="0">
+<table>
+<thead>
+<tr><th scope="col">Call</th><th scope="col">Behavior</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Args.Count()</code></td><td>Number of arguments after the executable.</td></tr>
+<tr><td><code>Args.Get(index)</code></td><td>Argument at a zero-based index, or <code>""</code> when out of range.</td></tr>
+<tr><td><code>Str.Length(s)</code></td><td>Byte length of a string. Compile-time locals bound to string literals and immutable copies fold to an immediate; other values use page-safe SSE2 scanning.</td></tr>
+<tr><td><code>Str.ByteAt(s, index)</code></td><td>Byte value at <code>index</code>; <code>s[index]</code> is shorthand. Constant index on a tracked immutable literal local folds to an immediate; other values use runtime bounds checking.</td></tr>
+<tr><td><code>Str.LastByte(s, start, end, byteA, byteB) -&gt; i32</code>, <code>Str.LastNotByte(...) -&gt; i32</code></td><td>Last index in <code>[start, end)</code> equal to either low byte value (<code>LastByte</code>) or different from both (<code>LastNotByte</code>), else <code>-1</code>; invalid or reversed bounds return <code>-1</code> without reading. Validates bounds against <code>Str.Length</code> and scans backward in 16-byte SSE2 blocks with a scalar tail.</td></tr>
+<tr><td><code>Str.ToBuffer(s) -&gt; buffer</code></td><td>Copy all bytes of <code>s</code> into a new owned buffer without a NUL terminator, using 16-byte SSE2 blocks, 8-byte words, and a byte tail. Linear time.</td></tr>
+<tr><td><code>Str.StartsWith(s, prefix)</code>, <code>Str.EndsWith(s, suffix)</code></td><td>Compare a byte prefix/suffix without copying either string. Uses page-safe SSE2 16-byte blocks with NUL-mask checks and a scalar byte fallback near page boundaries.</td></tr>
+<tr><td><code>Str.EqualIgnoreCase(a, b)</code></td><td>Compare ASCII letters case-insensitively without copying either string; non-ASCII bytes must match exactly.</td></tr>
+<tr><td><code>Str.Find(s, part, offset) -&gt; i32</code></td><td>First byte index of <code>part</code> in <code>s</code> at or after <code>offset</code>, or <code>-1</code> when missing or <code>offset</code> is negative/out of range. An empty <code>part</code> returns a valid <code>offset</code>. Scans for the first pattern byte 16 bytes at a time with page-safe aligned SSE2 blocks before verifying the full pattern.</td></tr>
+<tr><td><code>Str.ParseI64(s, ref value) -&gt; bool</code></td><td>Parse an optional <code>+</code>/<code>-</code> followed by one or more ASCII decimal digits into <code>i64</code> without copying the string. Returns <code>false</code> and leaves <code>value</code> unchanged on empty/sign-only input, non-digits, or overflow outside <code>-2^63..2^63-1</code>.</td></tr>
+<tr><td><code>s == t</code>, <code>s != t</code></td><td>Compare string contents.</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>str</code> values are immutable, NUL-terminated UTF-8. Literal NUL bytes are rejected. Lengths and indices are bytes, not characters. Windows arguments and paths are converted from UTF-16 to UTF-8.</p>
+<h2 id="buffers">Buffers<a class="heading-anchor" href="#buffers" aria-label="Permalink to Buffers">#</a></h2>
+<div class="table-wrap" role="region" aria-label="Scrollable table" tabindex="0">
+<table>
+<thead>
+<tr><th scope="col">Call</th><th scope="col">Behavior</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Buffer.New(size)</code></td><td>Allocate an owned zero-filled buffer, or exit with status <code>101</code> on a negative size or allocation failure. Dropped buffers return to a free list up to 64 KiB, plus two retained medium blocks (up to 528,368 bytes) and two large blocks (up to 2,101,232 bytes); every reused byte visible through the new length is zero-filled, best-fit selection and release use the shared lock in shared libraries.</td></tr>
+<tr><td><code>Buffer.NewUninitialized(size)</code></td><td>Unsafe-only allocation for code that writes every visible byte before returning; outside an <code>unsafe</code> block/function the compiler reports <code>E0380</code>. Same ownership, length, failure (<code>101</code>) and cache behavior as <code>Buffer.New</code>, but skips zeroing reused memory; contents are unspecified until written (fresh OS pages may still read zero).</td></tr>
+<tr><td><code>Buffer.Length(in b)</code></td><td>Length in bytes.</td></tr>
+<tr><td><code>Buffer.Pointer(in b)</code></td><td>Return the data address as <code>u64</code>, for storing in native structs or passing through raw pointers. Keep the buffer alive while native code uses the address.</td></tr>
+<tr><td><code>Buffer.Find(in b, part, offset) -&gt; i32</code></td><td>First byte index of a <code>str</code> <code>part</code> in the buffer at or after <code>offset</code>, or <code>-1</code>; never copies the pattern. Uses 16-byte SSE2 first-byte scans within bounds with a scalar tail.</td></tr>
+<tr><td><code>Buffer.AsciiEnd(in b, offset) -&gt; i32</code></td><td>First index at or after <code>offset</code> whose byte is at least 128, or the buffer length when the rest is ASCII; <code>-1</code> for an invalid offset. Uses bounded 16-byte SSE2 blocks with a scalar tail and never reads past the buffer.</td></tr>
+<tr><td><code>Buffer.IsHex(in b, length) -&gt; bool</code>, <code>Buffer.IsBase64(in b, length) -&gt; bool</code></td><td>Check whether the first <code>length</code> bytes are in the ASCII hexadecimal or standard Base64 alphabet (no padding); <code>false</code> for negative or oversized lengths. Shared bounded SSE2 range-mask loops with scalar tails.</td></tr>
+<tr><td><code>Buffer.Adler32(in b) -&gt; u32</code></td><td>Compute the standard Adler-32 checksum (modulus 65521) with a native SSE2 prefix/column accumulator and exact scalar tail.</td></tr>
+<tr><td><code>Buffer.Variance32(in b, ref result) -&gt; bool</code></td><td>Population variance of packed signed little-endian <code>i32</code> samples with the same compensated summation order as <code>Statistics.Variance</code>; returns <code>false</code> and leaves <code>result</code> unchanged for empty or misaligned buffers.</td></tr>
+<tr><td><code>Buffer.MinMax32(in b, ref minimum, ref maximum) -&gt; bool</code>, <code>Buffer.Mean32(in b, ref result) -&gt; bool</code></td><td>Signed packed little-endian <code>i32</code> summary helpers for nonempty 4-byte-aligned buffers; return <code>false</code> and leave outputs unchanged for empty or misaligned buffers. <code>MinMax32</code> processes four lanes per SSE2 block with signed compare/select and a scalar tail; <code>Mean32</code> accumulates exact signed 64-bit lane sums with SSE2 sign-extension and divides once as <code>f64</code>.</td></tr>
+<tr><td><code>Buffer.SkipJsonSpace(in b, start, end) -&gt; i32</code></td><td>First index in <code>[start, end)</code> whose byte is not JSON whitespace (<code>0x20</code>, <code>0x09</code>, <code>0x0A</code>, <code>0x0D</code>), else <code>end</code>; <code>-1</code> without reading for invalid or reversed bounds. Scalar fast path and bounded 16-byte SSE2 all-space block skipping.</td></tr>
+<tr><td><code>Buffer.JsonStringEnd(in b, start, n) -&gt; i32</code></td><td>Given <code>b[start] == '"'</code> and valid <code>0 &lt;= start &lt; n &lt;= Buffer.Length(b)</code>, returns index one past the closing quote of the JSON string, or <code>-1</code> for invalid bounds/missing opening quote/control bytes/truncated or malformed escapes/invalid UTF-8/unterminated input. Scans 16-byte SSE2 blocks within <code>n</code> and performs scalar escape and strict UTF-8 validation; never reads past <code>n</code>.</td></tr>
+<tr><td><code>Buffer.CsvCount(in row) -&gt; i32</code>, <code>Buffer.CsvField(in row, index, ref dest) -&gt; i32</code></td><td>Native one-record CSV scanners returning field count or selected field bytes written; <code>-1</code> on malformed quote/LF/CR, missing field (Field), negative index (Field), field-count overflow or short destination. Preserve pair skipping for two short single-byte fields, quoted commas/newlines/doubled quotes, embedded NUL/high bytes and progressive writes up to capacity.</td></tr>
+<tr><td><code>Buffer.SkipSpace(in b, start, end) -&gt; i32</code>, <code>Buffer.TrimEndSpace(in b, start, end) -&gt; i32</code></td><td>Text whitespace (bytes 9–13 and 32 only) scans: <code>SkipSpace</code> returns first non-whitespace index or <code>end</code>; <code>TrimEndSpace</code> returns one past last non-whitespace index or <code>start</code>; <code>-1</code> without reads for invalid/reversed/out-of-range bounds. Forward/backward bounded 16-byte SSE2 block scans with scalar tails; bytes &gt;=128 and NUL are not whitespace.</td></tr>
+<tr><td><code>Buffer.Base64Encode(in data, ref result) -&gt; bool</code>, <code>Buffer.HexEncode(in data, ref result) -&gt; bool</code></td><td>Native all-length encoders into a preallocated result buffer; return <code>false</code> without writes when result capacity is below required size, otherwise write exact standard Base64 (with <code>=</code> padding) or lowercase hex and return <code>true</code>. Stack maps/frames, volatile GPRs only, 64-bit capacity checks.</td></tr>
+<tr><td><code>Buffer.Base64Decode(in text, ref dest) -&gt; i32</code>, <code>Buffer.HexDecode(in text, ref dest) -&gt; i32</code></td><td>Native all-length decoders matching library contracts exactly: Base64 <code>len==0</code> returns 0, rejects <code>len%4 != 0</code>, validates trailing padding/bits and prefix alphabet with <code>Buffer.IsBase64</code>; Hex rejects odd length and validates with <code>Buffer.IsHex</code>; both reject short destinations and return bytes decoded or <code>-1</code>, writing nothing before validation completes.</td></tr>
+<tr><td><code>Buffer.Compare(in a, in b) -&gt; i32</code></td><td>Lexicographic byte comparison returning <code>-1</code>, <code>0</code>, or <code>1</code>, comparing 16-byte SSE2 blocks while both buffers have at least 16 bytes left, then 8-byte words and bytes.</td></tr>
+<tr><td><code>Buffer.Copy(in source, start, ref dest, offset, count) -&gt; bool</code></td><td>Copy a byte range with 4x16-byte SSE2 unrolled blocks, an 8-byte word loop, and a byte tail. Returns <code>false</code> and leaves <code>dest</code> unchanged when either range is invalid; source and destination must not overlap.</td></tr>
+<tr><td><code>Buffer.Move(ref data, start, offset, count) -&gt; bool</code></td><td>Overlap-safe copy within one buffer, copying backward when <code>offset &gt; start</code> with the same 4x16-byte/8-byte/byte loops. Returns <code>false</code> and leaves <code>data</code> unchanged when either range is invalid.</td></tr>
+<tr><td><code>Buffer.ReadByte(in b, i)</code>, <code>Buffer.WriteByte(ref b, i, value)</code></td><td>Read or write one byte. <code>b[i]</code> and <code>b[i] = value</code> are shorthand; writes keep the low 8 bits.</td></tr>
+<tr><td><code>Buffer.Read32(in b, i)</code>, <code>Buffer.Write32(ref b, i, value)</code></td><td>Read or write a 32-bit value at byte offset <code>i</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Byte and 32-bit accesses are bounds-checked and exit with status <code>101</code> if the index is outside the buffer, including negative and maximum integer offsets. Generated code shares one cold bounds-failure stub per function, so checked accesses in loops still test each access. The compiler cannot check lengths once a raw pointer has been passed to native code through <code>extern</code>, so keep native calls within the buffer.</p>
+<h2 id="bit-reinterpreting">Bit reinterpreting<a class="heading-anchor" href="#bit-reinterpreting" aria-label="Permalink to Bit reinterpreting">#</a></h2>
+<div class="table-wrap" role="region" aria-label="Scrollable table" tabindex="0">
+<table>
+<thead>
+<tr><th scope="col">Call</th><th scope="col">Behavior</th></tr>
+</thead>
+<tbody>
+<tr><td><code>F32.Bits(value) -&gt; u32</code>, <code>F32.FromBits(bits) -&gt; f32</code></td><td>Copy raw IEEE-754 single-precision bits between <code>f32</code> and <code>u32</code>; inlined in codegen with zero-extension to low 32 bits.</td></tr>
+<tr><td><code>F64.Bits(value) -&gt; u64</code>, <code>F64.FromBits(bits) -&gt; f64</code></td><td>Copy raw IEEE-754 double-precision bits between <code>f64</code> and <code>u64</code>; inlined as identity in codegen.</td></tr>
+<tr><td><code>F64.Sqrt(value) -&gt; f64</code>, <code>F64.Abs(value) -&gt; f64</code></td><td>Hardware double-precision square root (<code>sqrtsd</code>) and sign-bit clear; preserve IEEE edge/NaN behavior at the instruction level. <code>Math.Sqrt</code> adds legacy nonfinite handling and <code>Math.Abs</code> delegates to <code>F64.Abs</code>.</td></tr>
+<tr><td><code>U32.Bswap(value) -&gt; u32</code>, <code>U64.Bswap(value) -&gt; u64</code></td><td>Byte-swap a 32/64-bit integer using the hardware <code>bswap</code> instruction (inline fast path and runtime helper).</td></tr>
+</tbody>
+</table>
+</div>
+<p>Unlike <code>as</code>, these functions do not convert the numeric value; they preserve the exact bit pattern. They are useful for writing float data into a <code>buffer</code> for native APIs.</p>
+<h2 id="console-and-files">Console and files<a class="heading-anchor" href="#console-and-files" aria-label="Permalink to Console and files">#</a></h2>
+<div class="table-wrap" role="region" aria-label="Scrollable table" tabindex="0">
+<table>
+<thead>
+<tr><th scope="col">Call</th><th scope="col">Behavior</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Console.Read(ref b)</code></td><td>Read one chunk from stdin into <code>b</code>. Returns bytes read, <code>0</code> at end of input, or <code>-1</code> on error.</td></tr>
+<tr><td><code>Console.Write(value)</code>, <code>Console.WriteLine(value)</code></td><td>Write a string, integer, or boolean to stdout. <code>WriteLine()</code> with no argument writes a newline. Both return <code>bool</code> success.</td></tr>
+<tr><td><code>Console.WriteBytes(in b, count)</code></td><td>Write the first <code>count</code> bytes to stdout. Returns <code>bool</code> success.</td></tr>
+<tr><td><code>Console.Error(s)</code></td><td>Write a string to stderr.</td></tr>
+<tr><td><code>File.Read(path, ref b)</code></td><td>Read up to the buffer capacity from a file. Returns bytes read, <code>0</code> at end of file, or <code>-1</code> on error.</td></tr>
+<tr><td><code>File.Write(path, in b, count)</code></td><td>Write the first <code>count</code> bytes to a file, creating or truncating it. Returns <code>bool</code> success.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Console output formats integers and booleans, plus strings as UTF-8. Floating-point values are not formatted by <code>Console.Write</code> or <code>Console.WriteLine</code>.</p>
+<p>On Linux, <code>SIGPIPE</code> is ignored at startup so writes to a closed pipe return failure instead of killing the process.</p>
+          </article>
+
+          <nav class="page-nav" aria-label="Documentation pagination">
+<a class="page-nav-link page-nav-prev" href="../../docs/language/index.html" rel="prev"><span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg> Previous</span><strong>Language Guide</strong></a>
+<a class="page-nav-link page-nav-next" href="../../docs/language/rules.html" rel="next"><span>Next <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></span><strong>Language Rules</strong></a>
+</nav>
+        </main>
+
+        <aside class="docs-toc" aria-label="On this page">
+          <div class="toc-sticky">
+            <span class="toc-title">On this page</span>
+            <nav class="toc-list" aria-label="On this page">
+<a class="toc-link toc-l2" href="#arguments-and-strings">Arguments and strings</a>
+<a class="toc-link toc-l2" href="#buffers">Buffers</a>
+<a class="toc-link toc-l2" href="#bit-reinterpreting">Bit reinterpreting</a>
+<a class="toc-link toc-l2" href="#console-and-files">Console and files</a>
+</nav>
+            <a class="toc-top" href="#top"><svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg> Back to top</a>
+          </div>
+        </aside>
+      </div>
+
+      <footer class="docs-footer">
+        <span>Nife docs · v0.8.4 · Generated from repository Markdown and <code>lib/catalog.json</code>.</span>
+        <span><a href="https://github.com/DauphinDM/nife/blob/development/README.md">README source</a> · <a href="https://github.com/DauphinDM/nife/issues">Report an issue</a> · <a href="../../docs/index.html#sources">All docs sources</a></span>
+      </footer>
+    </div>
+  </div>
+
+  <button class="back-to-top" type="button" data-back-to-top aria-label="Back to top" title="Back to top">
+    <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg>
+  </button>
+
+  <dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title">
+    <div class="search-box">
+      <h2 id="search-title" class="sr-only">Search documentation</h2>
+      <form class="search-form" role="search" data-search-form>
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <input type="search" data-search-input placeholder="Search Nife docs…" autocomplete="off" spellcheck="false" aria-label="Search documentation" aria-controls="search-results">
+        <button class="icon-btn search-close" type="button" data-search-close aria-label="Close search">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </form>
+      <div class="search-status" data-search-status aria-live="polite">Type to search every docs page.</div>
+      <ul class="search-results" id="search-results" data-search-results></ul>
+      <div class="search-footer">
+        <span><kbd>↑</kbd> <kbd>↓</kbd> navigate</span>
+        <span><kbd>Enter</kbd> open</span>
+        <span><kbd>Esc</kbd> close</span>
+        <span><kbd>/</kbd> open search</span>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="../../assets/js/site.js" defer></script>
+  <script src="../../assets/js/docs.js" defer></script>
+</body>
+</html>
