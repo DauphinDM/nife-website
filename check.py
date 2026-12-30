@@ -99,7 +99,6 @@ def expected_release_assets(version: str) -> list[str]:
         f"nife-{version}-1.x86_64.rpm",
         f"nife-{version}-1-x86_64.pkg.tar.zst",
         f"nife-{version}-windows-x64.zip",
-        "NifeInstaller.exe",
         f"nife-{version}.tar.gz",
     ]
 
@@ -815,7 +814,6 @@ def check_source_sections(nife_dir: Path, landing_version: str) -> None:
         f"nife-{source_version}-1.x86_64.rpm",
         f"nife-{source_version}-1-x86_64.pkg.tar.zst",
         f"nife-{source_version}-windows-x64.zip",
-        "NifeInstaller.exe",
         f"nife-{source_version}.tar.gz",
     ]
     for filename in release_filename_checks:

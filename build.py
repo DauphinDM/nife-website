@@ -1964,7 +1964,6 @@ def build_landing_html(nife_dir: Path) -> str:
         "LINUX_RPM": download_base + f"nife-{VERSION}-1.x86_64.rpm",
         "LINUX_ARCH": download_base + f"nife-{VERSION}-1-x86_64.pkg.tar.zst",
         "WINDOWS_ZIP": download_base + f"nife-{VERSION}-windows-x64.zip",
-        "WINDOWS_INSTALLER": download_base + "NifeInstaller.exe",
         "SOURCE": download_base + f"nife-{VERSION}.tar.gz",
     }
     group_cards: list[str] = []
