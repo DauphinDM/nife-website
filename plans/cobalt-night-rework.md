@@ -606,3 +606,15 @@ Goal: every marketing and docs copy action reports success or failure visibly an
   - `node /tmp/opencode/image-dims-playwright.cjs` -> `PASS: 801 checks, 0 failures`; report `/tmp/opencode/image-dims-report.json`, log `/tmp/opencode/image-dims-playwright.log`; local server stopped.
 - **Limits**: PNG validation covers structural container/chunk integrity (signature, chunk lengths/CRCs, IHDR ordering/length, IEND, dimension cap) rather than decompressing pixel data or validating color/bit-depth combinations; self-test fixtures use structurally valid chunk streams with minimal IDAT payloads.
 
+### Confirmation follow-up: lazy image intrinsic validation on all pages
+
+- **Issue (`check.py`)**: exact-intrinsic validation was gated behind `is_docs`, so lazy template images on marketing pages only received the positive-dimension check; a wrong-but-positive size in `templates/pages/examples.html` would have passed despite the docs/plan contract.
+- **Fix (`check.py`)**: `check_image_dimensions()` now resolves local images for lazy tags on every page through `canonical_site_asset_path()` and `image_dimensions_problem()`, requiring valid local PNGs and exact intrinsic dimensions for lazy images (marketing root-relative assets, nested docs relative paths, query/hash URLs). Docs eager images still require local valid PNGs and accept aspect-preserving resized dimensions; eager non-docs images are unchanged. External lazy images skip local lookup after the positive-dimension reservation check; missing or invalid local assets fail.
+- **Self-tests (`check.py`)**: added marketing lazy-image cases to `_check_image_dimension_self_tests()`: valid exact marketing lazy images (including query/hash asset path) pass, a mutated positive aspect-preserving `400x225` lazy size fails exact-intrinsic validation, missing local marketing lazy asset fails, external lazy image skips local PNG lookup, and nested docs/query-hash canonical path resolution is asserted.
+- **Output**: `site/` rebuilt from `/tmp/opencode/nife-stable` (`VERSION` `0.9.0`, 6 marketing pages, 23 docs pages, 237 search entries); deterministic output unchanged (only `check.py`, `README.md` and this plan changed since `1bff23b`).
+- **Verification**:
+  - `python3 build.py --nife-dir /tmp/opencode/nife-stable` -> `Built Nife 0.9.0 site: 6 marketing pages, 23 docs pages, 237 search entries.`
+  - `python3 check.py --online --nife-dir /tmp/opencode/nife-stable` -> `PASS: 12482 checks passed — Nife 0.9.0 source coverage; deterministic rebuild; GitHub release v0.9.0 assets verified online.`
+  - `python3 check.py --no-rebuild --nife-dir /tmp/opencode/no-such-nife` -> `PASS: 10747 checks passed — standalone site checks.`
+  - `node --check` passed for `static/js/{docs,site,landing,syntax}.js` and `site/assets/js/{docs,site,landing,syntax}.js` (8 files).
+

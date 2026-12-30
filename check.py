@@ -1742,34 +1742,39 @@ def check_image_dimensions(scanned: dict[str, dict]) -> None:
             height_text = attrs.get("height", "").strip()
             width_positive = bool(re.fullmatch(r"[1-9]\d*", width_text))
             height_positive = bool(re.fullmatch(r"[1-9]\d*", height_text))
-            if attrs.get("loading", "").lower() == "lazy":
-                expect(
-                    width_positive and height_positive,
-                    f"{rel}:{line}: lazy image {src!r} must reserve positive width and height",
-                )
-            if is_docs:
-                if src.startswith(("http://", "https://", "//", "data:")):
-                    continue
+            lazy = attrs.get("loading", "").lower() == "lazy"
+            if lazy:
                 if not expect(
                     width_positive and height_positive,
-                    f"{rel}:{line}: docs image {src!r} must declare positive width and height",
+                    f"{rel}:{line}: lazy image {src!r} must reserve positive width and height",
                 ):
                     continue
-                canonical = canonical_site_asset_path(SITE, rel, src)
-                if not expect(canonical is not None, f"{rel}:{line}: docs image {src!r} missing local asset"):
-                    continue
-                target = site_root / canonical
-                if not expect(target.is_file(), f"{rel}:{line}: docs image {src!r} missing local asset"):
-                    continue
-                dimensions = png_dimensions(target)
-                if dimensions is None:
-                    expect(False, f"{rel}:{line}: docs image {src!r} is not a valid PNG")
-                    continue
-                problem = image_dimensions_problem(attrs, dimensions)
-                expect(
-                    problem is None,
-                    f"{rel}:{line}: docs image {src!r} {problem}",
-                )
+            if not (is_docs or lazy):
+                continue
+            if src.startswith(("http://", "https://", "//", "data:")):
+                continue
+            if not lazy and not expect(
+                width_positive and height_positive,
+                f"{rel}:{line}: docs image {src!r} must declare positive width and height",
+            ):
+                continue
+            if not (width_positive and height_positive):
+                continue
+            canonical = canonical_site_asset_path(SITE, rel, src)
+            if not expect(canonical is not None, f"{rel}:{line}: image {src!r} missing local asset"):
+                continue
+            target = site_root / canonical
+            if not expect(target.is_file(), f"{rel}:{line}: image {src!r} missing local asset"):
+                continue
+            dimensions = png_dimensions(target)
+            if dimensions is None:
+                expect(False, f"{rel}:{line}: image {src!r} is not a valid PNG")
+                continue
+            problem = image_dimensions_problem(attrs, dimensions)
+            expect(
+                problem is None,
+                f"{rel}:{line}: image {src!r} {problem}",
+            )
     examples_occurrences = collect_example_screenshot_occurrences(scanned, SITE)
     for name, expected_dimensions in EXAMPLE_SCREENSHOT_SIZES.items():
         canonical = f"assets/img/screenshots/{name}"
@@ -1893,6 +1898,16 @@ def _check_image_dimension_self_tests() -> None:
         )
         expect(canonical_site_asset_path(temp_site, "docs/examples.html", "https://example.com/landscape.png") is None, "image self-test: external image must not resolve to local asset")
         expect(canonical_site_asset_path(temp_site, "docs/examples.html", "../../outside.png") is None, "image self-test: escaping image path must be rejected")
+        expect(
+            canonical_site_asset_path(temp_site, "examples.html", "assets/img/screenshots/landscape.png?v=2#shot")
+            == "assets/img/screenshots/landscape.png",
+            "image self-test: marketing site asset path with query/hash must resolve to local PNG",
+        )
+        expect(
+            canonical_site_asset_path(temp_site, "docs/language/index.html", "../../assets/img/screenshots/landscape.png")
+            == "assets/img/screenshots/landscape.png",
+            "image self-test: nested docs relative path must resolve to local PNG",
+        )
 
         duplicate_scanned = {
             "docs/examples.html": {
@@ -1998,6 +2013,51 @@ def _check_image_dimension_self_tests() -> None:
         expect(
             any("lazy image dimensions" in message for message in lazy_resized_errors),
             "image self-test: resized lazy image must fail exact-intrinsic check",
+        )
+        marketing_valid_raw = (
+            '<section class="shots">'
+            '<img src="assets/img/screenshots/landscape.png" alt="Landscape" width="800" height="450" loading="lazy">'
+            '<img src="assets/img/screenshots/orbit.png?v=2#shot" alt="Orbit" width="640" height="360" loading="lazy">'
+            "</section>"
+        )
+        marketing_valid_errors, marketing_valid_checks = run_check(
+            {"docs/examples.html": {"raw": valid_raw}, "examples.html": {"raw": marketing_valid_raw}},
+            temp_site,
+        )
+        expect(
+            not marketing_valid_errors and marketing_valid_checks > 0,
+            f"image self-test: valid marketing lazy images must pass: {marketing_valid_errors[:2]}",
+        )
+        marketing_wrong_raw = marketing_valid_raw.replace('width="800" height="450"', 'width="400" height="225"')
+        marketing_wrong_errors, _ = run_check(
+            {"docs/examples.html": {"raw": valid_raw}, "examples.html": {"raw": marketing_wrong_raw}},
+            temp_site,
+        )
+        expect(
+            any("lazy image dimensions" in message for message in marketing_wrong_errors),
+            "image self-test: wrong positive lazy size in marketing page must fail exact-intrinsic check",
+        )
+        marketing_external_errors, _ = run_check(
+            {
+                "docs/examples.html": {"raw": valid_raw},
+                "examples.html": {"raw": '<img src="https://example.com/landscape.png" width="800" height="450" loading="lazy">'},
+            },
+            temp_site,
+        )
+        expect(
+            not marketing_external_errors,
+            f"image self-test: external lazy image must skip local PNG lookup after positive dims: {marketing_external_errors[:2]}",
+        )
+        marketing_missing_errors, _ = run_check(
+            {
+                "docs/examples.html": {"raw": valid_raw},
+                "examples.html": {"raw": '<img src="assets/img/screenshots/missing.png" width="800" height="450" loading="lazy">'},
+            },
+            temp_site,
+        )
+        expect(
+            any("missing local asset" in message for message in marketing_missing_errors),
+            "image self-test: missing local marketing lazy asset must fail",
         )
 
 
