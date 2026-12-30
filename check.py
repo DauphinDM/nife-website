@@ -310,7 +310,7 @@ def _parse_css_compound(token: str) -> dict[str, object] | None:
                     if depth != 0:
                         return None
                 lowered = name.lower()
-                if lowered in ("hover", "focus", "focus-visible", "active"):
+                if lowered in ("hover", "focus", "focus-visible", "active", "root"):
                     states.add(lowered)
                 else:
                     return None
@@ -474,16 +474,6 @@ def _parse_css_stylesheets(stylesheets: list[str]) -> list[_CssRule]:
             )
             order += 1
     return rules
-
-
-def _css_variables(rules: list[_CssRule]) -> dict[str, str]:
-    variables: dict[str, str] = {}
-    for rule in rules:
-        if rule.context == () and rule.selector == ":root":
-            for name, (value, _important) in rule.declarations.items():
-                if name.startswith("--"):
-                    variables[name] = value
-    return variables
 
 
 def _resolve_css_value(value: str, variables: dict[str, str]) -> str:
@@ -676,7 +666,6 @@ def _resolve_element_chain(
     rules: list[_CssRule],
     context: tuple[str, ...],
     element: _CssElement,
-    variables: dict[str, str],
 ) -> list[dict[str, object]]:
     chain: list[_CssElement] = []
     current: _CssElement | None = element
@@ -687,25 +676,46 @@ def _resolve_element_chain(
     entries: list[dict[str, object]] = []
     parent_background: tuple[float, float, float, float] = (255.0, 255.0, 255.0, 1.0)
     parent_color: tuple[float, float, float, float] = (0.0, 0.0, 0.0, 1.0)
+    parent_variables: dict[str, str] = {}
     for node in chain:
         winners = _winning_declarations(rules, context, node)
+        node_variables = dict(parent_variables)
+        for prop, (value, _rank) in winners.items():
+            if prop.startswith("--"):
+                node_variables[prop] = value
+        resolved_variables: dict[str, str] = {}
+        for name, raw_value in node_variables.items():
+            try:
+                resolved_variables[name] = _resolve_css_value(raw_value, node_variables)
+            except ValueError:
+                resolved_variables[name] = raw_value
+        node_variables = resolved_variables
         if "color" in winners:
-            color = _parse_css_color(winners["color"][0], variables)
+            color = _parse_css_color(winners["color"][0], node_variables)
         else:
             color = parent_color
         background_value = _winning_property(winners, ("background", "background-color"))
         if background_value is not None:
-            background = _composite_css_color(_parse_background_color(background_value[1], variables), parent_background)
+            background = _composite_css_color(_parse_background_color(background_value[1], node_variables), parent_background)
         else:
             background = parent_background
-        entries.append({"element": node, "winners": winners, "color": color, "background": background})
+        entries.append(
+            {
+                "element": node,
+                "winners": winners,
+                "variables": node_variables,
+                "color": color,
+                "background": background,
+            }
+        )
         parent_color = color
         parent_background = background
+        parent_variables = node_variables
     return entries
 
 
 def _build_cobalt_targets() -> dict[str, _CssElement]:
-    html = _css_element("html")
+    html = _css_element("html", states=("root",))
     body = _css_element("body", ("landing",), parent=html)
     main = _css_element("main", element_id="main-content", parent=body)
     section = _css_element("section", ("language", "section-cobalt"), "language", parent=main)
@@ -758,7 +768,6 @@ def _selection_target(origin: _CssElement) -> _CssElement:
 
 def _evaluate_cobalt_contrast(landing_css: str, pages_css: str) -> dict[str, object]:
     rules = _parse_css_stylesheets([landing_css, pages_css])
-    variables = _css_variables(rules)
     evaluation: dict[str, object] = {
         "errors": [],
         "blue": None,
@@ -767,9 +776,12 @@ def _evaluate_cobalt_contrast(landing_css: str, pages_css: str) -> dict[str, obj
         "results": [],
     }
     errors: list[str] = evaluation["errors"]
+    targets = _build_cobalt_targets()
     try:
-        evaluation["blue"] = _parse_css_color("var(--blue)", variables)
-        evaluation["bone"] = _parse_css_color("var(--bone)", variables)
+        html_entries = _resolve_element_chain(rules, (), targets["html"])
+        root_variables = html_entries[-1]["variables"]
+        evaluation["blue"] = _parse_css_color("var(--blue)", root_variables)
+        evaluation["bone"] = _parse_css_color("var(--bone)", root_variables)
     except ValueError as error:
         errors.append(f"Cobalt Night tokens are unreadable: {error}")
 
@@ -778,10 +790,12 @@ def _evaluate_cobalt_contrast(landing_css: str, pages_css: str) -> dict[str, obj
         for length in range(1, len(rule.context) + 1):
             context_set.add(rule.context[:length])
     contexts = sorted(context_set, key=lambda item: (len(item), item))
-    targets = _build_cobalt_targets()
 
-    base_entries = _resolve_element_chain(rules, (), targets["section"], variables)
-    evaluation["section_background"] = base_entries[-1]["background"]
+    try:
+        base_entries = _resolve_element_chain(rules, (), targets["section"])
+        evaluation["section_background"] = base_entries[-1]["background"]
+    except ValueError as error:
+        errors.append(f"base .section-cobalt cascade could not be resolved: {error}")
 
     results: list[dict[str, object]] = evaluation["results"]
 
@@ -808,7 +822,7 @@ def _evaluate_cobalt_contrast(landing_css: str, pages_css: str) -> dict[str, obj
         result_errors: list[str] = []
         for context in contexts:
             try:
-                entries = _resolve_element_chain(rules, context, target, variables)
+                entries = _resolve_element_chain(rules, context, target)
                 ratio = _contrast_ratio(entries[-1]["color"], entries[-1]["background"])
             except ValueError as error:
                 result_errors.append(f"{_context_label(context)}: {error}")
@@ -822,8 +836,8 @@ def _evaluate_cobalt_contrast(landing_css: str, pages_css: str) -> dict[str, obj
         result_errors: list[str] = []
         for context in contexts:
             try:
-                entries = _resolve_element_chain(rules, context, target, variables)
-                outline_color = _parse_outline_color(entries[-1]["winners"], variables)
+                entries = _resolve_element_chain(rules, context, target)
+                outline_color = _parse_outline_color(entries[-1]["winners"], entries[-1]["variables"])
                 if outline_color is None:
                     result_errors.append(f"{_context_label(context)}: focus outline missing")
                     continue
@@ -843,20 +857,21 @@ def _evaluate_cobalt_contrast(landing_css: str, pages_css: str) -> dict[str, obj
         highlight_errors: list[str] = []
         for context in contexts:
             try:
-                origin_entries = _resolve_element_chain(rules, context, origin, variables)
+                origin_entries = _resolve_element_chain(rules, context, origin)
                 surface = origin_entries[-1]["background"]
+                origin_variables = origin_entries[-1]["variables"]
                 selection_target = _selection_target(origin)
                 winners = _winning_declarations(rules, context, selection_target)
                 background = _winning_property(winners, ("background", "background-color"))
                 if background is not None:
                     selection_background = _composite_css_color(
-                        _parse_background_color(background[1], variables),
+                        _parse_background_color(background[1], origin_variables),
                         surface,
                     )
                 else:
                     selection_background = surface
                 if "color" in winners:
-                    selection_color = _parse_css_color(winners["color"][0], variables)
+                    selection_color = _parse_css_color(winners["color"][0], origin_variables)
                 else:
                     selection_color = origin_entries[-1]["color"]
                 text_values.append((context, _contrast_ratio(selection_color, selection_background)))
@@ -899,6 +914,10 @@ def _evaluate_cobalt_contrast(landing_css: str, pages_css: str) -> dict[str, obj
     add_selection_checks("cobalt section", targets["section"])
     add_selection_checks("cobalt copy", targets["body_p"])
     add_selection_checks("cobalt code", targets["pre_code"])
+    add_selection_checks("cobalt button", targets["button"])
+    add_selection_checks("cobalt button hover", _variant_css_element(targets["button"], {"hover"}))
+    add_selection_checks("cobalt button focus", _variant_css_element(targets["button"], {"focus", "focus-visible"}))
+    add_selection_checks("cobalt button active", _variant_css_element(targets["button"], {"active"}))
     return evaluation
 
 
@@ -953,6 +972,7 @@ body { background: var(--ink); color: var(--bone); }
 :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
 ::selection { background: var(--blue); color: var(--bone); }
 .section-cobalt::selection, .section-cobalt ::selection { background: var(--lime); color: var(--ink); }
+.section-cobalt .btn-bone::selection { background: var(--blue); color: var(--bone); }
 """
 
 
@@ -1004,6 +1024,74 @@ def _check_language_cobalt_contrast_self_tests() -> None:
         _cobalt_result_minimum(base_eval, "cobalt copy selection highlight") >= 3.0,
         "contrast self-test: scoped selection highlight must pass",
     )
+
+    button_selection = ".section-cobalt .btn-bone::selection { background: var(--blue); color: var(--bone); }"
+    without_button_selection = base.replace(button_selection, "")
+    expect(
+        without_button_selection != base,
+        "contrast self-test: button selection fixture rule must be removable",
+    )
+    without_button_eval = _evaluate_cobalt_contrast(without_button_selection, "")
+    for button_state in ("cobalt button", "cobalt button hover", "cobalt button focus", "cobalt button active"):
+        expect(
+            (_cobalt_result_minimum(without_button_eval, f"{button_state} selection highlight") or 99.0) < 3.0,
+            f"contrast self-test: {button_state} selection must contrast with the button surface",
+        )
+    expect(
+        (_cobalt_result_minimum(base_eval, "cobalt button selection highlight") or 0.0) >= 3.0
+        and (_cobalt_result_minimum(base_eval, "cobalt button hover selection highlight") or 0.0) >= 3.0,
+        "contrast self-test: button selection override must pass normal and hover surfaces",
+    )
+
+    focus_override = base + "\n.section-cobalt { --focus-ring: var(--blue); }\n"
+    focus_override_eval = _evaluate_cobalt_contrast(focus_override, "")
+    expect(
+        (_cobalt_result_minimum(focus_override_eval, "language footer link focus ring") or 99.0) < 3.0
+        and (_cobalt_result_minimum(focus_override_eval, "language body button focus ring") or 99.0) < 3.0,
+        "contrast self-test: scoped --focus-ring override must fail focus ring contrast",
+    )
+
+    lime_override = base + "\n.section-cobalt { --lime: var(--blue); }\n"
+    lime_override_eval = _evaluate_cobalt_contrast(lime_override, "")
+    expect(
+        (_cobalt_result_minimum(lime_override_eval, "cobalt copy selection highlight") or 99.0) < 3.0
+        and (_cobalt_result_minimum(lime_override_eval, "language footer link hover") or 99.0) < 4.5,
+        "contrast self-test: scoped --lime override must fail selection and hover contrast",
+    )
+
+    for name, mutated in (
+        (
+            "named background color",
+            base.replace(
+                ".section-cobalt { background: var(--blue);",
+                ".section-cobalt { background: white;",
+            ),
+        ),
+        (
+            "currentColor",
+            base.replace(
+                ".section-cobalt { background: var(--blue); color: var(--bone);",
+                ".section-cobalt { background: var(--blue); color: currentColor;",
+            ),
+        ),
+        (
+            "oklch color",
+            base.replace(
+                ".section-cobalt { background: var(--blue);",
+                ".section-cobalt { background: oklch(0.5 0.2 250);",
+            ),
+        ),
+    ):
+        expect(mutated != base, f"contrast self-test: {name} mutation must apply")
+        try:
+            mutated_eval = _evaluate_cobalt_contrast(mutated, "")
+        except ValueError as error:
+            expect(False, f"contrast self-test: unsupported {name} crashed evaluation: {error}")
+        else:
+            expect(
+                not _cobalt_evaluation_passes(mutated_eval) and bool(mutated_eval["errors"]),
+                f"contrast self-test: unsupported {name} must fail gracefully with a recorded error",
+            )
 
 
 def check_language_cobalt_contrast(landing_css: str, pages_css: str) -> None:
