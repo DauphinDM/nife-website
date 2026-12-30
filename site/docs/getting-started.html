@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" data-nife-version="0.8.4">
+<html lang="en" data-theme="dark" data-nife-version="0.9.0">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Getting started with Nife · Nife Docs</title>
-  <meta name="description" content="Install Nife 0.8.4 from a release or build it from source, then compile and run your first program for Linux x64 or Windows x64.">
-  <meta name="nife-version" content="0.8.4">
+  <meta name="description" content="Install Nife 0.9.0 from a release or build it from source, then compile and run your first program for Linux x64 or Windows x64.">
+  <meta name="nife-version" content="0.9.0">
   <meta name="theme-color" content="#060911">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <script src="../assets/js/theme.js"></script>
@@ -72,7 +72,7 @@
         <span class="brand-word">nife</span>
       </a>
       <span class="header-divider" aria-hidden="true"></span>
-      <a class="docs-header-title" href="../docs/index.html" data-nav-inert>Docs <span class="badge">v0.8.4</span></a>
+      <a class="docs-header-title" href="../docs/index.html" data-nav-inert>Docs <span class="badge">v0.9.0</span></a>
       <div class="header-spacer"></div>
       <nav class="docs-top-nav" aria-label="Site" data-nav-inert>
         <a href="../index.html">Home</a>
@@ -97,7 +97,7 @@
     <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation">
       <div class="sidebar-head">
         <span class="sidebar-title">Documentation</span>
-        <span class="badge">v0.8.4</span>
+        <span class="badge">v0.9.0</span>
         <button class="icon-btn sidebar-close" type="button" data-nav-close aria-label="Close documentation navigation">
           <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
         </button>
@@ -139,7 +139,7 @@
       </nav>
       <div class="sidebar-foot">
         <a href="https://github.com/DauphinDM/nife"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg> GitHub repository</a>
-        <a href="../index.html#download"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Download v0.8.4</a>
+        <a href="../index.html#download"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Download v0.9.0</a>
       </div>
     </aside>
 
@@ -157,7 +157,7 @@
           <header class="page-head">
             <span class="eyebrow">Start here</span>
             <h1>Getting started with Nife</h1>
-            <p class="page-lede">Install Nife 0.8.4 from a release or build it from source, then compile and run your first program for Linux x64 or Windows x64.</p>
+            <p class="page-lede">Install Nife 0.9.0 from a release or build it from source, then compile and run your first program for Linux x64 or Windows x64.</p>
             <div class="page-meta">
               <span class="badge">Start here</span>
               <a class="badge source-badge" href="https://github.com/DauphinDM/nife/blob/development/README.md" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg> README.md <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
@@ -171,7 +171,7 @@
 </nav></details>
 
           <article class="prose">
-            <div class="callout"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><p><strong>In a hurry?</strong> Grab Nife 0.8.4 from the <a href="../index.html#download">download section</a>, then follow the quick start below. Source builds need CMake 3.20+ and a C++20 compiler.</p></div>
+            <div class="callout"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><p><strong>In a hurry?</strong> Grab Nife 0.9.0 from the <a href="../index.html#download">download section</a>, then follow the quick start below. Source builds need CMake 3.20+ and a C++20 compiler.</p></div>
 <h2 id="why-nife">Why Nife?<a class="heading-anchor" href="#why-nife" aria-label="Permalink to Why Nife?">#</a></h2>
 <ul>
 <li><strong>Direct x86-64 emission.</strong> Typed AST to ELF64/PE32+ with no LLVM or external linker. Linux binaries
@@ -184,16 +184,16 @@ generics, interfaces, closures, and operators; no classes or inheritance.</li>
 the CLI needs no runtime bootstrap.</li>
 </ul>
 <h2 id="install">Install<a class="heading-anchor" href="#install" aria-label="Permalink to Install">#</a></h2>
-<p>Release files are on <a href="https://github.com/DauphinDM/nife/releases/tag/v0.8.4" target="_blank" rel="noopener noreferrer">GitHub Releases</a>. Full installs include all <code>.nife</code> libraries. Windows binaries are not code-signed. Prefer a desktop app? <a href="https://github.com/DauphinDM/nife-installation-manager/releases/latest" target="_blank" rel="noopener noreferrer">Nife Installation Manager</a> installs, updates, repairs, and removes Nife toolchains and components.</p>
+<p>Release files are on <a href="https://github.com/DauphinDM/nife/releases/tag/v0.9.0" target="_blank" rel="noopener noreferrer">GitHub Releases</a>. Full installs include all <code>.nife</code> libraries. Windows binaries are not code-signed. Prefer a desktop app? <a href="https://github.com/DauphinDM/nife-installation-manager/releases/latest" target="_blank" rel="noopener noreferrer">Nife Installation Manager</a> installs, updates, repairs, and removes Nife toolchains and components.</p>
 <div class="table-wrap" role="region" aria-label="Scrollable table" tabindex="0">
 <table>
 <thead>
 <tr><th scope="col">Platform</th><th scope="col">Downloads</th></tr>
 </thead>
 <tbody>
-<tr><td>Linux x64</td><td><a href="https://github.com/DauphinDM/nife/releases/download/v0.8.4/nife-0.8.4-linux-x64.tar.gz" target="_blank" rel="noopener noreferrer">tarball</a>, <a href="https://github.com/DauphinDM/nife/releases/download/v0.8.4/Nife-0.8.4-x86_64.AppImage" target="_blank" rel="noopener noreferrer">AppImage</a>, <a href="https://github.com/DauphinDM/nife/releases/download/v0.8.4/nife_0.8.4-1_amd64.deb" target="_blank" rel="noopener noreferrer"><code>.deb</code></a>, <a href="https://github.com/DauphinDM/nife/releases/download/v0.8.4/nife-0.8.4-1.x86_64.rpm" target="_blank" rel="noopener noreferrer"><code>.rpm</code></a>, <a href="https://github.com/DauphinDM/nife/releases/download/v0.8.4/nife-0.8.4-1-x86_64.pkg.tar.zst" target="_blank" rel="noopener noreferrer">Arch package</a></td></tr>
-<tr><td>Windows x64</td><td><a href="https://github.com/DauphinDM/nife/releases/download/v0.8.4/nife-0.8.4-windows-x64.zip" target="_blank" rel="noopener noreferrer">ZIP</a>, <a href="https://github.com/DauphinDM/nife/releases/download/v0.8.4/NifeInstaller.exe" target="_blank" rel="noopener noreferrer">installer</a></td></tr>
-<tr><td>Source</td><td><a href="https://github.com/DauphinDM/nife/releases/download/v0.8.4/nife-0.8.4.tar.gz" target="_blank" rel="noopener noreferrer">tarball</a></td></tr>
+<tr><td>Linux x64</td><td><a href="https://github.com/DauphinDM/nife/releases/download/v0.9.0/nife-0.9.0-linux-x64.tar.gz" target="_blank" rel="noopener noreferrer">tarball</a>, <a href="https://github.com/DauphinDM/nife/releases/download/v0.9.0/Nife-0.9.0-x86_64.AppImage" target="_blank" rel="noopener noreferrer">AppImage</a>, <a href="https://github.com/DauphinDM/nife/releases/download/v0.9.0/nife_0.9.0-1_amd64.deb" target="_blank" rel="noopener noreferrer"><code>.deb</code></a>, <a href="https://github.com/DauphinDM/nife/releases/download/v0.9.0/nife-0.9.0-1.x86_64.rpm" target="_blank" rel="noopener noreferrer"><code>.rpm</code></a>, <a href="https://github.com/DauphinDM/nife/releases/download/v0.9.0/nife-0.9.0-1-x86_64.pkg.tar.zst" target="_blank" rel="noopener noreferrer">Arch package</a></td></tr>
+<tr><td>Windows x64</td><td><a href="https://github.com/DauphinDM/nife/releases/download/v0.9.0/nife-0.9.0-windows-x64.zip" target="_blank" rel="noopener noreferrer">ZIP</a>, <a href="https://github.com/DauphinDM/nife/releases/download/v0.9.0/NifeInstaller.exe" target="_blank" rel="noopener noreferrer">installer</a></td></tr>
+<tr><td>Source</td><td><a href="https://github.com/DauphinDM/nife/releases/download/v0.9.0/nife-0.9.0.tar.gz" target="_blank" rel="noopener noreferrer">tarball</a></td></tr>
 </tbody>
 </table>
 </div>
@@ -252,7 +252,7 @@ public void Main() {
       </div>
 
       <footer class="docs-footer">
-        <span>Nife docs · v0.8.4 · Generated from repository Markdown and <code>lib/catalog.json</code>.</span>
+        <span>Nife docs · v0.9.0 · Generated from repository Markdown and <code>lib/catalog.json</code>.</span>
         <span><a href="https://github.com/DauphinDM/nife/blob/development/README.md">README source</a> · <a href="https://github.com/DauphinDM/nife/issues">Report an issue</a> · <a href="../docs/index.html#sources">All docs sources</a></span>
       </footer>
     </div>

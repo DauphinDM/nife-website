@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" data-nife-version="0.8.4">
+<html lang="en" data-theme="dark" data-nife-version="0.9.0">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Full README · Nife Docs</title>
   <meta name="description" content="The complete Nife README: overview, install, quick start, language summary, libraries, examples, engine plugin, performance, command line, tests, limits and documentation index.">
-  <meta name="nife-version" content="0.8.4">
+  <meta name="nife-version" content="0.9.0">
   <meta name="theme-color" content="#060911">
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
   <script src="../../assets/js/theme.js"></script>
@@ -72,7 +72,7 @@
         <span class="brand-word">nife</span>
       </a>
       <span class="header-divider" aria-hidden="true"></span>
-      <a class="docs-header-title" href="../../docs/index.html" data-nav-inert>Docs <span class="badge">v0.8.4</span></a>
+      <a class="docs-header-title" href="../../docs/index.html" data-nav-inert>Docs <span class="badge">v0.9.0</span></a>
       <div class="header-spacer"></div>
       <nav class="docs-top-nav" aria-label="Site" data-nav-inert>
         <a href="../../index.html">Home</a>
@@ -97,7 +97,7 @@
     <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation">
       <div class="sidebar-head">
         <span class="sidebar-title">Documentation</span>
-        <span class="badge">v0.8.4</span>
+        <span class="badge">v0.9.0</span>
         <button class="icon-btn sidebar-close" type="button" data-nav-close aria-label="Close documentation navigation">
           <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
         </button>
@@ -139,7 +139,7 @@
       </nav>
       <div class="sidebar-foot">
         <a href="https://github.com/DauphinDM/nife"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg> GitHub repository</a>
-        <a href="../../index.html#download"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Download v0.8.4</a>
+        <a href="../../index.html#download"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Download v0.9.0</a>
       </div>
     </aside>
 
@@ -187,7 +187,7 @@
 
           <article class="prose">
             <p>I built Nife as a small systems language and a native x86-64 compiler that emits everything itself. <code>nifec</code> compiles <code>.nife</code> source directly to Linux ELF64 and Windows PE32+ executables or C-ABI shared libraries. The compiler is written in C++20 and generates machine code straight from the typed AST, with no LLVM, no external linker, and no bundled runtime.</p>
-<p>Linux programs that do not use native imports are static, syscall-only ELF64 binaries. Programs with native imports link against system glibc and the named libraries. Version <strong>0.8.4</strong> is the current stable release and includes the <code>.nife</code> libraries, examples, and a C# engine plugin host.</p>
+<p>Linux programs that do not use native imports are static, syscall-only ELF64 binaries. Programs with native imports link against system glibc and the named libraries. Version <strong>0.9.0</strong> is the current stable release and includes the <code>.nife</code> libraries, examples, and a C# engine plugin host.</p>
 <h2 id="why-nife">Why Nife?<a class="heading-anchor" href="#why-nife" aria-label="Permalink to Why Nife?">#</a></h2>
 <ul>
 <li><strong>Direct x86-64 emission.</strong> Typed AST to ELF64/PE32+ with no LLVM or external linker. Linux binaries
@@ -200,16 +200,16 @@ generics, interfaces, closures, and operators; no classes or inheritance.</li>
 the CLI needs no runtime bootstrap.</li>
 </ul>
 <h2 id="install">Install<a class="heading-anchor" href="#install" aria-label="Permalink to Install">#</a></h2>
-<p>Release files are on <a href="https://github.com/DauphinDM/nife/releases/tag/v0.8.4" target="_blank" rel="noopener noreferrer">GitHub Releases</a>. Full installs include all <code>.nife</code> libraries. Windows binaries are not code-signed. Prefer a desktop app? <a href="https://github.com/DauphinDM/nife-installation-manager/releases/latest" target="_blank" rel="noopener noreferrer">Nife Installation Manager</a> installs, updates, repairs, and removes Nife toolchains and components.</p>
+<p>Release files are on <a href="https://github.com/DauphinDM/nife/releases/tag/v0.9.0" target="_blank" rel="noopener noreferrer">GitHub Releases</a>. Full installs include all <code>.nife</code> libraries. Windows binaries are not code-signed. Prefer a desktop app? <a href="https://github.com/DauphinDM/nife-installation-manager/releases/latest" target="_blank" rel="noopener noreferrer">Nife Installation Manager</a> installs, updates, repairs, and removes Nife toolchains and components.</p>
 <div class="table-wrap" role="region" aria-label="Scrollable table" tabindex="0">
 <table>
 <thead>
 <tr><th scope="col">Platform</th><th scope="col">Downloads</th></tr>
 </thead>
 <tbody>
-<tr><td>Linux x64</td><td><a href="https://github.com/DauphinDM/nife/releases/download/v0.8.4/nife-0.8.4-linux-x64.tar.gz" target="_blank" rel="noopener noreferrer">tarball</a>, <a href="https://github.com/DauphinDM/nife/releases/download/v0.8.4/Nife-0.8.4-x86_64.AppImage" target="_blank" rel="noopener noreferrer">AppImage</a>, <a href="https://github.com/DauphinDM/nife/releases/download/v0.8.4/nife_0.8.4-1_amd64.deb" target="_blank" rel="noopener noreferrer"><code>.deb</code></a>, <a href="https://github.com/DauphinDM/nife/releases/download/v0.8.4/nife-0.8.4-1.x86_64.rpm" target="_blank" rel="noopener noreferrer"><code>.rpm</code></a>, <a href="https://github.com/DauphinDM/nife/releases/download/v0.8.4/nife-0.8.4-1-x86_64.pkg.tar.zst" target="_blank" rel="noopener noreferrer">Arch package</a></td></tr>
-<tr><td>Windows x64</td><td><a href="https://github.com/DauphinDM/nife/releases/download/v0.8.4/nife-0.8.4-windows-x64.zip" target="_blank" rel="noopener noreferrer">ZIP</a>, <a href="https://github.com/DauphinDM/nife/releases/download/v0.8.4/NifeInstaller.exe" target="_blank" rel="noopener noreferrer">installer</a></td></tr>
-<tr><td>Source</td><td><a href="https://github.com/DauphinDM/nife/releases/download/v0.8.4/nife-0.8.4.tar.gz" target="_blank" rel="noopener noreferrer">tarball</a></td></tr>
+<tr><td>Linux x64</td><td><a href="https://github.com/DauphinDM/nife/releases/download/v0.9.0/nife-0.9.0-linux-x64.tar.gz" target="_blank" rel="noopener noreferrer">tarball</a>, <a href="https://github.com/DauphinDM/nife/releases/download/v0.9.0/Nife-0.9.0-x86_64.AppImage" target="_blank" rel="noopener noreferrer">AppImage</a>, <a href="https://github.com/DauphinDM/nife/releases/download/v0.9.0/nife_0.9.0-1_amd64.deb" target="_blank" rel="noopener noreferrer"><code>.deb</code></a>, <a href="https://github.com/DauphinDM/nife/releases/download/v0.9.0/nife-0.9.0-1.x86_64.rpm" target="_blank" rel="noopener noreferrer"><code>.rpm</code></a>, <a href="https://github.com/DauphinDM/nife/releases/download/v0.9.0/nife-0.9.0-1-x86_64.pkg.tar.zst" target="_blank" rel="noopener noreferrer">Arch package</a></td></tr>
+<tr><td>Windows x64</td><td><a href="https://github.com/DauphinDM/nife/releases/download/v0.9.0/nife-0.9.0-windows-x64.zip" target="_blank" rel="noopener noreferrer">ZIP</a>, <a href="https://github.com/DauphinDM/nife/releases/download/v0.9.0/NifeInstaller.exe" target="_blank" rel="noopener noreferrer">installer</a></td></tr>
+<tr><td>Source</td><td><a href="https://github.com/DauphinDM/nife/releases/download/v0.9.0/nife-0.9.0.tar.gz" target="_blank" rel="noopener noreferrer">tarball</a></td></tr>
 </tbody>
 </table>
 </div>
@@ -273,8 +273,30 @@ exit drops it.</li>
 data)</code>).</li>
 <li>Borrows last for the call. Borrowed buffers cannot be returned or moved, and one variable cannot be
 passed twice if either argument is <code>ref</code>.</li>
-<li>Non-escaping local views (<code>in Type x = owner;</code> / <code>ref Type x = owner;</code>) alias buffers and non-generic
-concrete structs.</li>
+<li>Non-escaping local views (<code>in Type x = owner;</code> / <code>ref Type x = owner;</code>) alias buffers, whole fixed
+arrays, and concrete structs, including concrete generic-derived struct instances (<code>Box&lt;i32&gt;</code>,
+<code>Box&lt;i64&gt;</code>, non-generic wrappers containing generic instances, arrays of generic structs, and
+const-generic instances with their array fields). Field chains rooted at a named place
+(<code>in Point pv = holder.Inner;</code>, <code>in Point deep = holder.Inner.Deep;</code>, <code>ref Point rp = this.Inner;</code>,
+<code>in Point v = holderView.Inner;</code>) and fixed-array element or mixed member/index chains
+(<code>in [i32; 2] row = rows[i];</code>, nested <code>grid[i]</code>, <code>in Point pv = rows[0].Inner;</code>,
+<code>in [i32; 2] rv = row.Items[0];</code>, <code>in Point p = this.Grid[i];</code>, <code>in Point e = viewArray[i];</code>,
+concrete generic elements such as <code>in Box&lt;i32&gt; gv = boxes[i];</code>, and <code>[buffer; N]</code> elements such as
+<code>in buffer b = pair[i];</code>) are accepted. These work for concrete struct, fixed-array, and buffer
+fields, including fields through concrete generic owners and generic fields, view aliases and
+field-of-alias chains, generic function clones instantiated with concrete generic arguments, and
+<code>in</code>/<code>ref</code> <code>this</code> views in concrete generic and const-generic struct method clones. Index views
+evaluate the index once at declaration (with one bounds check; status <code>101</code> and
+<code>array index out of bounds\n</code> on failure), do not retarget when an index variable later changes,
+and reuse the canonical root-owner loan (mutating the owner or a sibling element, or borrowing the
+owner, while the view is live conflicts). A local view may alias another local view of the same
+type (<code>in</code> from an <code>in</code> or <code>ref</code> view, <code>ref</code> only from a <code>ref</code> view); chained aliases and
+field/index views share the flat, owner-scoped loan checks. Existing view rules apply unchanged,
+including for generic Move structs with <code>buffer</code> fields. Buffer/string byte
+indexing (<code>data[0]</code>) and <code>str</code> views remain deferred (<code>E0609</code>); scalar array element views report
+<code>E0606</code>, temporary/rvalue roots <code>E0607</code>, mismatches <code>E0310</code>, immutable <code>ref</code> roots <code>E0362</code>, and
+captured roots <code>E0712</code>. Byte slices, returned views/borrows, lifetime annotations, view fields
+declared in structs, and GC remain deferred; generic enum views remain unsupported (<code>E0606</code>).</li>
 </ul>
 <h3 id="control-flow-and-matching">Control flow and matching<a class="heading-anchor" href="#control-flow-and-matching" aria-label="Permalink to Control flow and matching">#</a></h3>
 <div class="code-block">
@@ -330,11 +352,11 @@ read-only methods run on Copy rvalues (<code>Make().Get()</code>, <code>P(1).Sum
 interface-qualified <code>Score.Score(MakeP(1))</code>).</li>
 <li>Owned rvalue structs, borrowing or assigning temporary fields, and mutating/owned/type-qualified method
 receivers are rejected. Methods cannot be <code>export</code> or <code>extern</code>.</li>
-<li>Copy structs, payload enums, and fixed arrays support <code>cond ? a : b</code>: the condition runs once and only
-the selected branch runs.</li>
-<li>The chosen aggregate copies into a temporary, so fields, elements, and methods work on the result
-(<code>(pick ? a : b).X</code>, <code>cond ? [1, 2, 3] : arr</code>). Move aggregates, buffers, and delegates cannot be
-selected by <code>?:</code>.</li>
+<li>Copy structs, payload enums, Copy delegates, and fixed arrays support <code>cond ? a : b</code>: the condition
+runs once and only the selected branch runs.</li>
+<li>The chosen value copies into a temporary, so fields, elements, and methods work on the result
+(<code>(pick ? a : b).X</code>, <code>cond ? [1, 2, 3] : arr</code>). Move aggregates and buffers cannot be selected by
+<code>?:</code>.</li>
 <li>Matching Copy structs, payload enums, fixed arrays, and nested combinations support structural
 <code>==</code>/<code>!=</code>.</li>
 <li>Structs compare fields in declaration order; payload enums compare the <code>i32</code> tag then the active
@@ -376,6 +398,21 @@ Option&lt;T&gt; { None, Some(T), }</code> can be defined in user code.</li>
 <li><code>Option</code> and <code>Result</code> libraries ship in the <code>core</code> catalog group.</li>
 <li>Interfaces declare required/default methods; <code>impl Interface for Type</code> covers structs, scalar/payload
 enums, and concrete generic instances. Bounds like <code>T: Interface</code> dispatch statically.</li>
+<li>Interface and impl methods may declare their own type and <code>const N: i32</code> parameters, with optional
+interface bounds on type parameters (<code>i32 Score&lt;U: Named&gt;(in U v)</code>,
+<code>i32 Sum&lt;const N: i32&gt;(in [i32; N] a)</code>). They work unused or in signatures (<code>[i32; N]</code>, <code>Buf&lt;N&gt;</code>,
+nested arguments, const expressions), bodies, defaults, and returns, and are called with explicit
+<code>.Method::&lt;...&gt;</code> arguments or inferred from value arguments over dot, bound, default-self, and
+<code>Interface.Method</code> UFCS calls; const parameters are <code>i32</code>-only with no bounds, defaults, or variadic
+lists. Generic interface defaults monomorphize lazily per receiver and argument tuple; generic-over-generic
+contracts compare alpha-renamed parameter names and structural const-expression shape (not algebraic
+equality; closed values compare by evaluation), and a non-generic override of a const-generic default
+maps direct const params from const arguments or direct <code>[T; N]</code> array lengths (<code>E0229</code> for invalid
+mappings). Parenthesized direct const params <code>(N)</code> count as <code>N</code> for inference and contract matching
+(<code>Buf&lt;N&gt;</code> matches <code>Buf&lt;(M)&gt;</code>; non-direct forms such as <code>Buf&lt;(M + 1)&gt;</code> still mismatch <code>E0229</code>), and
+concrete generic struct fields/enum payloads resolve global constants without inheriting an enclosing
+symbolic method const name. <code>E0508</code> is retired (generic interfaces and generic impl headers remain
+<code>E0234</code>; interface type arguments keep <code>E0502</code>/<code>E0503</code> limits).</li>
 <li>Typed <code>const</code> declarations work at top level and block scope (inside functions, methods, and blocks).
 Values are evaluated at compile time and substituted as typed literals.</li>
 <li>Constants support numeric scalars, <code>bool</code>, and <code>str</code>. Initializers accept literals, constants,
@@ -389,12 +426,29 @@ inside struct or enum bodies are rejected.</li>
 </li>
 <li>Local constants are scoped, may reference earlier locals or globals, and work in runtime expressions,
 array lengths/repeat counts, and range endpoints.</li>
-<li>Const generic parameters (<code>const N: i32</code>) work on generic functions, structs, enums, and methods,
-including in <code>[T; N]</code>, <code>[value; N]</code>, and <code>[T; N * 2 + 1]</code>.</li>
+<li>Const generic parameters (<code>const N: i32</code>) work on generic functions, structs, enums, methods, and
+interface required/default and impl methods, including in <code>[T; N]</code>, <code>[value; N]</code>, <code>[T; N * 2 + 1]</code>,
+<code>Buf&lt;N&gt;</code>, nested arguments, and const expressions. Symbolic interface/impl signatures resolve at
+instantiation before layout/codegen; closed expressions resolve eagerly in the declaration namespace
+and usings. Direct <code>[T; N]</code>/<code>Buf&lt;N&gt;</code> interfaces infer <code>N</code>; non-invertible patterns require explicit
+arguments (<code>E0902</code>), and stored non-generic override bindings reject mismatches with <code>E0310</code>.
+Explicit raw-identifier const args resolve against the nearest visible lexical local binding: a
+local <code>const i32</code> shadows a same-named global and is used, while a non-<code>i32</code> local <code>const</code> or a
+nonconstant local variable/parameter/view shadow reports <code>E0901</code> instead of falling back to the
+global. Qualified names use global lookup, and declaration-time template expressions still use
+declaration globals only. Value bindings (parameters, locals/consts/views, loop initializers,
+match bindings, and closure parameters) lexically shadow an own const parameter in cloned value
+expressions without leaking out of scope; type positions still substitute the const parameter.</li>
 <li>Explicit const args take integer/negative literals, named or local <code>i32</code> constants, const parameters,
-and parenthesized expressions using <code>+ - * / % &amp; | ^ &lt;&lt;</code> or unary <code>+ - ~</code>.</li>
+and top-level expressions using <code>+ - * / % &amp; | ^ &lt;&lt;</code> or unary <code>+ - ~</code>. Parenthesized expressions also
+accept boolean/float literals, unary <code>!</code>, comparisons/equality (<code>== != &lt; &lt;= &gt; &gt;=</code>), short-circuit
+logical <code>&amp;&amp; ||</code>, right-associative ternary <code>cond ? a : b</code>, right shift <code>&gt;&gt;</code> (arithmetic for signed,
+logical for unsigned), and chained numeric <code>as</code> casts (<code>i32/i64/u32/u64/f32/f64</code>). Extended operators
+and casts must be parenthesized in generic-argument position; top-level <code>&gt;&gt;</code> remains nested-generic
+closing.</li>
 <li><code>[T; N]</code> parameter, field, and payload patterns infer <code>N</code> from concrete array lengths (<code>First(arr)</code>).
-Const args reject comparisons, ternaries, and right shifts; only <code>i32</code> values exist.</li>
+Constant-expression arguments are evaluated with the constant evaluator; boolean intermediates are
+allowed in conditions, but every const parameter and final argument is <code>i32</code>.</li>
 <li>Invalid const kinds, arguments, inference, and conflicts are compile errors.</li>
 <li>Generic type arguments and enum payloads must be Copy. Generic declarations cannot be <code>export</code> or
 <code>extern</code>.</li>
@@ -568,8 +622,14 @@ borrowed or replaced, but cannot be moved out or dropped separately.</li>
 <li>Generic type arguments and enum payloads must be Copy. Constants are top-level or block-scoped
 numeric/<code>bool</code>/<code>str</code> values only.</li>
 <li>Const generics accept only <code>i32</code> parameters with literal, negative, named/local constant,
-const-parameter, and parenthesized inline-expression arguments, plus <code>[T; N]</code> inference for array
-lengths, repeat counts, and patterns. Generic declarations cannot be <code>export</code> or <code>extern</code>.</li>
+const-parameter, and inline-expression arguments (top-level arithmetic/bitwise/left shift/unary;
+parenthesized comparisons, equality, short-circuit logical, ternary, right shift, numeric casts,
+boolean/float literals, and <code>!</code>), plus <code>[T; N]</code> inference for array lengths, repeat counts, and
+patterns. Interface required/default and impl methods accept own non-const type parameters and
+<code>const N: i32</code> parameters, with no const bounds, defaults, or variadic lists; contract/override
+limits remain as documented in <a href="../../docs/reference/libraries.html">lib/README.md</a>. <code>E0508</code> is retired; generic interfaces
+and generic impl headers remain <code>E0234</code>, and generic declarations cannot be <code>export</code> or <code>extern</code>
+(<code>E0507</code>).</li>
 <li>Fixed arrays support Copy elements; owning arrays are fixed-length values, not growable containers. The
 <code>Stack</code> library provides growable owned storage.</li>
 <li>Native Windows execution is unverified; Windows tests compile both targets and run binaries through
@@ -624,7 +684,7 @@ cases.</li>
       </div>
 
       <footer class="docs-footer">
-        <span>Nife docs · v0.8.4 · Generated from repository Markdown and <code>lib/catalog.json</code>.</span>
+        <span>Nife docs · v0.9.0 · Generated from repository Markdown and <code>lib/catalog.json</code>.</span>
         <span><a href="https://github.com/DauphinDM/nife/blob/development/README.md">README source</a> · <a href="https://github.com/DauphinDM/nife/issues">Report an issue</a> · <a href="../../docs/index.html#sources">All docs sources</a></span>
       </footer>
     </div>

@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" data-nife-version="0.8.4">
+<html lang="en" data-theme="dark" data-nife-version="0.9.0">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Release guide · Nife Docs</title>
   <meta name="description" content="How Nife versions, tags, stable releases, nightly builds, artifacts and package publications are produced and verified.">
-  <meta name="nife-version" content="0.8.4">
+  <meta name="nife-version" content="0.9.0">
   <meta name="theme-color" content="#060911">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <script src="../assets/js/theme.js"></script>
@@ -72,7 +72,7 @@
         <span class="brand-word">nife</span>
       </a>
       <span class="header-divider" aria-hidden="true"></span>
-      <a class="docs-header-title" href="../docs/index.html" data-nav-inert>Docs <span class="badge">v0.8.4</span></a>
+      <a class="docs-header-title" href="../docs/index.html" data-nav-inert>Docs <span class="badge">v0.9.0</span></a>
       <div class="header-spacer"></div>
       <nav class="docs-top-nav" aria-label="Site" data-nav-inert>
         <a href="../index.html">Home</a>
@@ -97,7 +97,7 @@
     <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation">
       <div class="sidebar-head">
         <span class="sidebar-title">Documentation</span>
-        <span class="badge">v0.8.4</span>
+        <span class="badge">v0.9.0</span>
         <button class="icon-btn sidebar-close" type="button" data-nav-close aria-label="Close documentation navigation">
           <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
         </button>
@@ -139,7 +139,7 @@
       </nav>
       <div class="sidebar-foot">
         <a href="https://github.com/DauphinDM/nife"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg> GitHub repository</a>
-        <a href="../index.html#download"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Download v0.8.4</a>
+        <a href="../index.html#download"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Download v0.9.0</a>
       </div>
     </aside>
 
@@ -176,14 +176,14 @@
           <article class="prose">
             <h2 id="project-release-configuration">Project release configuration<a class="heading-anchor" href="#project-release-configuration" aria-label="Permalink to Project release configuration">#</a></h2>
 <ul>
-<li>Version source: root <code>VERSION</code> (currently <code>0.8.4</code>). It is the base version for both channels; nightly builds do not append a version suffix or change <code>VERSION</code>.</li>
+<li>Version source: root <code>VERSION</code> (currently <code>0.9.0</code>). It is the base version for both channels; nightly builds do not append a version suffix or change <code>VERSION</code>.</li>
 <li>Changelog source: root <code>CHANGELOG.md</code>; <code>packaging/release_notes.py &lt;tag&gt;</code> extracts the matching <code>## [&lt;version&gt;]</code> section for GitHub release notes. Every stable release must have a non-empty section; nightly release notes extract <code>## [Unreleased]</code> and use a fallback notice if that section is missing or empty.</li>
 <li>Branch model: <code>main</code> is stable; stable code advances only for releases, plus workflow-only commits needed to host <code>.github/workflows/nightly.yml</code> for scheduled runs (without changing stable code or <code>VERSION</code>). <code>development</code> is the long-lived integration branch. Specialists create short-lived local <code>dev/&lt;topic&gt;</code> branches from <code>development</code> (Git disallows <code>development/&lt;topic&gt;</code> alongside <code>development</code>), merge verified changes into <code>development</code>, and remove merged temporary branches. Normal pushes go to <code>development</code> only.</li>
 <li>Default release branch: <code>main</code>; promote verified, clean, frozen <code>development</code> to <code>main</code> by fast-forward only before tagging (see Release procedure).</li>
 <li>
 <p>Release channels:</p>
 <ul>
-<li><strong>Stable</strong> (<code>main</code>): immutable annotated <code>v&lt;VERSION&gt;</code> tags (message <code>Nife &lt;VERSION&gt;</code>, for example <code>v0.8.4</code> / <code>Nife 0.8.4</code>) published by <code>.github/workflows/release.yml</code> (<code>Release</code>). Triggers: pushing any <code>v*</code> tag, or <code>workflow_dispatch</code> with input <code>tag</code>. Stable release types are stable semver releases only; there is no beta/alpha/RC semver tag. The tag commit must have <code>VERSION</code> matching the tag.</li>
+<li><strong>Stable</strong> (<code>main</code>): immutable annotated <code>v&lt;VERSION&gt;</code> tags (message <code>Nife &lt;VERSION&gt;</code>, for example <code>v0.9.0</code> / <code>Nife 0.9.0</code>) published by <code>.github/workflows/release.yml</code> (<code>Release</code>). Triggers: pushing any <code>v*</code> tag, or <code>workflow_dispatch</code> with input <code>tag</code>. Stable release types are stable semver releases only; there is no beta/alpha/RC semver tag. The tag commit must have <code>VERSION</code> matching the tag.</li>
 <li><strong>Nightly</strong> (<code>development</code>): rolling lightweight <code>nightly</code> tag force-moved to the exact <code>development</code> commit built by <code>.github/workflows/nightly.yml</code> (<code>Nightly</code>). Triggers: daily schedule at <code>17 3 * * *</code> UTC and <code>workflow_dispatch</code>. Publishes a GitHub prerelease titled <code>Nife nightly &lt;YYYYMMDD&gt;</code>, never marked latest, using root <code>VERSION</code> as its base version. Nightlies never publish AUR packages, update package indexes, or move stable <code>v*</code> tags.</li>
 </ul>
 </li>
@@ -314,7 +314,7 @@
       </div>
 
       <footer class="docs-footer">
-        <span>Nife docs · v0.8.4 · Generated from repository Markdown and <code>lib/catalog.json</code>.</span>
+        <span>Nife docs · v0.9.0 · Generated from repository Markdown and <code>lib/catalog.json</code>.</span>
         <span><a href="https://github.com/DauphinDM/nife/blob/development/README.md">README source</a> · <a href="https://github.com/DauphinDM/nife/issues">Report an issue</a> · <a href="../docs/index.html#sources">All docs sources</a></span>
       </footer>
     </div>

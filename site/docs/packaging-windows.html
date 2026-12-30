@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" data-nife-version="0.8.4">
+<html lang="en" data-theme="dark" data-nife-version="0.9.0">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Windows packaging · Nife Docs</title>
   <meta name="description" content="Windows packaging details: legacy offline installer, choosing libraries, command-line installation, default files and building/testing from Linux with MinGW and Wine.">
-  <meta name="nife-version" content="0.8.4">
+  <meta name="nife-version" content="0.9.0">
   <meta name="theme-color" content="#060911">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <script src="../assets/js/theme.js"></script>
@@ -72,7 +72,7 @@
         <span class="brand-word">nife</span>
       </a>
       <span class="header-divider" aria-hidden="true"></span>
-      <a class="docs-header-title" href="../docs/index.html" data-nav-inert>Docs <span class="badge">v0.8.4</span></a>
+      <a class="docs-header-title" href="../docs/index.html" data-nav-inert>Docs <span class="badge">v0.9.0</span></a>
       <div class="header-spacer"></div>
       <nav class="docs-top-nav" aria-label="Site" data-nav-inert>
         <a href="../index.html">Home</a>
@@ -97,7 +97,7 @@
     <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation">
       <div class="sidebar-head">
         <span class="sidebar-title">Documentation</span>
-        <span class="badge">v0.8.4</span>
+        <span class="badge">v0.9.0</span>
         <button class="icon-btn sidebar-close" type="button" data-nav-close aria-label="Close documentation navigation">
           <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
         </button>
@@ -139,7 +139,7 @@
       </nav>
       <div class="sidebar-foot">
         <a href="https://github.com/DauphinDM/nife"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg> GitHub repository</a>
-        <a href="../index.html#download"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Download v0.8.4</a>
+        <a href="../index.html#download"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Download v0.9.0</a>
       </div>
     </aside>
 
@@ -175,7 +175,7 @@
           <article class="prose">
             <h2 id="legacy-offline-installer">Legacy offline installer<a class="heading-anchor" href="#legacy-offline-installer" aria-label="Permalink to Legacy offline installer">#</a></h2>
 <p><code>NifeInstaller.exe</code> remains an offline Windows x64 component manager. It embeds
-the catalog and all payloads. <strong>0.8.4 is the current version.</strong>
+the catalog and all payloads. <strong>0.9.0 is the current version.</strong>
 “Latest” refers to the newest version in the locally built installer.</p>
 <div class="table-wrap" role="region" aria-label="Scrollable table" tabindex="0">
 <table>
@@ -183,7 +183,8 @@ the catalog and all payloads. <strong>0.8.4 is the current version.</strong>
 <tr><th scope="col">Version</th><th scope="col">Source</th><th scope="col">Components in <code>--list</code> order</th></tr>
 </thead>
 <tbody>
-<tr><td><code>0.8.4</code> (Latest)</td><td>Current worktree</td><td><code>compiler</code>, individual <code>lib-*</code> IDs in catalog order, <code>examples</code>, <code>engine</code>, <code>docs</code></td></tr>
+<tr><td><code>0.9.0</code> (Latest)</td><td>Current worktree</td><td><code>compiler</code>, individual <code>lib-*</code> IDs in catalog order, <code>examples</code>, <code>engine</code>, <code>docs</code></td></tr>
+<tr><td><code>0.8.4</code></td><td>Commit <code>4c7ecce</code></td><td><code>compiler</code>, individual <code>lib-*</code> IDs in catalog order, <code>examples</code>, <code>engine</code>, <code>docs</code></td></tr>
 <tr><td><code>0.8.3</code></td><td>Commit <code>1488d38</code></td><td><code>compiler</code>, individual <code>lib-*</code> IDs in catalog order, <code>examples</code>, <code>engine</code>, <code>docs</code></td></tr>
 <tr><td><code>0.8.1</code></td><td>Commit <code>5e6571b</code></td><td><code>compiler</code>, individual <code>lib-*</code> IDs in catalog order, <code>examples</code>, <code>engine</code>, <code>docs</code></td></tr>
 <tr><td><code>0.8.0</code></td><td>Commit <code>31d4d92</code></td><td><code>compiler</code>, individual <code>lib-*</code> IDs in catalog order, <code>examples</code>, <code>engine</code>, <code>docs</code></td></tr>
@@ -196,10 +197,10 @@ the catalog and all payloads. <strong>0.8.4 is the current version.</strong>
 </tbody>
 </table>
 </div>
-<p>Releases <code>0.8.4</code>, <code>0.8.3</code>, <code>0.8.1</code>, <code>0.8.0</code>, <code>0.7.0</code>, <code>0.6.2</code>, <code>0.6.1</code> and <code>0.6.0</code> use the individual library picker; <code>0.5.0</code> and <code>0.4.0</code> expose a single <code>libraries</code> bundle. Every release except <code>0.4.0</code> includes <code>engine</code>. The catalog skips the orphaned <code>0.8.2</code> release.</p>
+<p>Releases <code>0.9.0</code>, <code>0.8.4</code>, <code>0.8.3</code>, <code>0.8.1</code>, <code>0.8.0</code>, <code>0.7.0</code>, <code>0.6.2</code>, <code>0.6.1</code> and <code>0.6.0</code> use the individual library picker; <code>0.5.0</code> and <code>0.4.0</code> expose a single <code>libraries</code> bundle. Every release except <code>0.4.0</code> includes <code>engine</code>. The catalog skips the orphaned <code>0.8.2</code> release.</p>
 <h2 id="choose-libraries-in-the-installer">Choose libraries in the installer<a class="heading-anchor" href="#choose-libraries-in-the-installer" aria-label="Permalink to Choose libraries in the installer">#</a></h2>
 <ol>
-<li>Run <code>NifeInstaller.exe</code> without arguments. Select <code>0.8.4</code> and check the
+<li>Run <code>NifeInstaller.exe</code> without arguments. Select <code>0.9.0</code> and check the
 install location (default <code>%LOCALAPPDATA%\Nife</code>). A new install starts
 with all components checked. An installed version starts with its current
 selection.</li>
@@ -222,14 +223,14 @@ single <strong>Standard libraries</strong> bundle.</p>
 <h2 id="command-line">Command line<a class="heading-anchor" href="#command-line" aria-label="Permalink to Command line">#</a></h2>
 <p>Run <code>NifeInstaller.exe --list</code> to see the actual IDs for each version.
 The builder reads <code>lib/catalog.json</code> and generates <code>lib-&lt;lowercase-name&gt;</code>
-IDs. For 0.8.4, 0.8.3, 0.8.1, 0.8.0, 0.7.0, 0.6.2, 0.6.1 and 0.6.0, <code>libraries</code> is shorthand for every library,
+IDs. For 0.9.0, 0.8.4, 0.8.3, 0.8.1, 0.8.0, 0.7.0, 0.6.2, 0.6.1 and 0.6.0, <code>libraries</code> is shorthand for every library,
 not a separate payload. <code>all</code> selects every component of the requested version.</p>
 <div class="code-block">
   <div class="code-head"><span class="code-lang">text</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
   <pre tabindex="0"><code class="language-text">NifeInstaller.exe --list
 NifeInstaller.exe --status &lt;root&gt;
 NifeInstaller.exe --install &lt;root&gt; &lt;version&gt; &lt;components&gt;
-NifeInstaller.exe --install &lt;root&gt; 0.8.4 compiler,lib-json,lib-ppm
+NifeInstaller.exe --install &lt;root&gt; 0.9.0 compiler,lib-json,lib-ppm
 NifeInstaller.exe --repair &lt;root&gt; &lt;version&gt;
 NifeInstaller.exe --default &lt;root&gt; &lt;version&gt;
 NifeInstaller.exe --uninstall &lt;root&gt; &lt;version&gt;</code></pre>
@@ -237,9 +238,9 @@ NifeInstaller.exe --uninstall &lt;root&gt; &lt;version&gt;</code></pre>
 <p>Replace <code>&lt;root&gt;</code> with a Windows directory. For example, in <code>cmd.exe</code>:</p>
 <div class="code-block">
   <div class="code-head"><span class="code-lang">bat</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
-  <pre tabindex="0"><code class="language-bat">NifeInstaller.exe --install "%LOCALAPPDATA%\Nife" 0.8.4 compiler,lib-json,lib-ppm
+  <pre tabindex="0"><code class="language-bat">NifeInstaller.exe --install "%LOCALAPPDATA%\Nife" 0.9.0 compiler,lib-json,lib-ppm
 NifeInstaller.exe --status "%LOCALAPPDATA%\Nife"
-"%LOCALAPPDATA%\Nife\0.8.4\bin\nifec.exe" --list-libs</code></pre>
+"%LOCALAPPDATA%\Nife\0.9.0\bin\nifec.exe" --list-libs</code></pre>
 </div>
 <p>The compiler lists <code>Graphics</code>, <code>Json</code>, <code>Ppm</code> and <code>Utf8</code> for this selection.
 Use <code>using Json;</code> or <code>using Ppm;</code> in your program. The compiler loads their
@@ -257,10 +258,10 @@ Commands return zero on success and report errors on stderr.</p>
 <tr><th scope="col">Component</th><th scope="col">Relative path</th></tr>
 </thead>
 <tbody>
-<tr><td><code>compiler</code></td><td><code>bin\nifec.exe</code>; latest 0.8.4 also adds <code>bin\nifeweb-pack.exe</code>, <code>share\nife\native\windows-x64\nifeweb.dll</code>, <code>neatui.dll</code>, <code>WebView2Loader.dll</code>, <code>WebView2-LICENSE.txt</code>, and <code>share\nife\webframe\</code> bridge/bundle files</td></tr>
+<tr><td><code>compiler</code></td><td><code>bin\nifec.exe</code>; latest 0.9.0 and 0.8.4 also add <code>bin\nifeweb-pack.exe</code>, <code>share\nife\native\windows-x64\nifeweb.dll</code>, <code>neatui.dll</code>, <code>WebView2Loader.dll</code>, <code>WebView2-LICENSE.txt</code>, and <code>share\nife\webframe\</code> bridge/bundle files</td></tr>
 <tr><td><code>lib-*</code> or legacy <code>libraries</code></td><td><code>share\nife\lib\*.nife</code></td></tr>
 <tr><td><code>examples</code></td><td><code>share\nife\examples\</code> and <code>share\nife\shaders\</code></td></tr>
-<tr><td><code>engine</code> (0.8.4, 0.8.3, 0.8.1, 0.8.0, 0.7.0, 0.6.2, 0.6.1, 0.6.0 and 0.5.0)</td><td><code>engine\NifeEngine.exe</code>, <code>gameplay.dll</code> and host files</td></tr>
+<tr><td><code>engine</code> (0.9.0, 0.8.4, 0.8.3, 0.8.1, 0.8.0, 0.7.0, 0.6.2, 0.6.1, 0.6.0 and 0.5.0)</td><td><code>engine\NifeEngine.exe</code>, <code>gameplay.dll</code> and host files</td></tr>
 <tr><td><code>docs</code></td><td><code>share\doc\nife\</code></td></tr>
 </tbody>
 </table>
@@ -271,19 +272,20 @@ installed compiler, records its version in <code>&lt;root&gt;\.default</code>, c
 <code>&lt;root&gt;\bin\nifec.exe</code> and adds <code>&lt;root&gt;\bin</code> to the user <code>Path</code> if missing.
 Open a new terminal to use the updated path. Removing the default compiler
 clears the marker and copy; select another installed compiler explicitly.</p>
-<p><code>0.8.4</code> and <code>0.8.3</code> include <code>nifeweb-pack.exe</code>, <code>nifeweb.dll</code>, and
-<code>neatui.dll</code>; <code>0.8.4</code> also adds the WebView2 loader/license and WebFrame
-bridge/bundle files. Earlier versions and legacy releases do not include
-helper files. The <code>0.8.4</code> catalog has 48 modules in 10
+<p><code>0.9.0</code>, <code>0.8.4</code> and <code>0.8.3</code> include <code>nifeweb-pack.exe</code>, <code>nifeweb.dll</code>, and
+<code>neatui.dll</code>; <code>0.9.0</code> and <code>0.8.4</code> also add the WebView2 loader/license and
+WebFrame bridge/bundle files. Earlier versions and legacy releases do not
+include helper files. The <code>0.9.0</code> and <code>0.8.4</code> catalogs have 48 modules in 10
 groups (<code>core</code> has 2, <code>containers</code> has 1, and Graphics has 6, including <code>WebFrame</code>). The library
 picker builds its groups and module rows from the catalog and scrolls when
 they exceed the visible area, so adding catalog groups or modules needs no
 fixed picker cap (issue #18, <code>1a99cfc</code>).
 The latest compiler payload includes <code>nifeweb-pack.exe</code>, the WebView2-backed
 <code>nifeweb.dll</code>, <code>neatui.dll</code>, its loader and license, and WebFrame bridge/bundle
-tools; <code>0.8.3</code> keeps its earlier WebFrame/Neat helpers, earlier releases remain
-unchanged, and no WebView2 runtime is bundled. <code>nifec --target windows-x64</code>
-stages those sidecars beside generated executables.</p>
+tools; <code>0.8.4</code> keeps the same WebView2 helpers, <code>0.8.3</code> keeps its earlier
+WebFrame/Neat helpers, earlier releases remain unchanged, and no WebView2
+runtime is bundled. <code>nifec --target windows-x64</code> stages those sidecars beside
+generated executables.</p>
 <h2 id="build-and-test-from-linux">Build and test from Linux<a class="heading-anchor" href="#build-and-test-from-linux" aria-label="Permalink to Build and test from Linux">#</a></h2>
 <p>Use a checkout containing the legacy commits. Requirements: Python 3,
 CMake, Git, <code>tar</code>, MinGW-w64 (<code>x86_64-w64-mingw32-g++</code>, <code>windres</code> and
@@ -295,9 +297,9 @@ python3 packaging/windows/build_portable.py
 python3 tests/windows_installer.py --installer dist/windows/NifeInstaller.exe --require-gui</code></pre>
 </div>
 <p>Rebuild <code>dist/windows/NifeInstaller.exe</code> after changing the catalog or payload
-sources. The portable builder installs <code>0.8.4 all</code> into a temporary Wine root,
+sources. The portable builder installs <code>0.9.0 all</code> into a temporary Wine root,
 verifies <code>bin/nifeweb-pack.exe</code> runs under Wine and <code>nifeweb.dll</code> loads and
-answers its exported symbols, and writes <code>dist/windows/nife-0.8.4-windows-x64.zip</code>
+answers its exported symbols, and writes <code>dist/windows/nife-0.9.0-windows-x64.zip</code>
 and its checksum. Extract the entire ZIP so the compiler can find its libraries
 and <code>share\nife\native\windows-x64\nifeweb.dll</code>.</p>
 <p>Use a disposable Wine prefix for CLI tests. The GUI checks use a private Xvfb
@@ -331,7 +333,7 @@ Windows runtime.</p>
       </div>
 
       <footer class="docs-footer">
-        <span>Nife docs · v0.8.4 · Generated from repository Markdown and <code>lib/catalog.json</code>.</span>
+        <span>Nife docs · v0.9.0 · Generated from repository Markdown and <code>lib/catalog.json</code>.</span>
         <span><a href="https://github.com/DauphinDM/nife/blob/development/README.md">README source</a> · <a href="https://github.com/DauphinDM/nife/issues">Report an issue</a> · <a href="../docs/index.html#sources">All docs sources</a></span>
       </footer>
     </div>

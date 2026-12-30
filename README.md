@@ -42,7 +42,7 @@ python3 build.py --nife-dir /path/to/nife --output /tmp/nife-site
 
 It builds into a hidden temporary sibling directory and atomically replaces the output directory only after every file has been copied and generated successfully. If any fallible step fails (missing Nife checkout, missing asset, template error), the existing `site/` output is preserved. If `--nife-dir` does not exist or is missing required files, it exits with a clear error before touching `site/`; the committed `site/` output remains usable on its own. Builds contain no timestamps or random values.
 
-The generated site targets the version read from `<nife-dir>/VERSION`; release links and download filenames follow that value, and every generated page records it in `data-nife-version` and `<meta name="nife-version">` (the build log prints the exact `VERSION` path). The committed `site/` currently reflects the sibling `../nife` checkout (`0.8.4`, release pending). The GitHub Pages workflow checks out stable Nife `main`, so it only deploys a published stable release; after Nife publishes a release, update `main` and rebuild from that stable checkout.
+The generated site targets the version read from `<nife-dir>/VERSION`; release links and download filenames follow that value, and every generated page records it in `data-nife-version` and `<meta name="nife-version">` (the build log prints the exact `VERSION` path). The committed `site/` currently reflects the sibling `../nife` checkout (`0.9.0`). The GitHub Pages workflow checks out stable Nife `main`, so it only deploys a published stable release; after Nife publishes a release, update `main` and rebuild from that stable checkout.
 
 ## Validate
 
@@ -73,7 +73,7 @@ python3 check.py --online                   # validate GitHub release + download
 
 Without a sibling Nife checkout, the structural/link/search/landing checks still run and the source-coverage and rebuild checks are skipped with a note.
 
-`--online` uses the GitHub API (`GITHUB_TOKEN`/`GH_TOKEN` honored when set) to verify that the landing version is a published, non-draft, non-prerelease GitHub release, that all eight expected download assets exist with matching URLs and respond to `HEAD`, and that `releases/latest` redirects to that exact tag. Missing or unreleased tags fail with a clear error. The committed site is currently built from the pending `0.8.4` checkout, so local `--online` will fail until `v0.8.4` is published and Nife `main` is updated; the Pages workflow builds stable Nife `main` and runs `--online` before deploying.
+`--online` uses the GitHub API (`GITHUB_TOKEN`/`GH_TOKEN` honored when set) to verify that the landing version is a published, non-draft, non-prerelease GitHub release, that all nine expected download assets exist with matching URLs and respond to `HEAD`, and that `releases/latest` redirects to that exact tag. Missing or unreleased tags fail with a clear error. The committed site is built from the published `0.9.0` release; the Pages workflow builds stable Nife `main` and runs `--online` before deploying.
 
 ## Architecture
 

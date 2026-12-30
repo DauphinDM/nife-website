@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" data-nife-version="0.8.4">
+<html lang="en" data-theme="dark" data-nife-version="0.9.0">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shared libraries, native calls &amp; output formats · Nife Docs</title>
   <meta name="description" content="Nife&#x27;s C-ABI exports, shared library layout, native extern calls, numeric-only struct rules and exact ELF64 / PE32+ output formats.">
-  <meta name="nife-version" content="0.8.4">
+  <meta name="nife-version" content="0.9.0">
   <meta name="theme-color" content="#060911">
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
   <script src="../../assets/js/theme.js"></script>
@@ -72,7 +72,7 @@
         <span class="brand-word">nife</span>
       </a>
       <span class="header-divider" aria-hidden="true"></span>
-      <a class="docs-header-title" href="../../docs/index.html" data-nav-inert>Docs <span class="badge">v0.8.4</span></a>
+      <a class="docs-header-title" href="../../docs/index.html" data-nav-inert>Docs <span class="badge">v0.9.0</span></a>
       <div class="header-spacer"></div>
       <nav class="docs-top-nav" aria-label="Site" data-nav-inert>
         <a href="../../index.html">Home</a>
@@ -97,7 +97,7 @@
     <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation">
       <div class="sidebar-head">
         <span class="sidebar-title">Documentation</span>
-        <span class="badge">v0.8.4</span>
+        <span class="badge">v0.9.0</span>
         <button class="icon-btn sidebar-close" type="button" data-nav-close aria-label="Close documentation navigation">
           <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
         </button>
@@ -139,7 +139,7 @@
       </nav>
       <div class="sidebar-foot">
         <a href="https://github.com/DauphinDM/nife"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg> GitHub repository</a>
-        <a href="../../index.html#download"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Download v0.8.4</a>
+        <a href="../../index.html#download"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Download v0.9.0</a>
       </div>
     </aside>
 
@@ -192,7 +192,7 @@ export f32 EntityX(i32 id, f32 time) {
   <pre tabindex="0"><code class="language-sh">./build/nifec --shared --target linux-x64 -o libgameplay.so engine/gameplay.nife
 ./build/nifec --shared --target windows-x64 -o gameplay.dll engine/gameplay.nife</code></pre>
 </div>
-<p>An exported function's parameters must be passed by value and use <code>i32</code>, <code>i64</code>, <code>u32</code>, <code>u64</code>, <code>f32</code>, or <code>f64</code>, or a numeric-only struct; the return type must be <code>void</code>, one of those numeric scalars, or a numeric-only struct. A struct is numeric-only when every transitive field is <code>i32</code>, <code>u32</code>, <code>i64</code>, <code>u64</code>, <code>f32</code>, or <code>f64</code>, or a nested numeric-only struct. <code>bool</code>, <code>str</code>, <code>buffer</code>, C-like enums, empty or recursive structs, and nested structs with enum or other disallowed fields are rejected (<code>E0391</code> for returns, <code>E0393</code> for parameters, <code>E0385</code> at native declarations); <code>in</code>/<code>ref</code> struct export parameters remain <code>E0392</code>, and exported <code>extern</code> declarations remain <code>E0390</code>. Generic declarations cannot be exported or declared <code>extern</code>, and any export/native signature transitively containing a generic-derived struct or enum is rejected with <code>E0507</code> even when its concrete fields are numeric-only; exported non-generic wrappers may call generic instances internally, and their concrete clones stay internal (only the plain wrapper name appears in ELF <code>.dynsym</code> or PE <code>.edata</code>). The struct layout must match the C declaration exactly: Nife uses natural alignment with maximum alignment 8, so C declarations with pointers, <code>bool</code>, or different packing/alignment do not match. Native <code>extern</code> functions cannot themselves be exported. Exports are called with the System V AMD64 ABI on Linux and the Windows x64 ABI on Windows, so C <code>cdecl</code> declarations, C# <code>[DllImport(..., CallingConvention = CallingConvention.Cdecl)]</code>, and Unity P/Invoke can call them directly. For example:</p>
+<p>An exported function's parameters must be passed by value and use <code>i32</code>, <code>i64</code>, <code>u32</code>, <code>u64</code>, <code>f32</code>, or <code>f64</code>, or a numeric-only struct; the return type must be <code>void</code>, one of those numeric scalars, or a numeric-only struct. A struct is numeric-only when every transitive field is <code>i32</code>, <code>u32</code>, <code>i64</code>, <code>u64</code>, <code>f32</code>, or <code>f64</code>, or a nested numeric-only struct. <code>bool</code>, <code>str</code>, <code>buffer</code>, C-like enums, empty or recursive structs, and nested structs with enum or other disallowed fields are rejected (<code>E0391</code> for returns, <code>E0393</code> for parameters, <code>E0385</code> at native declarations); <code>in</code>/<code>ref</code> struct export parameters remain <code>E0392</code>, and exported <code>extern</code> declarations remain <code>E0390</code>. Generic declarations cannot be exported or declared <code>extern</code>, and any export/native signature transitively containing a generic-derived struct or enum is rejected with <code>E0507</code> even when its concrete fields are numeric-only; exported non-generic wrappers may call generic instances internally, and their concrete clones stay internal (only the plain wrapper name appears in ELF <code>.dynsym</code> or PE <code>.edata</code>). Local views of concrete generic-derived structs inside internal functions are allowed and do not change this boundary. The struct layout must match the C declaration exactly: Nife uses natural alignment with maximum alignment 8, so C declarations with pointers, <code>bool</code>, or different packing/alignment do not match. Native <code>extern</code> functions cannot themselves be exported. Exports are called with the System V AMD64 ABI on Linux and the Windows x64 ABI on Windows, so C <code>cdecl</code> declarations, C# <code>[DllImport(..., CallingConvention = CallingConvention.Cdecl)]</code>, and Unity P/Invoke can call them directly. For example:</p>
 <div class="code-block">
   <div class="code-head"><span class="code-lang">nife</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
   <pre tabindex="0"><code class="language-nife">public struct Pair { public i32 A; public i32 B; }
@@ -222,7 +222,7 @@ public static class Gameplay
 public struct Pair { public i32 A; public i32 B; }
 extern("libpair.so", "pair.dll") Pair c_add(Pair a, Pair b);</code></pre>
 </div>
-<p>Call it from <code>unsafe { ... }</code> or from an <code>unsafe</code> function. The compiler uses the System V AMD64 calling convention on Linux and the Windows x64 convention on Windows, including floating-point register arguments. A by-value <code>str</code> passes a NUL-terminated C string, <code>in</code> or <code>ref buffer</code> passes the data pointer without a length, and borrowed scalars pass pointers. Native buffer parameters require <code>in</code>/<code>ref</code>; owned by-value buffer parameters are internal-only and report <code>E0370</code> on native declarations. Native declarations may also use numeric-only structs (transitively only <code>i32</code>, <code>u32</code>, <code>i64</code>, <code>u64</code>, <code>f32</code>, <code>f64</code> fields or nested numeric-only structs) as by-value parameters and returns, and <code>in</code>/<code>ref</code> numeric-only struct parameters as C <code>const S*</code>/<code>S*</code> pointers with existing Nife borrow rules and no copy. Invalid struct fields are rejected with the field path under <code>E0385</code>; <code>bool</code>, <code>str</code>/<code>buffer</code> returns, <code>ref str</code>, C-like enum signatures and enum-containing structs, generic or generic-derived types (<code>E0507</code>), and the existing scalar restrictions remain. The compiler cannot check the library's real C declaration, so the Nife struct layout (natural alignment, maximum alignment 8) must match the C struct exactly; C structs with pointers, <code>bool</code>, <code>str</code>, or different packing do not match.</p>
+<p>Call it from <code>unsafe { ... }</code> or from an <code>unsafe</code> function. The compiler uses the System V AMD64 calling convention on Linux and the Windows x64 convention on Windows, including floating-point register arguments. A by-value <code>str</code> passes a NUL-terminated C string, <code>in</code> or <code>ref buffer</code> passes the data pointer without a length, and borrowed scalars pass pointers. Native buffer parameters require <code>in</code>/<code>ref</code>; owned by-value buffer parameters are internal-only and report <code>E0370</code> on native declarations. Native declarations may also use numeric-only structs (transitively only <code>i32</code>, <code>u32</code>, <code>i64</code>, <code>u64</code>, <code>f32</code>, <code>f64</code> fields or nested numeric-only structs) as by-value parameters and returns, and <code>in</code>/<code>ref</code> numeric-only struct parameters as C <code>const S*</code>/<code>S*</code> pointers with existing Nife borrow rules and no copy. Invalid struct fields are rejected with the field path under <code>E0385</code>; <code>bool</code>, <code>str</code>/<code>buffer</code> returns, <code>ref str</code>, C-like enum signatures and enum-containing structs, generic or generic-derived types (<code>E0507</code>, including concrete generic-derived struct types in native signatures even though local views of them inside ordinary functions are allowed), and the existing scalar restrictions remain. The compiler cannot check the library's real C declaration, so the Nife struct layout (natural alignment, maximum alignment 8) must match the C struct exactly; C structs with pointers, <code>bool</code>, <code>str</code>, or different packing do not match.</p>
 <p><strong>Verify the library and signature before calling it.</strong> The compiler cannot check the native ABI, handle validity, buffer sizes, whether native code writes through a pointer passed as <code>in</code>, or whether it keeps a borrowed address after the call returns.</p>
 <h2 id="output-formats">Output formats<a class="heading-anchor" href="#output-formats" aria-label="Permalink to Output formats">#</a></h2>
 <p>Linux programs without native imports are static ELF64 executables that make direct system calls and need no interpreter. Linux programs with explicit native imports use the glibc interpreter at <code>/lib64/ld-linux-x86-64.so.2</code>, load the named shared libraries, and enter through glibc startup so buffered library output is flushed on exit. Windows programs are PE32+ executables; the entry stub imports <code>ExitProcess</code> from <code>kernel32.dll</code>, along with any libraries named by native calls. The Vulkan example imports <code>libvulkan.so.1</code> or <code>vulkan-1.dll</code> and SDL2 in addition to the usual system libraries.</p>
@@ -249,7 +249,7 @@ extern("libpair.so", "pair.dll") Pair c_add(Pair a, Pair b);</code></pre>
       </div>
 
       <footer class="docs-footer">
-        <span>Nife docs · v0.8.4 · Generated from repository Markdown and <code>lib/catalog.json</code>.</span>
+        <span>Nife docs · v0.9.0 · Generated from repository Markdown and <code>lib/catalog.json</code>.</span>
         <span><a href="https://github.com/DauphinDM/nife/blob/development/README.md">README source</a> · <a href="https://github.com/DauphinDM/nife/issues">Report an issue</a> · <a href="../../docs/index.html#sources">All docs sources</a></span>
       </footer>
     </div>

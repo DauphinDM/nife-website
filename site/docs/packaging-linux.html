@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" data-nife-version="0.8.4">
+<html lang="en" data-theme="dark" data-nife-version="0.9.0">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Linux packaging · Nife Docs</title>
   <meta name="description" content="Linux packaging details: Installation Manager notes, installing selected libraries from source, building tarball/deb/rpm/Arch/AppImage artifacts and verifying packages.">
-  <meta name="nife-version" content="0.8.4">
+  <meta name="nife-version" content="0.9.0">
   <meta name="theme-color" content="#060911">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <script src="../assets/js/theme.js"></script>
@@ -72,7 +72,7 @@
         <span class="brand-word">nife</span>
       </a>
       <span class="header-divider" aria-hidden="true"></span>
-      <a class="docs-header-title" href="../docs/index.html" data-nav-inert>Docs <span class="badge">v0.8.4</span></a>
+      <a class="docs-header-title" href="../docs/index.html" data-nav-inert>Docs <span class="badge">v0.9.0</span></a>
       <div class="header-spacer"></div>
       <nav class="docs-top-nav" aria-label="Site" data-nav-inert>
         <a href="../index.html">Home</a>
@@ -97,7 +97,7 @@
     <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation">
       <div class="sidebar-head">
         <span class="sidebar-title">Documentation</span>
-        <span class="badge">v0.8.4</span>
+        <span class="badge">v0.9.0</span>
         <button class="icon-btn sidebar-close" type="button" data-nav-close aria-label="Close documentation navigation">
           <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
         </button>
@@ -139,7 +139,7 @@
       </nav>
       <div class="sidebar-foot">
         <a href="https://github.com/DauphinDM/nife"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg> GitHub repository</a>
-        <a href="../index.html#download"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Download v0.8.4</a>
+        <a href="../index.html#download"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Download v0.9.0</a>
       </div>
     </aside>
 
@@ -173,7 +173,7 @@
 </nav></details>
 
           <article class="prose">
-            <p><code>0.8.4</code> is the current version. Run these commands from the
+            <p><code>0.9.0</code> is the current version. Run these commands from the
 repository root. Linux binary packages include the full library catalog.</p>
 <h2 id="installation-manager">Installation Manager<a class="heading-anchor" href="#installation-manager" aria-label="Permalink to Installation Manager">#</a></h2>
 <p>The Nife Installation Manager is maintained separately at
@@ -186,7 +186,7 @@ prefix; it does not remove previously installed modules.</p>
   <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
   <pre tabindex="0"><code class="language-sh">cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --target nifec --parallel
-prefix="$HOME/.local/nife-0.8.4"
+prefix="$HOME/.local/nife-0.9.0"
 cmake --install build --prefix "$prefix" --component compiler
 cmake --install build --prefix "$prefix" --component lib-ppm
 "$prefix/bin/nifec" --list-libs</code></pre>
@@ -226,18 +226,18 @@ and limits Nix checks to local files.</p>
 <tr><th scope="col">Format</th><th scope="col">Local artifact</th></tr>
 </thead>
 <tbody>
-<tr><td><code>tarball</code></td><td><code>dist/linux/nife-0.8.4-linux-x64.tar.gz</code></td></tr>
-<tr><td><code>src</code></td><td><code>dist/src/nife-0.8.4.tar.gz</code></td></tr>
-<tr><td><code>arch</code></td><td><code>dist/arch/nife-0.8.4-1-x86_64.pkg.tar.zst</code></td></tr>
-<tr><td><code>deb</code></td><td><code>dist/deb/nife_0.8.4-1_amd64.deb</code></td></tr>
-<tr><td><code>rpm</code></td><td><code>dist/rpm/nife-0.8.4-1.x86_64.rpm</code></td></tr>
-<tr><td><code>appimage</code></td><td><code>dist/appimage/Nife-0.8.4-x86_64.AppImage</code></td></tr>
+<tr><td><code>tarball</code></td><td><code>dist/linux/nife-0.9.0-linux-x64.tar.gz</code></td></tr>
+<tr><td><code>src</code></td><td><code>dist/src/nife-0.9.0.tar.gz</code></td></tr>
+<tr><td><code>arch</code></td><td><code>dist/arch/nife-0.9.0-1-x86_64.pkg.tar.zst</code></td></tr>
+<tr><td><code>deb</code></td><td><code>dist/deb/nife_0.9.0-1_amd64.deb</code></td></tr>
+<tr><td><code>rpm</code></td><td><code>dist/rpm/nife-0.9.0-1.x86_64.rpm</code></td></tr>
+<tr><td><code>appimage</code></td><td><code>dist/appimage/Nife-0.9.0-x86_64.AppImage</code></td></tr>
 </tbody>
 </table>
 </div>
 <p>Native packages use <code>/usr/bin/nifec</code>, <code>/usr/share/nife/</code> and
 <code>/usr/share/doc/nife/</code>. The portable tarball contains the same layout under
-<code>nife-0.8.4-linux-x64/</code> instead of <code>/usr</code>. AppImage runs <code>usr/bin/nifec</code>
+<code>nife-0.9.0-linux-x64/</code> instead of <code>/usr</code>. AppImage runs <code>usr/bin/nifec</code>
 inside the image. The Nix flake exposes <code>packages.x86_64-linux.nife</code> and
 <code>packages.x86_64-linux.default</code> via <code>nix/package.nix</code>.</p>
 <h3 id="local-arch-recipe">Local Arch recipe<a class="heading-anchor" href="#local-arch-recipe" aria-label="Permalink to Local Arch recipe">#</a></h3>
@@ -251,10 +251,10 @@ checksums before building:</p>
 python3 packaging/build_linux.py --format arch</code></pre>
 </div>
 <p>The builder copies the archive next to the recipe for <code>makepkg</code>; it does not
-need a published 0.8.4 archive or upload anything to AUR. The separate
+need a published 0.9.0 archive or upload anything to AUR. The separate
 <code>packaging/aur/nife-git/</code> recipe tracks the upstream default branch, not this
 local checkout. This development branch intentionally keeps the committed
-<code>packaging/aur/nife</code> checksum matching the published v0.8.4 tag; the release
+<code>packaging/aur/nife</code> checksum matching the published v0.9.0 tag; the release
 conductor refreshes it with <code>--update-aur-checksum</code> once source changes settle.</p>
 <h2 id="check-the-packages">Check the packages<a class="heading-anchor" href="#check-the-packages" aria-label="Permalink to Check the packages">#</a></h2>
 <p>During CMake staging the builder compares installed modules with <code>lib/*.nife</code>,
@@ -267,22 +267,22 @@ inspect the resulting packages separately:</p>
 <div class="code-block">
   <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
   <pre tabindex="0"><code class="language-sh">check=$(mktemp -d)
-tar -xzf dist/linux/nife-0.8.4-linux-x64.tar.gz -C "$check"
-"$check/nife-0.8.4-linux-x64/bin/nifec" --version
-"$check/nife-0.8.4-linux-x64/bin/nifec" --list-libs
-"$check/nife-0.8.4-linux-x64/bin/nifeweb-pack" --version
-test -f "$check/nife-0.8.4-linux-x64/share/nife/native/linux-x64/libnifeweb.so"
-test -f "$check/nife-0.8.4-linux-x64/share/nife/native/linux-x64/libneatui.so"
+tar -xzf dist/linux/nife-0.9.0-linux-x64.tar.gz -C "$check"
+"$check/nife-0.9.0-linux-x64/bin/nifec" --version
+"$check/nife-0.9.0-linux-x64/bin/nifec" --list-libs
+"$check/nife-0.9.0-linux-x64/bin/nifeweb-pack" --version
+test -f "$check/nife-0.9.0-linux-x64/share/nife/native/linux-x64/libnifeweb.so"
+test -f "$check/nife-0.9.0-linux-x64/share/nife/native/linux-x64/libneatui.so"
 
-tar --zstd -xf dist/arch/nife-0.8.4-1-x86_64.pkg.tar.zst -C "$check"
+tar --zstd -xf dist/arch/nife-0.9.0-1-x86_64.pkg.tar.zst -C "$check"
 "$check/usr/bin/nifec" --list-libs
 
 podman run --rm -v "$PWD/dist/deb:/d:ro" debian:stable bash -lc \
-  'dpkg -i /d/nife_0.8.4-1_amd64.deb &amp;&amp; nifec --list-libs'
+  'dpkg -i /d/nife_0.9.0-1_amd64.deb &amp;&amp; nifec --list-libs'
 podman run --rm -v "$PWD/dist/rpm:/r:ro" fedora:latest bash -lc \
-  'dnf --setopt=tsflags= install -y /r/nife-0.8.4-1.x86_64.rpm &amp;&amp; nifec --list-libs'
+  'dnf --setopt=tsflags= install -y /r/nife-0.9.0-1.x86_64.rpm &amp;&amp; nifec --list-libs'
 
-APPIMAGE_EXTRACT_AND_RUN=1 dist/appimage/Nife-0.8.4-x86_64.AppImage --list-libs</code></pre>
+APPIMAGE_EXTRACT_AND_RUN=1 dist/appimage/Nife-0.9.0-x86_64.AppImage --list-libs</code></pre>
 </div>
           </article>
 
@@ -308,7 +308,7 @@ APPIMAGE_EXTRACT_AND_RUN=1 dist/appimage/Nife-0.8.4-x86_64.AppImage --list-libs<
       </div>
 
       <footer class="docs-footer">
-        <span>Nife docs · v0.8.4 · Generated from repository Markdown and <code>lib/catalog.json</code>.</span>
+        <span>Nife docs · v0.9.0 · Generated from repository Markdown and <code>lib/catalog.json</code>.</span>
         <span><a href="https://github.com/DauphinDM/nife/blob/development/README.md">README source</a> · <a href="https://github.com/DauphinDM/nife/issues">Report an issue</a> · <a href="../docs/index.html#sources">All docs sources</a></span>
       </footer>
     </div>
