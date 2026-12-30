@@ -1592,6 +1592,18 @@
   text-decoration-color: var(--blue-light);
 }
 
+.prose .module-meta a[aria-disabled="true"] {
+  color: var(--doc-faint);
+  cursor: not-allowed;
+  text-decoration-color: var(--doc-line);
+  text-decoration-style: dotted;
+}
+
+.prose .module-meta a[aria-disabled="true"]:hover {
+  color: var(--doc-faint);
+  text-decoration-color: var(--doc-line);
+}
+
 .prose .module-meta .icon {
   display: inline-block;
   width: 12px;

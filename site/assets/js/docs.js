@@ -308,6 +308,17 @@
     var catalogStatus = document.querySelector("[data-catalog-status]");
     var catalogEmpty = document.querySelector("[data-catalog-empty]");
     var catalogJumpLinks = Array.prototype.slice.call(document.querySelectorAll(".catalog-jump-link"));
+    var catalogInlineGroupLinks = Array.prototype.slice.call(document.querySelectorAll("[data-module-card] a[href^='#group-']"));
+    var catalogGroupVisibility = {};
+    var guardCatalogGroupClick = function (event) {
+      var id = linkTargetId(event.currentTarget);
+      if (id && Object.prototype.hasOwnProperty.call(catalogGroupVisibility, id) && !catalogGroupVisibility[id]) {
+        event.preventDefault();
+      }
+    };
+    catalogJumpLinks.concat(catalogInlineGroupLinks, tocLinks).forEach(function (link) {
+      link.addEventListener("click", guardCatalogGroupClick);
+    });
 
     var filterCatalog = function () {
       var query = catalogSearch.value.trim().toLowerCase();
@@ -332,6 +343,7 @@
           groupVisibility[heading.id] = hasVisible;
         }
       });
+      catalogGroupVisibility = groupVisibility;
       var syncGroupLink = function (link) {
         var id = linkTargetId(link);
         if (!id || !Object.prototype.hasOwnProperty.call(groupVisibility, id)) {
@@ -345,8 +357,22 @@
           link.removeAttribute("aria-hidden");
         }
       };
+      var syncInlineGroupLink = function (link) {
+        var id = linkTargetId(link);
+        if (!id || !Object.prototype.hasOwnProperty.call(groupVisibility, id)) {
+          return;
+        }
+        if (groupVisibility[id]) {
+          link.removeAttribute("aria-disabled");
+          link.removeAttribute("tabindex");
+        } else {
+          link.setAttribute("aria-disabled", "true");
+          link.setAttribute("tabindex", "-1");
+        }
+      };
       catalogJumpLinks.forEach(syncGroupLink);
       tocLinks.forEach(syncGroupLink);
+      catalogInlineGroupLinks.forEach(syncInlineGroupLink);
       if (catalogStatus) {
         catalogStatus.textContent = "Showing " + visible + " of " + moduleCards.length + " modules" + (query ? " matching “" + catalogSearch.value.trim() + "”" : "") + ".";
       }

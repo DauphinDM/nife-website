@@ -1991,14 +1991,19 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
     expect(filter_catalog is not None, "docs js: catalog filter setup missing")
     expect(re.search(r"querySelectorAll\(\s*\"\.catalog-jump-link\"\s*\)", docs_js) is not None and re.search(r"catalogJumpLinks\.forEach\s*\(", filter_body) is not None, "docs js: catalog filter must sync .catalog-jump-link controls")
     expect(re.search(r"tocLinks\.forEach\s*\(", filter_body) is not None, "docs js: catalog filter must sync .toc-link controls")
+    expect("querySelectorAll(\"[data-module-card] a[href^='#group-']\")" in docs_js and re.search(r"catalogInlineGroupLinks\.forEach\s*\(", filter_body) is not None, "docs js: catalog filter must sync module-card group and dependency links")
     expect(re.search(r"\.hidden\s*=(?!=)", filter_body) is not None, "docs js: catalog filter must toggle hidden on filtered group links")
     expect(re.search(r"setAttribute\(\s*\"aria-hidden\"\s*,\s*\"true\"\s*\)", filter_body) is not None and re.search(r"removeAttribute\(\s*\"aria-hidden\"\s*\)", filter_body) is not None, "docs js: catalog filter must toggle aria-hidden on filtered group links")
+    expect(re.search(r"setAttribute\(\s*\"aria-disabled\"\s*,\s*\"true\"\s*\)", filter_body) is not None and re.search(r"removeAttribute\(\s*\"aria-disabled\"\s*\)", filter_body) is not None, "docs js: catalog filter must toggle aria-disabled on inline group links")
+    expect(re.search(r"setAttribute\(\s*\"tabindex\"\s*,\s*\"-1\"\s*\)", filter_body) is not None and re.search(r"removeAttribute\(\s*\"tabindex\"\s*\)", filter_body) is not None, "docs js: catalog filter must toggle tabindex on inline group links")
+    expect(re.search(r"guardCatalogGroupClick\s*=\s*function[\s\S]*?event\.preventDefault\(\)", docs_js) is not None and re.search(r"addEventListener\(\s*\"click\"\s*,\s*guardCatalogGroupClick\s*\)", docs_js) is not None and "catalogInlineGroupLinks" in docs_js, "docs js: hidden catalog group links must prevent default click navigation")
     expect(re.search(r"tocRevealPending\s*=\s*true", filter_body) is not None, "docs js: catalog filter must queue active TOC reveal after link visibility changes")
     sync_hash_body = js_function_body(docs_js, "syncHashTarget")
     click_handler = re.search(r"tocLinks\.forEach\(\s*function\s*\(link\)\s*\{\s*link\.addEventListener\(\s*\"click\"[\s\S]*?function\s+syncHashTarget", docs_js)
     expect(click_handler is not None and re.search(r"hasLayout\(\s*tocTargetById\(\s*id\s*\)\s*\)[\s\S]*?applyActive\(\s*id\s*\)", click_handler.group(0)) is not None, "docs js: TOC clicks must require target layout before applyActive")
     expect(re.search(r"hasLayout\(\s*tocTargetById\(\s*id\s*\)\s*\)[\s\S]*?applyActive\(\s*id\s*\)", sync_hash_body) is not None, "docs js: hash sync must require target layout before applyActive")
     expect(re.search(r"\.prose\s+a\.catalog-jump-link\[hidden\][^{]*\{[^}]*display:\s*none", docs_css) is not None and re.search(r"\.toc-link\[hidden\][^{]*\{[^}]*display:\s*none", docs_css) is not None, "docs css: filtered catalog jump and TOC links must be display none")
+    expect(re.search(r"\.prose\s+\.module-meta\s+a\[aria-disabled=\"true\"\]\s*\{[^}]*color:", docs_css) is not None and re.search(r"\.prose\s+\.module-meta\s+a\[aria-disabled=\"true\"\][^{]*\{[^}]*cursor:\s*not-allowed", docs_css) is not None, "docs css: disabled inline catalog group links must be muted and non-actionable")
     for rel in REQUIRED_DOCS_PAGES:
         if not expect(rel in scanned, f"docs: missing page {rel}"):
             continue

@@ -104,7 +104,7 @@ static/img/               cropped official Nife logo PNGs (dark/light) derived f
 static/js/syntax.js       shared Nife/other syntax tokenizer and highlighter for marketing + docs
 static/js/landing.js      marketing nav, accessible copy buttons, target switch, pointer parallax, platform detection
 static/js/site.js         docs mobile nav focus/inert/Escape handling and accessible copy buttons
-static/js/docs.js         docs search with untransformed offset-metric result-only scroll reveal, scroll reset on replacement, anchor-aware scrollspy with bottom fallback, active-link reveal inside the sticky TOC on active and reflow changes, measured TOC footer clearance, catalog filter with hidden jump/TOC controls (syntax moved to syntax.js)
+static/js/docs.js         docs search with untransformed offset-metric result-only scroll reveal, scroll reset on replacement, anchor-aware scrollspy with bottom fallback, active-link reveal inside the sticky TOC on active and reflow changes, measured TOC footer clearance, catalog filter with hidden jump/TOC controls and inert hidden-group inline links (syntax moved to syntax.js)
 static/favicon.png        favicon cropped from the real blue Nife mark
 site/                     committed deployable output, including sitemap.xml and robots.txt
 .github/workflows/pages.yml  GitHub Pages build + deploy workflow
@@ -149,7 +149,7 @@ plans/website.md          implementation plan and evidence
 - Mobile prose lists use a `minmax(0, 1fr)` grid column and long inline content/URLs wrap, so code blocks and tables scroll internally without page-level horizontal overflow at 390px.
 - Shared `syntax.js` tokenizer for Nife (plus shell/Batch, C/C#/GLSL, JS, JSON, Python and PowerShell) runs on every marketing page and docs page; copy buttons remain on every code block. Docs code blocks are bone-light paper sheets with ink text, a bone-deep header bar and light-sheet token colors.
 - The marketing site is split across six Cobalt Night pages with a shared floating capsule header, real logo and giant footer wordmark; the Download page auto-detects the platform and always lists Linux, Windows, source and Installation Manager options. Docs are a fixed Cobalt Night ink night reading room with dot-grid/aurora backdrop, giant regular Familjen titles, lime active navigation, light-cobalt underlined links, tangerine editorial notes/quotes, paper code sheets and a bone search dialog over a blurred ink backdrop. The docs light/dark toggle and `static/js/theme.js` are removed; `meta name="theme-color"` is fixed to `#0e0e11`.
-- Catalog filter across module names, groups, descriptions and dependencies; filtered group jump/TOC links are hidden, non-focusable and restored when cleared while `#catalog-source` stays reachable; search dialog closes on Escape and restores focus.
+- Catalog filter across module names, groups, descriptions and dependencies; filtered group jump/TOC links are hidden, non-focusable and restored when cleared while `#catalog-source` stays reachable, and inline module-card dependency/group links to hidden groups stay readable but muted, `aria-disabled`, non-tabbable and inert until restored; catalog inline link and TOC/jump click guards prevent hidden-target hash changes; search dialog closes on Escape and restores focus.
 
 ## GitHub Pages
 
