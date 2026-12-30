@@ -318,6 +318,7 @@
     };
     catalogJumpLinks.concat(catalogInlineGroupLinks, tocLinks).forEach(function (link) {
       link.addEventListener("click", guardCatalogGroupClick);
+      link.addEventListener("auxclick", guardCatalogGroupClick);
     });
 
     var filterCatalog = function () {

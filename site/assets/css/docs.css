@@ -1593,14 +1593,14 @@
 }
 
 .prose .module-meta a[aria-disabled="true"] {
-  color: var(--doc-faint);
+  color: rgba(244, 240, 230, 0.52);
   cursor: not-allowed;
   text-decoration-color: var(--doc-line);
   text-decoration-style: dotted;
 }
 
 .prose .module-meta a[aria-disabled="true"]:hover {
-  color: var(--doc-faint);
+  color: rgba(244, 240, 230, 0.52);
   text-decoration-color: var(--doc-line);
 }
 

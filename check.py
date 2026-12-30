@@ -1896,6 +1896,32 @@ def check_marketing_pages(scanned: dict[str, dict]) -> str:
     expect("48 libraries" in combined_visible, "marketing: 48 libraries claim missing")
     return version
 
+def _docs_disabled_catalog_link_contrasts(docs_css: str, base_css: str) -> dict[str, float]:
+    rules = _parse_css_stylesheets([base_css, docs_css])
+    html = _css_element("html", states=("root",))
+    body = _css_element("body", ("docs-page",), parent=html)
+    variables = _resolve_element_chain(rules, (), body)[-1]["variables"]
+    css = re.sub(r"/\*[\s\S]*?\*/", "", docs_css)
+    contrasts: dict[str, float] = {}
+    for state, suffix in (("normal", ""), ("hover", ":hover")):
+        match = re.search(
+            rf"\.prose\s+\.module-meta\s+a\[aria-disabled=\"true\"\]{re.escape(suffix)}\s*\{{([^{{}}]*)\}}",
+            css,
+        )
+        if match is None:
+            if state == "normal":
+                raise ValueError("disabled inline catalog link color rule missing")
+            continue
+        declarations = _css_declarations(match.group(1))
+        if "color" not in declarations:
+            raise ValueError(f"disabled inline catalog link {state} color missing")
+        foreground = _parse_css_color(declarations["color"][0], variables)
+        for background_name, background_expression in (("ink", "var(--ink)"), ("ink-soft", "var(--ink-soft)")):
+            background = _parse_css_color(background_expression, variables)
+            contrasts[f"{state}-{background_name}"] = _contrast_ratio(foreground, background)
+    return contrasts
+
+
 def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
     docs_css_path = SITE / "assets" / "css" / "docs.css"
     docs_css = docs_css_path.read_text(encoding="utf-8") if docs_css_path.is_file() else ""
@@ -1996,14 +2022,25 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
     expect(re.search(r"setAttribute\(\s*\"aria-hidden\"\s*,\s*\"true\"\s*\)", filter_body) is not None and re.search(r"removeAttribute\(\s*\"aria-hidden\"\s*\)", filter_body) is not None, "docs js: catalog filter must toggle aria-hidden on filtered group links")
     expect(re.search(r"setAttribute\(\s*\"aria-disabled\"\s*,\s*\"true\"\s*\)", filter_body) is not None and re.search(r"removeAttribute\(\s*\"aria-disabled\"\s*\)", filter_body) is not None, "docs js: catalog filter must toggle aria-disabled on inline group links")
     expect(re.search(r"setAttribute\(\s*\"tabindex\"\s*,\s*\"-1\"\s*\)", filter_body) is not None and re.search(r"removeAttribute\(\s*\"tabindex\"\s*\)", filter_body) is not None, "docs js: catalog filter must toggle tabindex on inline group links")
-    expect(re.search(r"guardCatalogGroupClick\s*=\s*function[\s\S]*?event\.preventDefault\(\)", docs_js) is not None and re.search(r"addEventListener\(\s*\"click\"\s*,\s*guardCatalogGroupClick\s*\)", docs_js) is not None and "catalogInlineGroupLinks" in docs_js, "docs js: hidden catalog group links must prevent default click navigation")
+    expect(re.search(r"guardCatalogGroupClick\s*=\s*function[\s\S]*?event\.preventDefault\(\)", docs_js) is not None and re.search(r"addEventListener\(\s*\"click\"\s*,\s*guardCatalogGroupClick\s*\)", docs_js) is not None and re.search(r"addEventListener\(\s*\"auxclick\"\s*,\s*guardCatalogGroupClick\s*\)", docs_js) is not None and "catalogInlineGroupLinks" in docs_js, "docs js: hidden catalog group links must prevent default click and auxclick navigation")
     expect(re.search(r"tocRevealPending\s*=\s*true", filter_body) is not None, "docs js: catalog filter must queue active TOC reveal after link visibility changes")
     sync_hash_body = js_function_body(docs_js, "syncHashTarget")
     click_handler = re.search(r"tocLinks\.forEach\(\s*function\s*\(link\)\s*\{\s*link\.addEventListener\(\s*\"click\"[\s\S]*?function\s+syncHashTarget", docs_js)
     expect(click_handler is not None and re.search(r"hasLayout\(\s*tocTargetById\(\s*id\s*\)\s*\)[\s\S]*?applyActive\(\s*id\s*\)", click_handler.group(0)) is not None, "docs js: TOC clicks must require target layout before applyActive")
     expect(re.search(r"hasLayout\(\s*tocTargetById\(\s*id\s*\)\s*\)[\s\S]*?applyActive\(\s*id\s*\)", sync_hash_body) is not None, "docs js: hash sync must require target layout before applyActive")
     expect(re.search(r"\.prose\s+a\.catalog-jump-link\[hidden\][^{]*\{[^}]*display:\s*none", docs_css) is not None and re.search(r"\.toc-link\[hidden\][^{]*\{[^}]*display:\s*none", docs_css) is not None, "docs css: filtered catalog jump and TOC links must be display none")
-    expect(re.search(r"\.prose\s+\.module-meta\s+a\[aria-disabled=\"true\"\]\s*\{[^}]*color:", docs_css) is not None and re.search(r"\.prose\s+\.module-meta\s+a\[aria-disabled=\"true\"\][^{]*\{[^}]*cursor:\s*not-allowed", docs_css) is not None, "docs css: disabled inline catalog group links must be muted and non-actionable")
+    disabled_contrasts: dict[str, float] = {}
+    try:
+        disabled_contrasts = _docs_disabled_catalog_link_contrasts(docs_css, base_css)
+    except (KeyError, ValueError) as error:
+        expect(False, f"docs css: disabled inline catalog group link contrast could not be evaluated: {error}")
+    for state in ("normal", "hover"):
+        for background_name in ("ink", "ink-soft"):
+            key = f"{state}-{background_name}"
+            if key in disabled_contrasts:
+                ratio = disabled_contrasts[key]
+                expect(ratio >= 4.5, f"docs css: disabled inline catalog group link {state} contrast on {background_name} is {ratio:.2f}:1; expected at least 4.5:1")
+    expect(re.search(r"\.prose\s+\.module-meta\s+a\[aria-disabled=\"true\"\]\s*\{[^}]*cursor:\s*not-allowed", docs_css) is not None and re.search(r"\.prose\s+\.module-meta\s+a\[aria-disabled=\"true\"\][^{]*\{[^}]*text-decoration-style:\s*dotted", docs_css) is not None, "docs css: disabled inline catalog group links must use non-actionable dotted styling")
     for rel in REQUIRED_DOCS_PAGES:
         if not expect(rel in scanned, f"docs: missing page {rel}"):
             continue
