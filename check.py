@@ -3386,6 +3386,148 @@ def _check_catalog_search_blob_self_tests() -> None:
     )
 
 
+def _sidebar_reveal_contract_problems(js: str) -> list[str]:
+    problems: list[str] = []
+    if not js:
+        return ["docs.js is missing"]
+    if re.search(r"""docsSidebar\s*=\s*document\.querySelector\(\s*["']\.docs-sidebar["']\s*\)""", js) is None:
+        problems.append("sidebar reveal must query .docs-sidebar")
+    reveal = js_function_body(js, "revealActiveSidebarLink")
+    if not reveal:
+        return problems + ["revealActiveSidebarLink function missing"]
+    visible = js_function_body(js, "sidebarIsVisible")
+    active_helper = js_function_body(js, "sidebarActiveLink")
+    combined = reveal + "\n" + visible + "\n" + active_helper
+    if ".sidebar-group a.is-active" not in combined or '[aria-current="page"]' not in combined:
+        problems.append('sidebar reveal must locate the active page link with .sidebar-group a.is-active/[aria-current="page"]')
+    if not re.search(r"getBoundingClientRect|offsetTop|offsetHeight|clientHeight", reveal):
+        problems.append("sidebar reveal must use layout/offset metrics")
+    clamp_source = reveal + "\n" + js_function_body(js, "sidebarMaxScroll")
+    if "scrollHeight" not in clamp_source or "clientHeight" not in clamp_source:
+        problems.append("sidebar reveal must clamp scrollTop to scrollHeight - clientHeight")
+    explicit_clamp = re.search(r"\bnext\s*<\s*0\b", reveal) is not None and re.search(r"\bnext\s*>\s*maxScroll\b", reveal) is not None
+    if not explicit_clamp and re.search(r"Math\.(?:min|max)\s*\([^;]*maxScroll", reveal) is None:
+        problems.append("sidebar reveal must clamp scrollTop to [0, maxScroll]")
+    if re.search(r"\b(?:margin|padding|gap)\s*=\s*8\b", reveal) is None:
+        problems.append("sidebar reveal must use an 8px margin")
+    if re.search(r"\bdocsSidebar\.scrollTop\s*=(?!=)", reveal) is None:
+        problems.append("sidebar reveal must assign docsSidebar.scrollTop")
+    no_scroll_helpers = "\n".join(
+        js_function_body(js, name)
+        for name in (
+            "revealActiveSidebarLink",
+            "requestSidebarReveal",
+            "revealSidebarOnOpen",
+            "markSidebarUserScroll",
+            "sidebarScrolledExternally",
+        )
+    )
+    if "scrollIntoView" in no_scroll_helpers:
+        problems.append("sidebar reveal must not use scrollIntoView")
+    if re.search(r"\.focus\s*\(", no_scroll_helpers) or re.search(r"window\.scroll(?:To|By)?\s*\(", no_scroll_helpers):
+        problems.append("sidebar reveal must not change focus or window scroll")
+    hidden_guard = (
+        ("sidebarIsVisible" in reveal or (("hasLayout" in reveal or "getClientRects" in reveal) and "visibility" in reveal))
+        and ("hasLayout" in visible or "getClientRects" in visible)
+        and "visibility" in visible
+        and "display" in visible
+        and "clientHeight" in visible
+    )
+    if not hidden_guard:
+        problems.append("sidebar reveal must skip a hidden/unlaid-out sidebar")
+    if "sidebarHead" not in reveal or "sticky" not in reveal or "fixed" not in reveal or re.search(r"\.bottom\b", reveal) is None or "position" not in reveal:
+        problems.append("sidebar reveal must account for the sticky .sidebar-head bottom inset")
+    if re.search(r"if\s*\([^{}]*sidebarUserScrolled[^{}]*\)\s*\{\s*return\s*;", reveal) is None:
+        problems.append("sidebar reveal must respect manual sidebar scroll state")
+    mark = js_function_body(js, "markSidebarUserScroll")
+    if re.search(r"\bsidebarUserScrolled\s*=\s*true\b", mark) is None:
+        problems.append("sidebar reveal must track manual sidebar scroll input")
+    listener_groups = (
+        ("wheel", (r'docsSidebar\.addEventListener\(\s*["\']wheel["\']',)),
+        ("touch", (r'docsSidebar\.addEventListener\(\s*["\']touchstart["\']', r'docsSidebar\.addEventListener\(\s*["\']touchmove["\']')),
+        ("pointer", (r'docsSidebar\.addEventListener\(\s*["\']pointerdown["\']', r'docsSidebar\.addEventListener\(\s*["\']mousedown["\']')),
+        ("keyboard", (r'docsSidebar\.addEventListener\(\s*["\']keydown["\']',)),
+        ("scroll", (r'docsSidebar\.addEventListener\(\s*["\']scroll["\']',)),
+    )
+    for label, patterns in listener_groups:
+        if not any(re.search(pattern, js) for pattern in patterns):
+            problems.append(f"sidebar reveal must track manual {label} input on the sidebar")
+    if "isSidebarScrollKey" not in js:
+        problems.append("sidebar reveal must track scroll keys on the sidebar")
+    setup_match = re.search(r"if\s*\(\s*docsSidebar\s*\)\s*\{", js)
+    if setup_match is None or "revealActiveSidebarLink()" not in _js_brace_body(js, setup_match.end() - 1):
+        problems.append("sidebar reveal must run on init")
+    fonts_handler = re.search(r"document\.fonts\.ready\.then\s*\(\s*function\s*\(\)\s*\{([\s\S]*?)\n\s*\}\);", js)
+    if fonts_handler is None or re.search(r"(?:requestSidebarReveal|revealActiveSidebarLink)\s*\(", fonts_handler.group(1)) is None:
+        problems.append("document.fonts.ready must trigger sidebar reveal")
+    resize_handler = re.search(r'window\.addEventListener\(\s*"resize"\s*,\s*function\s*\(\)\s*\{([\s\S]*?)\n  \}\);', js)
+    if resize_handler is None or re.search(r"(?:requestSidebarReveal|revealActiveSidebarLink)\s*\(", resize_handler.group(1)) is None:
+        problems.append("resize must trigger sidebar reveal")
+    if re.search(r"new\s+ResizeObserver\s*\(\s*requestSidebarReveal\s*\)", js) is None or re.search(r"\.observe\s*\(\s*docsSidebar\s*\)", js) is None:
+        problems.append("ResizeObserver must trigger sidebar reveal on sidebar reflow")
+    open_observer = re.search(r"new\s+MutationObserver\s*\(\s*function\s*\([^)]*\)\s*\{", js)
+    if open_observer is None:
+        problems.append("MutationObserver must trigger sidebar reveal when the drawer opens")
+    else:
+        observer_body = _js_brace_body(js, open_observer.end() - 1)
+        if "nav-open" not in observer_body or "revealSidebarOnOpen" not in observer_body:
+            problems.append("MutationObserver must trigger sidebar reveal when the drawer opens")
+    if re.search(r"\.observe\s*\(\s*document\.body\s*,\s*\{[^}]*attributes\s*:\s*true[^}]*attributeFilter\s*:\s*\[\s*[\"']class[\"']\s*\]", js) is None:
+        problems.append("drawer observer must watch body class changes")
+    open_body = js_function_body(js, "revealSidebarOnOpen")
+    if not open_body or "revealActiveSidebarLink" not in open_body or "requestAnimationFrame" not in open_body or "nav-open" not in open_body:
+        problems.append("drawer open must reveal before/after visibility settle with rAF retry")
+    for match in re.finditer(r'window\.addEventListener\(\s*["\']scroll["\'][^\n]*', js):
+        if "sidebar" in match.group(0).lower():
+            problems.append("window scrolling must not trigger sidebar reveal")
+    if "sidebar" in js_function_body(js, "updateScrollState").lower():
+        problems.append("window scrolling must not trigger sidebar reveal")
+    return problems
+
+
+def _check_sidebar_reveal_self_tests(js: str) -> None:
+    problems = _sidebar_reveal_contract_problems(js)
+    expect(not problems, "sidebar self-test: committed docs.js must satisfy reveal contract: " + "; ".join(problems))
+    no_scroll = re.sub(r"docsSidebar\.scrollTop\s*=\s*next\s*;", "void next;", js, count=1)
+    with_scroll_into_view = js.replace(
+        "var maxScroll = sidebarMaxScroll();",
+        "activeLink.scrollIntoView();\n    var maxScroll = sidebarMaxScroll();",
+        1,
+    )
+    no_margin = js.replace("var margin = 8;", "var margin = 0;", 1)
+    no_hidden_guard = js.replace("if (!docsSidebar || sidebarUserScrolled || !sidebarIsVisible()) {", "if (!docsSidebar || sidebarUserScrolled) {", 1)
+    no_manual_guard = js.replace("sidebarUserScrolled || !sidebarIsVisible()", "!sidebarIsVisible()", 1)
+    no_sticky_head = js.replace('headStyle.position === "sticky" || headStyle.position === "fixed"', "false", 1)
+    no_resize_observer = js.replace("new ResizeObserver(requestSidebarReveal)", "new ResizeObserver(function () {})", 1)
+    no_fonts_hook = re.sub(
+        r"(document\.fonts\.ready\.then\(function \(\) \{\n      relandInitialHashTarget\(\);\n      requestTocClearanceUpdate\(\);\n)      requestSidebarReveal\(\);\n",
+        r"\1",
+        js,
+        count=1,
+    )
+    no_open_observer = js.replace("revealSidebarOnOpen();", "void 0;", 1)
+    mutations = [
+        ("missing scrollTop assignment", no_scroll, "must assign docsSidebar.scrollTop"),
+        ("scrollIntoView call", with_scroll_into_view, "must not use scrollIntoView"),
+        ("missing 8px margin", no_margin, "8px margin"),
+        ("missing hidden guard", no_hidden_guard, "must skip a hidden/unlaid-out sidebar"),
+        ("missing manual scroll guard", no_manual_guard, "must respect manual sidebar scroll state"),
+        ("missing sticky head inset", no_sticky_head, "sticky .sidebar-head bottom inset"),
+        ("missing ResizeObserver", no_resize_observer, "ResizeObserver must trigger sidebar reveal"),
+        ("missing fonts hook", no_fonts_hook, "document.fonts.ready must trigger sidebar reveal"),
+        ("missing drawer-open observer hook", no_open_observer, "MutationObserver must trigger sidebar reveal"),
+    ]
+    for label, mutated, expected in mutations:
+        expect(mutated != js, f"sidebar self-test: {label} mutation must apply")
+        if mutated == js:
+            continue
+        mutated_problems = _sidebar_reveal_contract_problems(mutated)
+        expect(
+            any(expected in problem for problem in mutated_problems),
+            f"sidebar self-test: {label} mutation must fail reveal contract (got: {'; '.join(mutated_problems) or 'none'})",
+        )
+
+
 def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
     docs_css_path = SITE / "assets" / "css" / "docs.css"
     docs_css = docs_css_path.read_text(encoding="utf-8") if docs_css_path.is_file() else ""
@@ -3482,6 +3624,9 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
     expect(re.search(r"setProperty\(\s*\"--toc-footer-clearance\"[\s\S]*?tocRevealPending\s*=\s*true", update_clearance_body) is not None, "docs js: updateTocClearance must queue an active TOC re-reveal after measuring")
     expect(re.search(r"applyActive\(\s*current\s*\)[\s\S]*?if\s*\(\s*tocRevealPending\s*\)[\s\S]*?\brevealActiveTocLink\s*\(", update_state_body) is not None, "docs js: updateScrollState must re-reveal the active desktop TOC link after reflow")
     expect(resize_handler is not None and "requestTocClearanceUpdate()" in resize_handler.group(1), "docs js: resize handler must refresh TOC clearance and reveal")
+    sidebar_problems = _sidebar_reveal_contract_problems(docs_js)
+    expect(not sidebar_problems, "docs js: sidebar reveal contract failed: " + "; ".join(sidebar_problems))
+    _check_sidebar_reveal_self_tests(docs_js)
     expect(re.search(r"filterCatalog\s*=\s*function[\s\S]*?requestScrollUpdate\(\);", docs_js) is not None, "docs js: catalog filter does not refresh scrollspy")
     filter_catalog = re.search(r"filterCatalog\s*=\s*function[\s\S]*?catalogSearch\.addEventListener\(\s*\"input\"\s*,\s*filterCatalog\s*\)", docs_js)
     filter_body = filter_catalog.group(0) if filter_catalog else ""

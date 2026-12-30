@@ -19,6 +19,16 @@
   var docsFooter = document.querySelector(".docs-footer");
   var docsMain = document.querySelector(".docs-main");
   var docsShell = document.querySelector(".docs-shell");
+  var docsSidebar = document.querySelector(".docs-sidebar");
+  var sidebarHead = docsSidebar ? docsSidebar.querySelector(".sidebar-head") : null;
+  var sidebarNav = docsSidebar ? docsSidebar.querySelector(".sidebar-nav") : null;
+  var sidebarRevealFrame = 0;
+  var sidebarOpenToken = 0;
+  var sidebarUserScrolled = false;
+  var sidebarAutoScrollTop = 0;
+  var sidebarAutoMaxScroll = 0;
+  var sidebarHasAutoScroll = false;
+  var sidebarDrawerWasOpen = false;
   var tocClearanceFrame = 0;
   var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".toc-link"));
   var tocTargets = [];
@@ -234,6 +244,145 @@
     }
   }
 
+  function sidebarMaxScroll() {
+    return Math.max(0, docsSidebar.scrollHeight - docsSidebar.clientHeight);
+  }
+
+  function sidebarIsVisible() {
+    if (!docsSidebar || !hasLayout(docsSidebar)) {
+      return false;
+    }
+    var style = window.getComputedStyle(docsSidebar);
+    return style.display !== "none" && style.visibility !== "hidden" && style.visibility !== "collapse" && docsSidebar.clientHeight > 0 && docsSidebar.clientWidth > 0;
+  }
+
+  function sidebarActiveLink() {
+    if (!docsSidebar) {
+      return null;
+    }
+    return docsSidebar.querySelector('.sidebar-group a.is-active[aria-current="page"]')
+      || docsSidebar.querySelector(".sidebar-group a.is-active")
+      || docsSidebar.querySelector('.sidebar-group a[aria-current="page"]');
+  }
+
+  function sidebarScrolledExternally() {
+    if (!sidebarHasAutoScroll || !docsSidebar) {
+      return false;
+    }
+    if (sidebarMaxScroll() !== sidebarAutoMaxScroll) {
+      return false;
+    }
+    return Math.abs(docsSidebar.scrollTop - sidebarAutoScrollTop) > 1.5;
+  }
+
+  function revealActiveSidebarLink() {
+    if (!docsSidebar || sidebarUserScrolled || !sidebarIsVisible()) {
+      return;
+    }
+    if (sidebarScrolledExternally()) {
+      sidebarUserScrolled = true;
+      return;
+    }
+    var activeLink = sidebarActiveLink();
+    if (!activeLink || !hasLayout(activeLink)) {
+      return;
+    }
+    var maxScroll = sidebarMaxScroll();
+    if (maxScroll <= 0) {
+      return;
+    }
+    var sidebarRect = docsSidebar.getBoundingClientRect();
+    var linkRect = activeLink.getBoundingClientRect();
+    var margin = 8;
+    var top = sidebarRect.top + margin;
+    if (sidebarHead && hasLayout(sidebarHead)) {
+      var headStyle = window.getComputedStyle(sidebarHead);
+      if (headStyle.position === "sticky" || headStyle.position === "fixed") {
+        var headRect = sidebarHead.getBoundingClientRect();
+        if (headRect.bottom + margin > top) {
+          top = headRect.bottom + margin;
+        }
+      }
+    }
+    var bottom = sidebarRect.bottom - margin;
+    var delta = 0;
+    if (linkRect.top < top) {
+      delta = linkRect.top - top;
+    } else if (linkRect.bottom > bottom) {
+      delta = linkRect.bottom - bottom;
+    }
+    if (!delta) {
+      sidebarAutoScrollTop = docsSidebar.scrollTop;
+      sidebarAutoMaxScroll = maxScroll;
+      sidebarHasAutoScroll = true;
+      return;
+    }
+    var next = docsSidebar.scrollTop + delta;
+    if (delta > 0) {
+      next = Math.ceil(next);
+    } else {
+      next = Math.floor(next);
+    }
+    if (next < 0) {
+      next = 0;
+    } else if (next > maxScroll) {
+      next = maxScroll;
+    }
+    if (next !== docsSidebar.scrollTop) {
+      docsSidebar.scrollTop = next;
+    }
+    sidebarAutoScrollTop = docsSidebar.scrollTop;
+    sidebarAutoMaxScroll = maxScroll;
+    sidebarHasAutoScroll = true;
+  }
+
+  function requestSidebarReveal() {
+    if (!docsSidebar || sidebarRevealFrame) {
+      return;
+    }
+    sidebarRevealFrame = window.requestAnimationFrame(function () {
+      sidebarRevealFrame = 0;
+      revealActiveSidebarLink();
+    });
+  }
+
+  function revealSidebarOnOpen() {
+    sidebarUserScrolled = false;
+    sidebarHasAutoScroll = false;
+    sidebarOpenToken += 1;
+    var token = sidebarOpenToken;
+    revealActiveSidebarLink();
+    if (typeof window.requestAnimationFrame !== "function") {
+      return;
+    }
+    window.requestAnimationFrame(function () {
+      if (token !== sidebarOpenToken || !document.body.classList.contains("nav-open")) {
+        return;
+      }
+      revealActiveSidebarLink();
+      window.requestAnimationFrame(function () {
+        if (token !== sidebarOpenToken || !document.body.classList.contains("nav-open")) {
+          return;
+        }
+        revealActiveSidebarLink();
+      });
+    });
+  }
+
+  function markSidebarUserScroll() {
+    sidebarUserScrolled = true;
+  }
+
+  function isSidebarScrollKey(event) {
+    var target = event.target || {};
+    var tag = (target.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea" || tag === "select" || target.isContentEditable) {
+      return false;
+    }
+    var key = event.key;
+    return key === "ArrowDown" || key === "ArrowUp" || key === "PageDown" || key === "PageUp" || key === "Home" || key === "End" || key === " " || key === "Spacebar";
+  }
+
   tocLinks.forEach(function (link) {
     link.addEventListener("click", function (event) {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
@@ -382,15 +531,18 @@
   window.addEventListener("resize", function () {
     requestScrollUpdate();
     requestTocClearanceUpdate();
+    requestSidebarReveal();
   });
   window.addEventListener("hashchange", syncHashTarget);
   window.addEventListener("load", function () {
     requestScrollUpdate();
     requestTocClearanceUpdate();
+    requestSidebarReveal();
   });
   window.addEventListener("pageshow", function () {
     requestScrollUpdate();
     requestTocClearanceUpdate();
+    requestSidebarReveal();
   });
   if (typeof ResizeObserver === "function" && docsFooter) {
     new ResizeObserver(requestTocClearanceUpdate).observe(docsFooter);
@@ -399,11 +551,55 @@
     document.fonts.ready.then(function () {
       relandInitialHashTarget();
       requestTocClearanceUpdate();
+      requestSidebarReveal();
     });
   }
   updateTocClearance();
   syncHashTarget();
   landInitialHashTarget();
+  if (docsSidebar) {
+    docsSidebar.addEventListener("wheel", markSidebarUserScroll, { passive: true });
+    docsSidebar.addEventListener("touchstart", markSidebarUserScroll, { passive: true });
+    docsSidebar.addEventListener("touchmove", markSidebarUserScroll, { passive: true });
+    docsSidebar.addEventListener("pointerdown", markSidebarUserScroll, { passive: true });
+    docsSidebar.addEventListener("mousedown", markSidebarUserScroll, { passive: true });
+    docsSidebar.addEventListener("keydown", function (event) {
+      if (isSidebarScrollKey(event)) {
+        markSidebarUserScroll();
+      }
+    });
+    docsSidebar.addEventListener("scroll", function () {
+      if (sidebarUserScrolled) {
+        return;
+      }
+      if (sidebarScrolledExternally()) {
+        sidebarUserScrolled = true;
+      } else {
+        requestSidebarReveal();
+      }
+    }, { passive: true });
+    if (typeof MutationObserver === "function") {
+      var sidebarClassObserver = new MutationObserver(function () {
+        var open = document.body.classList.contains("nav-open");
+        if (open && !sidebarDrawerWasOpen) {
+          revealSidebarOnOpen();
+        }
+        sidebarDrawerWasOpen = open;
+      });
+      sidebarClassObserver.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    }
+    if (typeof ResizeObserver === "function") {
+      var sidebarResizeObserver = new ResizeObserver(requestSidebarReveal);
+      sidebarResizeObserver.observe(docsSidebar);
+      if (sidebarHead) {
+        sidebarResizeObserver.observe(sidebarHead);
+      }
+      if (sidebarNav) {
+        sidebarResizeObserver.observe(sidebarNav);
+      }
+    }
+    revealActiveSidebarLink();
+  }
 
   /* Catalog filter */
   var catalogSearch = document.querySelector("[data-catalog-search]");
