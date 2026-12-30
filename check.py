@@ -163,6 +163,24 @@ def normalize(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def js_function_body(source: str, name: str) -> str:
+    match = re.search(rf"function\s+{re.escape(name)}\s*\([^)]*\)\s*\{{", source)
+    if not match:
+        return ""
+    depth = 1
+    index = match.end()
+    while index < len(source):
+        char = source[index]
+        if char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth == 0:
+                return source[match.end():index]
+        index += 1
+    return ""
+
+
 def strip_html_text(fragment: str) -> str:
     value = re.sub(r"<(script|style|svg)\b[^>]*>.*?</\1>", " ", fragment, flags=re.S | re.I)
     value = re.sub(r'<a class="heading-anchor"[^>]*>.*?</a>', "", value, flags=re.S)
@@ -950,7 +968,18 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
     expect(re.search(r"function\s+updateTocClearance[\s\S]*?docsFooter\.getBoundingClientRect\(\)[\s\S]*?setProperty\(\s*\"--toc-footer-clearance\"", docs_js) is not None, "docs js: TOC footer clearance must be measured from .docs-footer and stored in --toc-footer-clearance")
     for token in ("ResizeObserver", "document.fonts", "requestTocClearanceUpdate"):
         expect(token in docs_js, f"docs js: TOC clearance refresh missing {token}")
-    expect(".toc-sticky" in docs_js and re.search(r"\.scrollTop\s*=", docs_js) is not None, "docs js: active TOC link reveal must adjust .toc-sticky.scrollTop")
+    reveal_toc_body = js_function_body(docs_js, "revealTocLink")
+    apply_active_body = js_function_body(docs_js, "applyActive")
+    reveal_current_body = js_function_body(docs_js, "revealActiveTocLink")
+    update_clearance_body = js_function_body(docs_js, "updateTocClearance")
+    update_state_body = js_function_body(docs_js, "updateScrollState")
+    resize_handler = re.search(r"window\.addEventListener\(\s*\"resize\"\s*,\s*function\s*\(\)\s*\{([\s\S]*?)\n  \}\);", docs_js)
+    expect(re.search(r"\btocSticky\.scrollTop\s*=(?!=)", reveal_toc_body) is not None, "docs js: revealTocLink must assign tocSticky.scrollTop")
+    expect(re.search(r"\brevealTocLink\s*\(", apply_active_body) is not None, "docs js: applyActive must invoke revealTocLink")
+    expect(re.search(r"activeRoot\s*(?:===|!==)\s*docsToc", reveal_current_body) is not None and re.search(r"\brevealTocLink\s*\(", reveal_current_body) is not None, "docs js: revealActiveTocLink must scope to the desktop TOC and invoke revealTocLink")
+    expect(re.search(r"setProperty\(\s*\"--toc-footer-clearance\"[\s\S]*?tocRevealPending\s*=\s*true", update_clearance_body) is not None, "docs js: updateTocClearance must queue an active TOC re-reveal after measuring")
+    expect(re.search(r"applyActive\(\s*current\s*\)[\s\S]*?if\s*\(\s*tocRevealPending\s*\)[\s\S]*?\brevealActiveTocLink\s*\(", update_state_body) is not None, "docs js: updateScrollState must re-reveal the active desktop TOC link after reflow")
+    expect(resize_handler is not None and "requestTocClearanceUpdate()" in resize_handler.group(1), "docs js: resize handler must refresh TOC clearance and reveal")
     expect(re.search(r"filterCatalog\s*=\s*function[\s\S]*?requestScrollUpdate\(\);", docs_js) is not None, "docs js: catalog filter does not refresh scrollspy")
     for rel in REQUIRED_DOCS_PAGES:
         if not expect(rel in scanned, f"docs: missing page {rel}"):

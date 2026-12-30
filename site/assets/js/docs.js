@@ -26,6 +26,7 @@
   var activeId = "";
   var activeRoot = null;
   var ticking = false;
+  var tocRevealPending = false;
 
   function decodeFragment(value) {
     try {
@@ -74,6 +75,7 @@
       clearance = 0;
     }
     document.documentElement.style.setProperty("--toc-footer-clearance", clearance.toFixed(2) + "px");
+    tocRevealPending = true;
     requestScrollUpdate();
   }
 
@@ -171,9 +173,22 @@
     }
   }
 
+  function revealActiveTocLink() {
+    if (activeRoot !== docsToc || !activeId || !tocSticky) {
+      return;
+    }
+    for (var i = 0; i < tocLinks.length; i += 1) {
+      if (linkTargetId(tocLinks[i]) === activeId && tocSticky.contains(tocLinks[i])) {
+        revealTocLink(tocLinks[i]);
+        return;
+      }
+    }
+  }
+
   function updateScrollState() {
     ticking = false;
     if (!tocTargets.length) {
+      tocRevealPending = false;
       return;
     }
     var offset = scrollOffset() + 2;
@@ -201,6 +216,10 @@
       }
     }
     applyActive(current);
+    if (tocRevealPending) {
+      tocRevealPending = false;
+      revealActiveTocLink();
+    }
   }
 
   function requestScrollUpdate() {
