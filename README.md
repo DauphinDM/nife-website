@@ -55,6 +55,7 @@ python3 check.py
 `check.py` validates the committed `site/` and, when a Nife source checkout is available, checks source coverage and a byte-identical rebuild:
 
 - six marketing pages (short home with hero, brief, Installation Manager promo and explore directory; focused Language, Libraries, Performance, Examples and Download pages), Cobalt Night ink/bone/cobalt/tangerine/lime rooms, real logo artwork in every header/footer, compile-target switch, specimen parallax/reduced-motion hooks, local fonts, server-rendered `aria-current="page"` on the matching header navigation (both Download controls on `download.html`, none on home) and no legacy eyebrow/badge/theme-toggle markup
+- Language page cobalt room contrast: `check.py` parses the exact `.section-cobalt`, `.lang-head-side p`, `.lang-copy p`, `.lang-copy .lang-fact`, inline-code, footer-link and `.btn-bone` declarations from `landing.css`, alpha-composites foreground and background layers over `#2845ff`, and requires at least 4.5:1 for normal text and each interactive state; headings and links use bone, lead/body copy 94% bone, mono facts 92% bone, and inline code bone on a 20% ink chip
 - download page platform detection (`data-platform-panel` linux/windows/other plus manual `data-platform-select`), all seven exact release links concentrated there, every Linux package, portable Windows ZIP, source archive, Installation Manager promotion, signed repository fingerprint, package-manager commands and Windows/Wine caveats
 - shared `syntax.js` Nife/shell tokenizer applied to every `pre code[class*="language-"]` on marketing pages and docs, with light paper and dark sheet token palettes
 - accessible copy-action feedback on every marketing and docs page: persistent `.copy-status` `role="status"`/`aria-live="polite"` region, `copy-label` and `aria-label` state updates, distinct `.is-copied`/`.is-copy-error` states and error icons, icon-only catalog button labels, fallback focus/selection restoration, page-wide stale-operation/fallback guards and stale-timer guards in `landing.js`/`site.js`
@@ -95,7 +96,7 @@ templates/pages/          split marketing bodies: language, libraries, performan
 templates/docs_page.html  fixed Cobalt Night docs shell with canonical/OG/Twitter metadata: ink capsule header, logo, sidebar rail, TOC, search dialog, pagination
 templates/icons.html      inline SVG icon sprite (real logo is served as PNG, no fabricated mark)
 static/css/base.css       local Cobalt Night tokens, shared docs buttons/code blocks/copy states/focus/live-region utilities
-static/css/landing.css    shared marketing rooms, hero specimens, copy states, responsive layout and motion
+static/css/landing.css    shared marketing rooms, cobalt language contrast, hero specimens, copy states, responsive layout and motion
 static/css/pages.css      real-logo sizing, page heads, brief/explore, platform panel, manager promo, landing token colors
 static/css/docs.css       fixed Cobalt Night ink reading room: ink header/rail, bone prose, paper code sheets, copy states, editorial docs-home/catalog/fact-list, viewport-fit search dialog with vh/dvh fallbacks, natural-height sparse rows and short-height/mobile chrome
 static/fonts/             self-hosted Familjen Grotesk and IBM Plex Mono WOFF2 + OFL licenses

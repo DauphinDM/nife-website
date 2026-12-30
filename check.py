@@ -179,6 +179,279 @@ def vh_fallbacks_before_dvh(css: str) -> bool:
     return found
 
 
+def _split_css_selectors(selector_list: str) -> list[str]:
+    parts: list[str] = []
+    depth = 0
+    quote = ""
+    start = 0
+    for index, char in enumerate(selector_list):
+        if quote:
+            if char == quote and (index == 0 or selector_list[index - 1] != "\\"):
+                quote = ""
+            continue
+        if char in "\"'":
+            quote = char
+        elif char in "([":
+            depth += 1
+        elif char in ")]":
+            depth = max(0, depth - 1)
+        elif char == "," and depth == 0:
+            parts.append(selector_list[start:index])
+            start = index + 1
+    parts.append(selector_list[start:])
+    return [re.sub(r"\s+", " ", part).strip() for part in parts if part.strip()]
+
+
+def _parse_css_block(text: str) -> list[tuple[str, str]]:
+    rules: list[tuple[str, str]] = []
+    index = 0
+    length = len(text)
+    while index < length:
+        while index < length and text[index] in " \t\r\n;":
+            index += 1
+        if index >= length:
+            break
+        start = index
+        while index < length and text[index] not in "{};":
+            index += 1
+        if index >= length:
+            break
+        if text[index] == ";":
+            index += 1
+            continue
+        if text[index] == "}":
+            index += 1
+            continue
+        prelude = text[start:index].strip()
+        depth = 1
+        end = index + 1
+        while end < length and depth:
+            if text[end] == "{":
+                depth += 1
+            elif text[end] == "}":
+                depth -= 1
+            end += 1
+        body = text[index + 1:end - 1] if depth == 0 else text[index + 1:length]
+        index = end
+        if prelude.startswith("@"):
+            if prelude.lower().startswith(("@media", "@supports", "@layer", "@container", "@document")):
+                rules.extend(_parse_css_block(body))
+            continue
+        for selector in _split_css_selectors(prelude):
+            rules.append((selector, body))
+    return rules
+
+
+def _css_rules(css: str) -> list[tuple[str, str]]:
+    return _parse_css_block(re.sub(r"/\*.*?\*/", "", css, flags=re.S))
+
+
+def _css_declarations(body: str) -> dict[str, str]:
+    declarations: dict[str, str] = {}
+    for item in body.split(";"):
+        if ":" not in item:
+            continue
+        name, value = item.split(":", 1)
+        name = name.strip().lower()
+        value = re.sub(r"\s*!important\s*$", "", value.strip(), flags=re.I)
+        if name and value:
+            declarations[name] = value
+    return declarations
+
+
+def _css_selector_declarations(rules: list[tuple[str, str]], selector: str) -> dict[str, str]:
+    declarations: dict[str, str] = {}
+    for rule_selector, body in rules:
+        if rule_selector == selector:
+            declarations.update(_css_declarations(body))
+    return declarations
+
+
+def _css_variables(rules: list[tuple[str, str]]) -> dict[str, str]:
+    variables: dict[str, str] = {}
+    for selector, body in rules:
+        if selector == ":root":
+            for name, value in _css_declarations(body).items():
+                if name.startswith("--"):
+                    variables[name] = value
+    return variables
+
+
+def _split_css_arguments(value: str) -> list[str]:
+    parts: list[str] = []
+    depth = 0
+    quote = ""
+    start = 0
+    for index, char in enumerate(value):
+        if quote:
+            if char == quote and (index == 0 or value[index - 1] != "\\"):
+                quote = ""
+            continue
+        if char in "\"'":
+            quote = char
+        elif char == "(":
+            depth += 1
+        elif char == ")":
+            depth = max(0, depth - 1)
+        elif char == "," and depth == 0:
+            parts.append(value[start:index])
+            start = index + 1
+    parts.append(value[start:])
+    return parts
+
+
+def _resolve_css_value(value: str, variables: dict[str, str]) -> str:
+    value = value.strip()
+    if value.startswith("var(") and value.endswith(")"):
+        arguments = _split_css_arguments(value[4:-1])
+        name = arguments[0].strip()
+        if name in variables:
+            return _resolve_css_value(variables[name], variables)
+        if len(arguments) > 1:
+            return _resolve_css_value(",".join(arguments[1:]), variables)
+        raise ValueError(f"undefined CSS variable {name}")
+    return value
+
+
+def _parse_css_color(value: str, variables: dict[str, str]) -> tuple[float, float, float, float]:
+    resolved = _resolve_css_value(value, variables).lower()
+    if resolved == "transparent":
+        return (0.0, 0.0, 0.0, 0.0)
+    if resolved.startswith("#"):
+        digits = resolved[1:]
+        if len(digits) in (3, 4):
+            digits = "".join(char * 2 for char in digits)
+        if len(digits) == 6:
+            digits += "ff"
+        if len(digits) == 8:
+            return (
+                float(int(digits[0:2], 16)),
+                float(int(digits[2:4], 16)),
+                float(int(digits[4:6], 16)),
+                int(digits[6:8], 16) / 255.0,
+            )
+        raise ValueError(f"unsupported hex color {value!r}")
+    match = re.fullmatch(r"rgba?\(([^)]+)\)", resolved)
+    if not match:
+        raise ValueError(f"unsupported CSS color {value!r}")
+    tokens = match.group(1).replace("/", " ").replace(",", " ").split()
+    if len(tokens) not in (3, 4):
+        raise ValueError(f"unsupported CSS color {value!r}")
+    channels = [float(token[:-1]) * 2.55 if token.endswith("%") else float(token) for token in tokens[:3]]
+    alpha = 1.0
+    if len(tokens) == 4:
+        alpha = float(tokens[3][:-1]) / 100.0 if tokens[3].endswith("%") else float(tokens[3])
+    return (channels[0], channels[1], channels[2], max(0.0, min(1.0, alpha)))
+
+
+def _composite_css_color(top: tuple[float, float, float, float], bottom: tuple[float, float, float, float]) -> tuple[float, float, float, float]:
+    top_alpha = top[3]
+    bottom_alpha = bottom[3]
+    out_alpha = top_alpha + bottom_alpha * (1.0 - top_alpha)
+    if out_alpha <= 0.0:
+        return (0.0, 0.0, 0.0, 0.0)
+    return (
+        (top[0] * top_alpha + bottom[0] * bottom_alpha * (1.0 - top_alpha)) / out_alpha,
+        (top[1] * top_alpha + bottom[1] * bottom_alpha * (1.0 - top_alpha)) / out_alpha,
+        (top[2] * top_alpha + bottom[2] * bottom_alpha * (1.0 - top_alpha)) / out_alpha,
+        out_alpha,
+    )
+
+
+def _contrast_ratio(foreground: tuple[float, float, float, float], background: tuple[float, float, float, float]) -> float:
+    opaque_background = _composite_css_color(background, (255.0, 255.0, 255.0, 1.0))
+    effective_foreground = _composite_css_color(foreground, opaque_background)
+
+    def luminance(color: tuple[float, float, float, float]) -> float:
+        channels = []
+        for channel in color[:3]:
+            value = channel / 255.0
+            channels.append(value / 12.92 if value <= 0.03928 else ((value + 0.055) / 1.055) ** 2.4)
+        return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
+
+    lighter = max(luminance(effective_foreground), luminance(opaque_background))
+    darker = min(luminance(effective_foreground), luminance(opaque_background))
+    return (lighter + 0.05) / (darker + 0.05)
+
+
+def check_language_cobalt_contrast(landing_css: str) -> None:
+    rules = _css_rules(landing_css)
+    variables = _css_variables(rules)
+    try:
+        blue = _parse_css_color("var(--blue)", variables)
+        bone = _parse_css_color("var(--bone)", variables)
+    except ValueError as error:
+        expect(False, f"contrast: Cobalt Night tokens are unreadable: {error}")
+        return
+    expect(blue[:3] == (40.0, 69.0, 255.0) and blue[3] == 1.0, "contrast: global --blue token must remain #2845ff")
+    expect(bone[:3] == (244.0, 240.0, 230.0) and bone[3] == 1.0, "contrast: global --bone token must remain #f4f0e6")
+
+    section = _css_selector_declarations(rules, ".section-cobalt")
+    background_value = section.get("background-color", section.get("background"))
+    if not expect(background_value is not None, "contrast: .section-cobalt background declaration missing"):
+        return
+    try:
+        section_background = _composite_css_color(_parse_css_color(background_value, variables), (255.0, 255.0, 255.0, 1.0))
+    except ValueError as error:
+        expect(False, f"contrast: .section-cobalt background is unreadable: {error}")
+        return
+    expect(section_background[:3] == (40.0, 69.0, 255.0), "contrast: .section-cobalt background must composite to #2845ff")
+
+    def check_text(label: str, foreground_value: str, background: tuple[float, float, float, float]) -> None:
+        try:
+            foreground = _parse_css_color(foreground_value, variables)
+        except ValueError as error:
+            expect(False, f"contrast: {label} color is unreadable: {error}")
+            return
+        ratio = _contrast_ratio(foreground, background)
+        expect(ratio >= 4.5, f"contrast: {label} is {ratio:.2f}:1 against its composited background; expected at least 4.5:1")
+
+    def check_selector_text(label: str, selector: str, backdrop: tuple[float, float, float, float]) -> dict[str, str]:
+        declarations = _css_selector_declarations(rules, selector)
+        if not expect(bool(declarations), f"contrast: {selector} rule missing"):
+            return declarations
+        if not expect("color" in declarations, f"contrast: {selector} color declaration missing"):
+            return declarations
+        background_value = declarations.get("background-color", declarations.get("background"))
+        if background_value is None:
+            effective_background = backdrop
+        else:
+            try:
+                effective_background = _composite_css_color(_parse_css_color(background_value, variables), backdrop)
+            except ValueError as error:
+                expect(False, f"contrast: {label} background is unreadable: {error}")
+                return declarations
+        check_text(label, declarations["color"], effective_background)
+        return declarations
+
+    check_selector_text("cobalt section text", ".section-cobalt", section_background)
+    check_selector_text("language lead copy", ".lang-head-side p", section_background)
+    lang_copy = check_selector_text("language body copy", ".lang-copy p", section_background)
+    check_selector_text("language facts", ".lang-copy .lang-fact", section_background)
+
+    for selector, label, inherited in (
+        (".section-cobalt p code", "inline code in language paragraphs", lang_copy.get("color", section.get("color", ""))),
+        (".section-cobalt li code", "inline code in language list items", section.get("color", "")),
+    ):
+        declarations = _css_selector_declarations(rules, selector)
+        if not expect(bool(declarations), f"contrast: {selector} rule missing"):
+            continue
+        code_background_value = declarations.get("background-color", declarations.get("background"))
+        if not expect(code_background_value is not None, f"contrast: {label} background declaration missing"):
+            continue
+        try:
+            code_background = _composite_css_color(_parse_css_color(code_background_value, variables), section_background)
+        except ValueError as error:
+            expect(False, f"contrast: {label} background is unreadable: {error}")
+            continue
+        check_text(label, declarations.get("color", inherited), code_background)
+
+    check_selector_text("language footer links", ".lang-links a", section_background)
+    check_selector_text("language footer link hover", ".lang-links a:hover", section_background)
+    check_selector_text("language body button", ".btn-bone", section_background)
+    check_selector_text("language body button hover", ".btn-bone:hover", section_background)
+
+
 def js_function_body(source: str, name: str) -> str:
     match = re.search(rf"function\s+{re.escape(name)}\s*\([^)]*\)\s*\{{", source)
     if not match:
@@ -760,6 +1033,7 @@ def check_marketing_pages(scanned: dict[str, dict]) -> str:
     syntax_js = (SITE / "assets" / "js" / "syntax.js").read_text(encoding="utf-8") if (SITE / "assets" / "js" / "syntax.js").is_file() else ""
     landing_css = (SITE / "assets" / "css" / "landing.css").read_text(encoding="utf-8") if (SITE / "assets" / "css" / "landing.css").is_file() else ""
     pages_css = (SITE / "assets" / "css" / "pages.css").read_text(encoding="utf-8") if (SITE / "assets" / "css" / "pages.css").is_file() else ""
+    check_language_cobalt_contrast(landing_css)
     expect("prefers-reduced-motion" in landing_css and "prefers-reduced-motion" in landing_js, "marketing: reduced-motion guard missing")
     expect("pointer: fine" in landing_js, "marketing: fine-pointer parallax guard missing")
     expect("tokenizeNife" in syntax_js and "highlightAll" in syntax_js and "tok-kw" in syntax_js, "marketing: shared Nife syntax highlighter missing")

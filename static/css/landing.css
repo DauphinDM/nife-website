@@ -256,10 +256,14 @@ li code {
 
 .hero p code,
 .section-ink p code,
-.section-ink li code,
+.section-ink li code {
+  background: rgba(244, 240, 230, 0.12);
+}
+
 .section-cobalt p code,
 .section-cobalt li code {
-  background: rgba(244, 240, 230, 0.12);
+  background: rgba(14, 14, 17, 0.2);
+  color: var(--bone);
 }
 
 .section-lime p code,
@@ -1232,7 +1236,7 @@ body.nav-open .nav-icon-close {
 
 .lang-head-side p {
   max-width: 40ch;
-  color: rgba(244, 240, 230, 0.8);
+  color: rgba(244, 240, 230, 0.94);
   line-height: 1.6;
 }
 
@@ -1273,13 +1277,13 @@ body.nav-open .nav-icon-close {
 .lang-copy p {
   max-width: 44ch;
   margin-top: 16px;
-  color: rgba(244, 240, 230, 0.82);
+  color: rgba(244, 240, 230, 0.94);
   line-height: 1.6;
 }
 
 .lang-copy .lang-fact {
   max-width: none;
-  color: rgba(244, 240, 230, 0.7);
+  color: rgba(244, 240, 230, 0.92);
   font-family: var(--font-mono);
   font-size: 0.72rem;
   letter-spacing: 0.01em;
