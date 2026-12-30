@@ -1437,6 +1437,12 @@
     border-color 0.2s var(--ease-out);
 }
 
+.prose a.catalog-jump-link[hidden],
+.toc-link[hidden],
+.toc-mobile .toc-link[hidden] {
+  display: none;
+}
+
 .prose a.catalog-jump-link:hover {
   border-bottom-color: var(--lime);
   color: var(--lime);

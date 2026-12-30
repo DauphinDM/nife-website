@@ -135,7 +135,7 @@
   }
 
   function hasLayout(element) {
-    return element.getClientRects().length > 0;
+    return !!element && element.getClientRects().length > 0;
   }
 
   function revealTocLink(link) {
@@ -235,7 +235,7 @@
         return;
       }
       var id = linkTargetId(link);
-      if (seenIds[id]) {
+      if (seenIds[id] && hasLayout(tocTargetById(id))) {
         applyActive(id);
       }
     });
@@ -244,7 +244,7 @@
   function syncHashTarget() {
     var hash = window.location.hash || "";
     var id = hash.charAt(0) === "#" ? decodeFragment(hash.slice(1)) : "";
-    if (id && tocTargetById(id)) {
+    if (id && hasLayout(tocTargetById(id))) {
       applyActive(id);
     }
     requestScrollUpdate();
@@ -307,6 +307,7 @@
     var catalogGroups = Array.prototype.slice.call(document.querySelectorAll("[data-catalog-group]"));
     var catalogStatus = document.querySelector("[data-catalog-status]");
     var catalogEmpty = document.querySelector("[data-catalog-empty]");
+    var catalogJumpLinks = Array.prototype.slice.call(document.querySelectorAll(".catalog-jump-link"));
 
     var filterCatalog = function () {
       var query = catalogSearch.value.trim().toLowerCase();
@@ -322,16 +323,37 @@
           visible += 1;
         }
       });
+      var groupVisibility = {};
       catalogGroups.forEach(function (group) {
         var hasVisible = !!group.querySelector("[data-module-card]:not(.is-hidden)");
         group.classList.toggle("is-hidden", !hasVisible);
+        var heading = group.querySelector("h2[id]");
+        if (heading) {
+          groupVisibility[heading.id] = hasVisible;
+        }
       });
+      var syncGroupLink = function (link) {
+        var id = linkTargetId(link);
+        if (!id || !Object.prototype.hasOwnProperty.call(groupVisibility, id)) {
+          return;
+        }
+        var hidden = !groupVisibility[id];
+        link.hidden = hidden;
+        if (hidden) {
+          link.setAttribute("aria-hidden", "true");
+        } else {
+          link.removeAttribute("aria-hidden");
+        }
+      };
+      catalogJumpLinks.forEach(syncGroupLink);
+      tocLinks.forEach(syncGroupLink);
       if (catalogStatus) {
         catalogStatus.textContent = "Showing " + visible + " of " + moduleCards.length + " modules" + (query ? " matching “" + catalogSearch.value.trim() + "”" : "") + ".";
       }
       if (catalogEmpty) {
         catalogEmpty.classList.toggle("is-visible", visible === 0);
       }
+      tocRevealPending = true;
       requestScrollUpdate();
     };
 
