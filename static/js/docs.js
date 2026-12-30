@@ -13,6 +13,7 @@
   /* TOC scrollspy */
   var siteHeader = document.querySelector(".site-header");
   var docsToc = document.querySelector(".docs-toc");
+  var tocSticky = docsToc ? docsToc.querySelector(".toc-sticky") : null;
   var mobileToc = document.querySelector(".toc-mobile");
   var docsLayout = document.querySelector(".docs-layout");
   var docsFooter = document.querySelector(".docs-footer");
@@ -73,6 +74,7 @@
       clearance = 0;
     }
     document.documentElement.style.setProperty("--toc-footer-clearance", clearance.toFixed(2) + "px");
+    requestScrollUpdate();
   }
 
   function requestTocClearanceUpdate() {
@@ -114,19 +116,59 @@
     }
     activeId = id;
     activeRoot = root;
+    var activeLink = null;
     tocLinks.forEach(function (link) {
       var isActive = linkTargetId(link) === id && (root === document || root.contains(link));
       link.classList.toggle("is-active", isActive);
       if (isActive) {
+        activeLink = link;
         link.setAttribute("aria-current", "location");
       } else {
         link.removeAttribute("aria-current");
       }
     });
+    if (root === docsToc && activeLink) {
+      revealTocLink(activeLink);
+    }
   }
 
   function hasLayout(element) {
     return element.getClientRects().length > 0;
+  }
+
+  function revealTocLink(link) {
+    if (!tocSticky || !link || !tocSticky.contains(link) || !hasLayout(link)) {
+      return;
+    }
+    var target = tocTargetById(linkTargetId(link));
+    if (!target || !hasLayout(target)) {
+      return;
+    }
+    var maxScroll = tocSticky.scrollHeight - tocSticky.clientHeight;
+    if (maxScroll <= 0) {
+      return;
+    }
+    var linkRect = link.getBoundingClientRect();
+    var viewportRect = tocSticky.getBoundingClientRect();
+    var padding = 8;
+    var delta = 0;
+    if (linkRect.top < viewportRect.top + padding) {
+      delta = linkRect.top - (viewportRect.top + padding);
+    } else if (linkRect.bottom > viewportRect.bottom - padding) {
+      delta = linkRect.bottom - (viewportRect.bottom - padding);
+    }
+    if (!delta) {
+      return;
+    }
+    var next = tocSticky.scrollTop + delta;
+    if (next < 0) {
+      next = 0;
+    } else if (next > maxScroll) {
+      next = maxScroll;
+    }
+    if (next !== tocSticky.scrollTop) {
+      tocSticky.scrollTop = next;
+    }
   }
 
   function updateScrollState() {

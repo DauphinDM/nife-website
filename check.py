@@ -950,6 +950,7 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
     expect(re.search(r"function\s+updateTocClearance[\s\S]*?docsFooter\.getBoundingClientRect\(\)[\s\S]*?setProperty\(\s*\"--toc-footer-clearance\"", docs_js) is not None, "docs js: TOC footer clearance must be measured from .docs-footer and stored in --toc-footer-clearance")
     for token in ("ResizeObserver", "document.fonts", "requestTocClearanceUpdate"):
         expect(token in docs_js, f"docs js: TOC clearance refresh missing {token}")
+    expect(".toc-sticky" in docs_js and re.search(r"\.scrollTop\s*=", docs_js) is not None, "docs js: active TOC link reveal must adjust .toc-sticky.scrollTop")
     expect(re.search(r"filterCatalog\s*=\s*function[\s\S]*?requestScrollUpdate\(\);", docs_js) is not None, "docs js: catalog filter does not refresh scrollspy")
     for rel in REQUIRED_DOCS_PAGES:
         if not expect(rel in scanned, f"docs: missing page {rel}"):
