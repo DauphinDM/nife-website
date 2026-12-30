@@ -1171,7 +1171,25 @@
       );
     }
 
+    function closeOpenDrawer() {
+      if (!document.body.classList.contains("nav-open")) {
+        return;
+      }
+      var closers = document.querySelectorAll("[data-nav-close]");
+      for (var i = 0; i < closers.length; i += 1) {
+        var closer = closers[i];
+        if (closer.getClientRects().length > 0 && window.getComputedStyle(closer).visibility !== "hidden") {
+          closer.click();
+          break;
+        }
+      }
+    }
+
     function openSearch() {
+      closeOpenDrawer();
+      if (document.body.classList.contains("nav-open")) {
+        return;
+      }
       if (typeof dialog.showModal === "function") {
         if (!dialog.open) {
           dialog.showModal();

@@ -4353,6 +4353,72 @@ def _check_search_retry_self_tests(js: str) -> None:
         )
 
 
+def _search_drawer_close_contract_problems(js: str) -> list[str]:
+    problems: list[str] = []
+    if not js:
+        return ["docs.js is missing"]
+    open_search = js_function_body(js, "openSearch")
+    if not open_search:
+        problems.append("openSearch function missing")
+    else:
+        close_call = re.search(r"\bcloseOpenDrawer\s*\(\s*\)\s*;", open_search)
+        show_modal = re.search(r"\bshowModal\s*\(\s*\)", open_search)
+        if close_call is None:
+            problems.append("openSearch must close an open docs drawer before showing the dialog")
+        elif show_modal is None:
+            problems.append("openSearch must still call showModal")
+        elif close_call.start() > show_modal.start():
+            problems.append("openSearch must call closeOpenDrawer() before showModal()")
+        still_open_guard = re.search(
+            r"if\s*\(\s*document\.body\.classList\.contains\(\s*\"nav-open\"\s*\)\s*\)\s*\{\s*return\s*;\s*\}",
+            open_search,
+        )
+        if still_open_guard is None:
+            problems.append("openSearch must return instead of stacking the dialog if the drawer is still open")
+        elif show_modal is not None and still_open_guard.start() > show_modal.start():
+            problems.append("openSearch must check the drawer state before showModal()")
+    close_drawer = js_function_body(js, "closeOpenDrawer")
+    if not close_drawer:
+        problems.append("closeOpenDrawer function missing")
+    else:
+        if re.search(r"document\.body\.classList\.contains\(\s*\"nav-open\"\s*\)", close_drawer) is None:
+            problems.append("closeOpenDrawer must only act while the docs drawer is open")
+        if re.search(r"querySelectorAll\(\s*\"\[data-nav-close\]\"\s*\)", close_drawer) is None:
+            problems.append("closeOpenDrawer must use the existing [data-nav-close] controls")
+        if (
+            re.search(r"getClientRects\(\)\.length\s*>\s*0", close_drawer) is None
+            or re.search(r"getComputedStyle\([^)]*\)\.visibility\s*!==\s*\"hidden\"", close_drawer) is None
+        ):
+            problems.append("closeOpenDrawer must trigger only a rendered, visible close control")
+        if re.search(r"\.click\(\s*\)", close_drawer) is None:
+            problems.append("closeOpenDrawer must click the visible close control so the site drawer close path handles state and focus")
+        if re.search(r"classList\.(?:remove|toggle)\(\s*\"nav-open\"", close_drawer) is not None:
+            problems.append("closeOpenDrawer must not strip nav-open directly instead of using the site close path")
+        if re.search(r"\bsetNav\s*\(|\.inert\s*=|setAttribute\(\s*\"inert\"|\.hidden\s*=", close_drawer) is not None:
+            problems.append("closeOpenDrawer must delegate drawer state cleanup to the site close path")
+    return problems
+
+
+def _check_search_drawer_close_self_tests(js: str) -> None:
+    problems = _search_drawer_close_contract_problems(js)
+    expect(not problems, "search self-test: committed docs.js must satisfy drawer-close contract: " + "; ".join(problems))
+    guard = re.search(
+        r"\n[ \t]*closeOpenDrawer\(\);\s*\n[ \t]*if\s*\(\s*document\.body\.classList\.contains\(\s*\"nav-open\"\s*\)\s*\)\s*\{\s*return\s*;\s*\}\s*\n",
+        js,
+    )
+    expect(guard is not None, "search self-test: openSearch drawer guard must be present to mutate")
+    if guard is not None:
+        mutated = js[:guard.start()] + "\n" + js[guard.end():]
+        expect(mutated != js, "search self-test: removing openSearch drawer guard mutation must apply")
+        mutated_problems = _search_drawer_close_contract_problems(mutated)
+        expect(
+            any("close an open docs drawer before showing the dialog" in problem for problem in mutated_problems),
+            "search self-test: removing openSearch drawer guard must fail drawer-close contract (got: "
+            + ("; ".join(mutated_problems) or "none")
+            + ")",
+        )
+
+
 def check_search_index(scanned: dict[str, dict]) -> None:
     index_path = SITE / "assets" / "search-index.json"
     expect(index_path.is_file(), "search: assets/search-index.json missing")
@@ -4413,6 +4479,9 @@ def check_search_index(scanned: dict[str, dict]) -> None:
     retry_problems = _search_retry_contract_problems(js)
     expect(not retry_problems, "search: retry contract failed: " + "; ".join(retry_problems))
     _check_search_retry_self_tests(js)
+    drawer_close_problems = _search_drawer_close_contract_problems(js)
+    expect(not drawer_close_problems, "search: drawer close contract failed: " + "; ".join(drawer_close_problems))
+    _check_search_drawer_close_self_tests(js)
 
 
 def check_source_sections(nife_dir: Path, landing_version: str) -> None:
