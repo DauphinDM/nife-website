@@ -508,7 +508,7 @@
 .source-code .tok-kw { color: var(--blue); }
 .source-code .tok-str { color: #8f2d12; }
 .source-code .tok-num { color: #b23a14; }
-.source-code .tok-com { color: rgba(14, 14, 17, 0.52); }
+.source-code .tok-com { color: rgba(14, 14, 17, 0.68); }
 .source-code .tok-fn { color: var(--blue); }
 .source-code .tok-type { color: #1b33bd; }
 .source-code .tok-op { color: rgba(14, 14, 17, 0.82); }
@@ -516,7 +516,7 @@
 .code-sheet .tok-kw { color: var(--lime); }
 .code-sheet .tok-str { color: var(--bone-light); }
 .code-sheet .tok-num { color: var(--tangerine); }
-.code-sheet .tok-com { color: rgba(244, 240, 230, 0.46); }
+.code-sheet .tok-com { color: rgba(244, 240, 230, 0.56); }
 .code-sheet .tok-fn,
 .code-sheet .tok-type { color: #a7b6ff; }
 .code-sheet .tok-op { color: rgba(244, 240, 230, 0.74); }
@@ -524,7 +524,7 @@
 .section-ink .tok-kw { color: var(--lime); }
 .section-ink .tok-str { color: var(--bone-light); }
 .section-ink .tok-num { color: var(--tangerine); }
-.section-ink .tok-com { color: rgba(244, 240, 230, 0.46); }
+.section-ink .tok-com { color: rgba(244, 240, 230, 0.56); }
 .section-ink .tok-fn,
 .section-ink .tok-type { color: #a7b6ff; }
 .section-ink .tok-op { color: rgba(244, 240, 230, 0.74); }

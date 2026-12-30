@@ -1193,6 +1193,250 @@ def check_language_cobalt_contrast(landing_css: str, pages_css: str) -> None:
         )
     _check_language_cobalt_contrast_self_tests()
 
+
+def _build_marketing_token_targets() -> list[tuple[str, _CssElement]]:
+    html = _css_element("html", states=("root",))
+    body = _css_element("body", ("landing",), parent=html)
+    main = _css_element("main", element_id="main-content", parent=body)
+
+    def comment(parent: _CssElement) -> _CssElement:
+        return _css_element("span", ("tok-com",), parent=parent)
+
+    targets: list[tuple[str, _CssElement]] = []
+
+    examples = _css_element("section", ("examples", "section-bone"), "examples", parent=main)
+    examples_container = _css_element("div", ("container",), parent=examples)
+    examples_layout = _css_element("div", ("examples-layout",), parent=examples_container)
+    examples_engine = _css_element("div", ("engine",), parent=examples_layout)
+    examples_sheet = _css_element("div", ("code-sheet",), parent=examples_engine)
+    examples_pre = _css_element("pre", parent=examples_sheet)
+    examples_code = _css_element("code", ("language-sh",), parent=examples_pre)
+    targets.append(("examples code-sheet comment", comment(examples_code)))
+
+    language = _css_element("section", ("language", "section-cobalt"), "language", parent=main)
+    language_container = _css_element("div", ("container",), parent=language)
+    language_rows = _css_element("div", ("lang-rows",), parent=language_container)
+    language_row = _css_element("article", ("lang-row", "lang-row-1"), parent=language_rows)
+    language_sheet = _css_element("div", ("code-sheet", "lang-code"), parent=language_row)
+    language_pre = _css_element("pre", parent=language_sheet)
+    language_code = _css_element("code", ("language-nife",), parent=language_pre)
+    targets.append(("language code-sheet comment", comment(language_code)))
+
+    libraries = _css_element("section", ("libraries", "section-bone"), "libraries", parent=main)
+    libraries_container = _css_element("div", ("container",), parent=libraries)
+    libraries_layout = _css_element("div", ("lib-layout",), parent=libraries_container)
+    libraries_aside = _css_element("aside", ("lib-aside",), parent=libraries_layout)
+    libraries_sheet = _css_element("div", ("code-sheet",), parent=libraries_aside)
+    libraries_pre = _css_element("pre", parent=libraries_sheet)
+    libraries_code = _css_element("code", ("language-nife",), parent=libraries_pre)
+    targets.append(("libraries code-sheet comment", comment(libraries_code)))
+
+    performance = _css_element("section", ("performance", "section-ink"), "performance", parent=main)
+    performance_container = _css_element("div", ("container",), parent=performance)
+    performance_sheet = _css_element("div", ("code-sheet", "perf-command"), parent=performance_container)
+    performance_pre = _css_element("pre", parent=performance_sheet)
+    performance_code = _css_element("code", ("language-sh",), parent=performance_pre)
+    targets.append(("performance code-sheet comment", comment(performance_code)))
+
+    direct_pre = _css_element("pre", parent=performance_container)
+    direct_code = _css_element("code", ("language-sh",), parent=direct_pre)
+    targets.append(("section-ink comment", comment(direct_code)))
+
+    head_sheet = _css_element("div", ("code-sheet",), parent=performance_container)
+    head = _css_element("div", ("code-head",), parent=head_sheet)
+    targets.append(("section-ink ink-soft comment", comment(head)))
+
+    hero = _css_element("section", ("hero",), parent=main)
+    hero_container = _css_element("div", ("container", "hero-inner"), parent=hero)
+    hero_stage = _css_element("div", ("hero-stage",), parent=hero_container)
+    hero_specimen = _css_element("article", ("specimen", "specimen-source"), parent=hero_stage)
+    hero_inner = _css_element("div", ("specimen-inner",), parent=hero_specimen)
+    hero_card = _css_element("div", ("specimen-card", "source-card"), parent=hero_inner)
+    hero_pre = _css_element("pre", ("source-code",), parent=hero_card)
+    hero_code = _css_element("code", ("language-nife",), parent=hero_pre)
+    targets.append(("hero source-code comment", comment(hero_code)))
+
+    return targets
+
+
+def _evaluate_marketing_token_contrast(landing_css: str, pages_css: str) -> dict[str, object]:
+    rules = _parse_css_stylesheets([landing_css, pages_css])
+    evaluation: dict[str, object] = {"errors": [], "results": []}
+    errors: list[str] = evaluation["errors"]
+    results: list[dict[str, object]] = evaluation["results"]
+
+    context_set: set[tuple[str, ...]] = {()}
+    for rule in rules:
+        for length in range(1, len(rule.context) + 1):
+            context_set.add(rule.context[:length])
+    contexts = sorted(context_set, key=lambda item: (len(item), item))
+
+    for label, target in _build_marketing_token_targets():
+        values: list[tuple[tuple[str, ...], float]] = []
+        result_errors: list[str] = []
+        for context in contexts:
+            try:
+                entries = _resolve_element_chain(rules, context, target)
+                ratio = _contrast_ratio(entries[-1]["color"], entries[-1]["background"])
+            except ValueError as error:
+                result_errors.append(f"{_context_label(context)}: {error}")
+                continue
+            values.append((context, ratio))
+        failures = [
+            {"context": _context_label(context), "ratio": round(ratio, 3)}
+            for context, ratio in values
+            if ratio < 4.5 - 1e-9
+        ]
+        results.append(
+            {
+                "label": label,
+                "threshold": 4.5,
+                "minimum": min((ratio for _context, ratio in values), default=None),
+                "failures": failures,
+                "errors": result_errors,
+            }
+        )
+    return evaluation
+
+
+def _marketing_token_evaluation_passes(evaluation: dict[str, object]) -> bool:
+    if evaluation["errors"]:
+        return False
+    if not evaluation["results"]:
+        return False
+    for result in evaluation["results"]:
+        if result["errors"] or result["minimum"] is None or result["minimum"] < result["threshold"] - 1e-9:
+            return False
+    return True
+
+
+def _marketing_token_result_minimum(evaluation: dict[str, object], label: str) -> float | None:
+    for result in evaluation["results"]:
+        if result["label"] == label:
+            return result["minimum"]
+    return None
+
+
+_MARKETING_TOKEN_CONTRAST_SELF_TEST_CSS = """
+:root {
+  --ink: #0e0e11;
+  --ink-soft: #1a1b22;
+  --bone: #f4f0e6;
+  --bone-light: #fbf8ef;
+  --blue: #2845ff;
+}
+body { background: var(--ink); color: var(--bone); }
+.section-bone { background: var(--bone); color: var(--ink); }
+.section-cobalt { background: var(--blue); color: var(--bone); }
+.section-ink { background: var(--ink); color: var(--bone); }
+.hero { background: var(--ink); color: var(--bone); }
+.code-sheet { background: var(--ink); color: var(--bone); }
+.code-head { background: var(--ink-soft); }
+.source-code { background: var(--bone-light); color: var(--ink); }
+.source-code .tok-com { color: rgba(14, 14, 17, 0.68); }
+.code-sheet .tok-com { color: rgba(244, 240, 230, 0.56); }
+.section-ink .tok-com { color: rgba(244, 240, 230, 0.56); }
+"""
+
+
+def _check_marketing_token_contrast_self_tests() -> None:
+    base = _MARKETING_TOKEN_CONTRAST_SELF_TEST_CSS
+    base_eval = _evaluate_marketing_token_contrast(base, "")
+    expect(
+        _marketing_token_evaluation_passes(base_eval),
+        "marketing token contrast self-test: baseline fixture must pass",
+    )
+
+    dark_old = base.replace("rgba(244, 240, 230, 0.56)", "rgba(244, 240, 230, 0.46)")
+    expect(dark_old != base, "marketing token contrast self-test: old dark comment mutation must apply")
+    dark_old_eval = _evaluate_marketing_token_contrast(dark_old, "")
+    dark_old_ratio = _marketing_token_result_minimum(dark_old_eval, "examples code-sheet comment") or 99.0
+    expect(
+        not _marketing_token_evaluation_passes(dark_old_eval) and abs(dark_old_ratio - 4.252) < 0.01,
+        "marketing token contrast self-test: old 0.46 dark comment must fail near 4.25:1",
+    )
+    ink_soft_ratio = _marketing_token_result_minimum(dark_old_eval, "section-ink ink-soft comment") or 99.0
+    expect(
+        abs(ink_soft_ratio - 4.18) < 0.01,
+        "marketing token contrast self-test: old dark comment on ink-soft must evaluate near 4.18:1",
+    )
+
+    light_old = base.replace("rgba(14, 14, 17, 0.68)", "rgba(14, 14, 17, 0.52)")
+    expect(light_old != base, "marketing token contrast self-test: old light comment mutation must apply")
+    light_old_eval = _evaluate_marketing_token_contrast(light_old, "")
+    light_old_ratio = _marketing_token_result_minimum(light_old_eval, "hero source-code comment") or 99.0
+    expect(
+        not _marketing_token_evaluation_passes(light_old_eval) and abs(light_old_ratio - 3.8) < 0.01,
+        "marketing token contrast self-test: old 0.52 light comment must fail near 3.80:1",
+    )
+
+    wrong_sheet_bg = base.replace(
+        ".code-sheet { background: var(--ink); color: var(--bone); }",
+        ".code-sheet { background: var(--bone-light); color: var(--ink); }",
+    )
+    expect(wrong_sheet_bg != base, "marketing token contrast self-test: wrong code-sheet background mutation must apply")
+    expect(
+        not _marketing_token_evaluation_passes(_evaluate_marketing_token_contrast(wrong_sheet_bg, "")),
+        "marketing token contrast self-test: wrong code-sheet ancestor background must fail",
+    )
+
+    wrong_ink_bg = base.replace(
+        ".section-ink { background: var(--ink); color: var(--bone); }",
+        ".section-ink { background: var(--bone-light); color: var(--ink); }",
+    )
+    expect(wrong_ink_bg != base, "marketing token contrast self-test: wrong section-ink background mutation must apply")
+    expect(
+        not _marketing_token_evaluation_passes(_evaluate_marketing_token_contrast(wrong_ink_bg, "")),
+        "marketing token contrast self-test: wrong section-ink ancestor background must fail",
+    )
+
+    wrong_source_bg = base.replace(
+        ".source-code { background: var(--bone-light); color: var(--ink); }",
+        ".source-code { background: var(--ink); color: var(--bone); }",
+    )
+    expect(wrong_source_bg != base, "marketing token contrast self-test: wrong source-code background mutation must apply")
+    expect(
+        not _marketing_token_evaluation_passes(_evaluate_marketing_token_contrast(wrong_source_bg, "")),
+        "marketing token contrast self-test: wrong source-code background must fail",
+    )
+
+    later_override_eval = _evaluate_marketing_token_contrast(
+        base,
+        ".code-sheet .tok-com { color: rgba(244, 240, 230, 0.46); }\n"
+        ".source-code .tok-com { color: rgba(14, 14, 17, 0.52); }\n",
+    )
+    expect(
+        not _marketing_token_evaluation_passes(later_override_eval),
+        "marketing token contrast self-test: later pages.css old token override must fail",
+    )
+
+
+def check_marketing_token_contrast(landing_css: str, pages_css: str) -> None:
+    evaluation = _evaluate_marketing_token_contrast(landing_css, pages_css)
+    for message in evaluation["errors"]:
+        expect(False, f"marketing token contrast: {message}")
+    for result in evaluation["results"]:
+        label = result["label"]
+        threshold = result["threshold"]
+        if result["errors"]:
+            expect(False, f"marketing token contrast: {label} could not be evaluated: {'; '.join(result['errors'][:2])}")
+            continue
+        minimum = result["minimum"]
+        if minimum is None:
+            expect(False, f"marketing token contrast: {label} had no evaluation contexts")
+            continue
+        failures = result["failures"]
+        worst_context = ""
+        if failures:
+            worst = min(failures, key=lambda item: item["ratio"])
+            worst_context = f" in {worst['context']}"
+        expect(
+            minimum >= threshold - 1e-9,
+            f"marketing token contrast: {label} is {minimum:.2f}:1{worst_context} (minimum across contexts); expected at least {threshold:g}:1",
+        )
+    _check_marketing_token_contrast_self_tests()
+
+
 def js_function_body(source: str, name: str) -> str:
     match = re.search(rf"function\s+{re.escape(name)}\s*\([^)]*\)\s*\{{", source)
     if not match:
@@ -2251,10 +2495,15 @@ def check_marketing_pages(scanned: dict[str, dict]) -> str:
     landing_css = (SITE / "assets" / "css" / "landing.css").read_text(encoding="utf-8") if (SITE / "assets" / "css" / "landing.css").is_file() else ""
     pages_css = (SITE / "assets" / "css" / "pages.css").read_text(encoding="utf-8") if (SITE / "assets" / "css" / "pages.css").is_file() else ""
     check_language_cobalt_contrast(landing_css, pages_css)
+    check_marketing_token_contrast(landing_css, pages_css)
     expect("prefers-reduced-motion" in landing_css and "prefers-reduced-motion" in landing_js, "marketing: reduced-motion guard missing")
     expect("pointer: fine" in landing_js, "marketing: fine-pointer parallax guard missing")
     expect("tokenizeNife" in syntax_js and "highlightAll" in syntax_js and "tok-kw" in syntax_js, "marketing: shared Nife syntax highlighter missing")
     expect(".tok-kw" in pages_css and ".source-code .tok-kw" in pages_css and ".code-sheet .tok-kw" in pages_css, "marketing: landing syntax token colors missing")
+    expect(
+        ".source-code .tok-com" in pages_css and ".code-sheet .tok-com" in pages_css and ".section-ink .tok-com" in pages_css,
+        "marketing: landing comment token colors missing",
+    )
 
     for rel in MARKETING_PAGES:
         raw = raws[rel]
