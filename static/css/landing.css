@@ -132,6 +132,12 @@ strong {
   color: var(--bone);
 }
 
+.section-cobalt::selection,
+.section-cobalt ::selection {
+  background: var(--lime);
+  color: var(--ink);
+}
+
 :focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 3px;

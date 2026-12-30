@@ -14,6 +14,7 @@ import sys
 import tempfile
 import xml.etree.ElementTree as ET
 from collections import Counter
+from dataclasses import dataclass
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -202,8 +203,8 @@ def _split_css_selectors(selector_list: str) -> list[str]:
     return [re.sub(r"\s+", " ", part).strip() for part in parts if part.strip()]
 
 
-def _parse_css_block(text: str) -> list[tuple[str, str]]:
-    rules: list[tuple[str, str]] = []
+def _parse_css_block(text: str, context: tuple[str, ...] = ()) -> list[tuple[str, str, tuple[str, ...]]]:
+    rules: list[tuple[str, str, tuple[str, ...]]] = []
     index = 0
     length = len(text)
     while index < length:
@@ -235,82 +236,271 @@ def _parse_css_block(text: str) -> list[tuple[str, str]]:
         index = end
         if prelude.startswith("@"):
             if prelude.lower().startswith(("@media", "@supports", "@layer", "@container", "@document")):
-                rules.extend(_parse_css_block(body))
+                rules.extend(_parse_css_block(body, context + (normalize(prelude),)))
             continue
         for selector in _split_css_selectors(prelude):
-            rules.append((selector, body))
+            rules.append((selector, body, context))
     return rules
 
 
-def _css_rules(css: str) -> list[tuple[str, str]]:
-    return _parse_css_block(re.sub(r"/\*.*?\*/", "", css, flags=re.S))
-
-
-def _css_declarations(body: str) -> dict[str, str]:
-    declarations: dict[str, str] = {}
+def _css_declarations(body: str) -> dict[str, tuple[str, bool]]:
+    declarations: dict[str, tuple[str, bool]] = {}
     for item in body.split(";"):
         if ":" not in item:
             continue
         name, value = item.split(":", 1)
         name = name.strip().lower()
-        value = re.sub(r"\s*!important\s*$", "", value.strip(), flags=re.I)
+        value = value.strip()
+        important = bool(re.search(r"!\s*important\s*$", value, flags=re.I))
+        value = re.sub(r"\s*!\s*important\s*$", "", value, flags=re.I).strip()
         if name and value:
-            declarations[name] = value
+            declarations[name] = (value, important)
     return declarations
 
 
-def _css_selector_declarations(rules: list[tuple[str, str]], selector: str) -> dict[str, str]:
-    declarations: dict[str, str] = {}
-    for rule_selector, body in rules:
-        if rule_selector == selector:
-            declarations.update(_css_declarations(body))
-    return declarations
+def _read_css_ident(text: str, index: int) -> tuple[str, int]:
+    start = index
+    while index < len(text) and (text[index].isalnum() or text[index] in "_-"):
+        index += 1
+    return text[start:index], index
 
 
-def _css_variables(rules: list[tuple[str, str]]) -> dict[str, str]:
+def _parse_css_compound(token: str) -> dict[str, object] | None:
+    if not token:
+        return None
+    tag: str | None = None
+    classes: set[str] = set()
+    ids: set[str] = set()
+    states: set[str] = set()
+    pseudo_element = ""
+    index = 0
+    while index < len(token):
+        char = token[index]
+        if char == "*":
+            index += 1
+        elif char in ".#":
+            name, end = _read_css_ident(token, index + 1)
+            if not name:
+                return None
+            if char == ".":
+                classes.add(name)
+            else:
+                ids.add(name)
+            index = end
+        elif char == ":":
+            if token.startswith("::", index):
+                name, end = _read_css_ident(token, index + 2)
+                if name.lower() not in ("selection", "-moz-selection") or end != len(token):
+                    return None
+                pseudo_element = "selection"
+                index = end
+            else:
+                name, end = _read_css_ident(token, index + 1)
+                if not name:
+                    return None
+                if end < len(token) and token[end] == "(":
+                    depth = 1
+                    end += 1
+                    while end < len(token) and depth:
+                        if token[end] == "(":
+                            depth += 1
+                        elif token[end] == ")":
+                            depth -= 1
+                        end += 1
+                    if depth != 0:
+                        return None
+                lowered = name.lower()
+                if lowered in ("hover", "focus", "focus-visible", "active"):
+                    states.add(lowered)
+                else:
+                    return None
+                index = end
+        else:
+            name, end = _read_css_ident(token, index)
+            if not name or tag is not None:
+                return None
+            tag = name.lower()
+            index = end
+    return {
+        "tag": tag,
+        "classes": frozenset(classes),
+        "ids": frozenset(ids),
+        "states": frozenset(states),
+        "pseudo_element": pseudo_element,
+    }
+
+
+def _tokenize_css_selector(selector: str) -> list[str] | None:
+    tokens: list[str] = []
+    current: list[str] = []
+    depth = 0
+    quote = ""
+    index = 0
+    while index < len(selector):
+        char = selector[index]
+        if quote:
+            current.append(char)
+            if char == quote and (index == 0 or selector[index - 1] != "\\"):
+                quote = ""
+            index += 1
+            continue
+        if char in "\"'":
+            quote = char
+            current.append(char)
+            index += 1
+            continue
+        if char == "(":
+            depth += 1
+            current.append(char)
+            index += 1
+            continue
+        if char == ")":
+            depth = max(0, depth - 1)
+            current.append(char)
+            index += 1
+            continue
+        if depth == 0:
+            if char in " \t\r\n":
+                if current:
+                    tokens.append("".join(current))
+                    current = []
+                index += 1
+                continue
+            if char == ">":
+                if current:
+                    tokens.append("".join(current))
+                    current = []
+                tokens.append(">")
+                index += 1
+                continue
+            if char in "+~|[":
+                return None
+        current.append(char)
+        index += 1
+    if quote or depth != 0:
+        return None
+    if current:
+        tokens.append("".join(current))
+    return tokens
+
+
+def _parse_css_selector(selector: str) -> tuple[list[dict[str, object]], list[str]] | None:
+    tokens = _tokenize_css_selector(selector.strip())
+    if not tokens:
+        return None
+    compounds: list[dict[str, object]] = []
+    combinators: list[str] = []
+    pending_combinator: str | None = None
+    for token in tokens:
+        if token == ">":
+            if not compounds or pending_combinator == ">":
+                return None
+            pending_combinator = ">"
+            continue
+        compound = _parse_css_compound(token)
+        if compound is None:
+            return None
+        if compounds:
+            combinators.append(pending_combinator or " ")
+        elif pending_combinator is not None:
+            return None
+        compounds.append(compound)
+        pending_combinator = None
+    if pending_combinator is not None or len(compounds) != len(combinators) + 1:
+        return None
+    return compounds, combinators
+
+
+@dataclass(frozen=True)
+class _CssRule:
+    selector: str
+    declarations: dict[str, tuple[str, bool]]
+    context: tuple[str, ...]
+    sheet: int
+    order: int
+    parsed: tuple[list[dict[str, object]], list[str]] | None
+
+
+@dataclass
+class _CssElement:
+    tag: str
+    classes: frozenset[str]
+    element_id: str
+    states: frozenset[str]
+    pseudo_element: str
+    parent: "_CssElement | None"
+
+
+def _css_element(
+    tag: str,
+    classes: tuple[str, ...] | set[str] | frozenset[str] = (),
+    element_id: str = "",
+    parent: "_CssElement | None" = None,
+    states: tuple[str, ...] | set[str] | frozenset[str] = (),
+    pseudo_element: str = "",
+) -> _CssElement:
+    return _CssElement(tag.lower(), frozenset(classes), element_id, frozenset(states), pseudo_element, parent)
+
+
+def _variant_css_element(
+    element: _CssElement,
+    states: tuple[str, ...] | set[str] | frozenset[str] = (),
+    extra_classes: tuple[str, ...] | set[str] | frozenset[str] = (),
+) -> _CssElement:
+    return _CssElement(
+        element.tag,
+        element.classes | frozenset(extra_classes),
+        element.element_id,
+        frozenset(states),
+        element.pseudo_element,
+        element.parent,
+    )
+
+
+def _parse_css_stylesheets(stylesheets: list[str]) -> list[_CssRule]:
+    rules: list[_CssRule] = []
+    for sheet_index, css in enumerate(stylesheets):
+        order = 0
+        for selector, body, context in _parse_css_block(re.sub(r"/\*.*?\*/", "", css, flags=re.S)):
+            rules.append(
+                _CssRule(
+                    selector,
+                    _css_declarations(body),
+                    context,
+                    sheet_index,
+                    order,
+                    _parse_css_selector(selector),
+                )
+            )
+            order += 1
+    return rules
+
+
+def _css_variables(rules: list[_CssRule]) -> dict[str, str]:
     variables: dict[str, str] = {}
-    for selector, body in rules:
-        if selector == ":root":
-            for name, value in _css_declarations(body).items():
+    for rule in rules:
+        if rule.context == () and rule.selector == ":root":
+            for name, (value, _important) in rule.declarations.items():
                 if name.startswith("--"):
                     variables[name] = value
     return variables
 
 
-def _split_css_arguments(value: str) -> list[str]:
-    parts: list[str] = []
-    depth = 0
-    quote = ""
-    start = 0
-    for index, char in enumerate(value):
-        if quote:
-            if char == quote and (index == 0 or value[index - 1] != "\\"):
-                quote = ""
-            continue
-        if char in "\"'":
-            quote = char
-        elif char == "(":
-            depth += 1
-        elif char == ")":
-            depth = max(0, depth - 1)
-        elif char == "," and depth == 0:
-            parts.append(value[start:index])
-            start = index + 1
-    parts.append(value[start:])
-    return parts
-
-
 def _resolve_css_value(value: str, variables: dict[str, str]) -> str:
-    value = value.strip()
-    if value.startswith("var(") and value.endswith(")"):
-        arguments = _split_css_arguments(value[4:-1])
-        name = arguments[0].strip()
+    resolved = value.strip()
+    for _ in range(32):
+        match = re.search(r"var\(\s*(--[A-Za-z0-9_-]+)\s*(?:,\s*([^)]*))?\)", resolved)
+        if not match:
+            return resolved
+        name = match.group(1)
         if name in variables:
-            return _resolve_css_value(variables[name], variables)
-        if len(arguments) > 1:
-            return _resolve_css_value(",".join(arguments[1:]), variables)
-        raise ValueError(f"undefined CSS variable {name}")
-    return value
+            replacement = variables[name]
+        elif match.group(2) is not None:
+            replacement = match.group(2)
+        else:
+            raise ValueError(f"undefined CSS variable {name}")
+        resolved = resolved[:match.start()] + replacement + resolved[match.end():]
+    raise ValueError(f"CSS variable expansion did not settle for {value!r}")
 
 
 def _parse_css_color(value: str, variables: dict[str, str]) -> tuple[float, float, float, float]:
@@ -374,83 +564,484 @@ def _contrast_ratio(foreground: tuple[float, float, float, float], background: t
     return (lighter + 0.05) / (darker + 0.05)
 
 
-def check_language_cobalt_contrast(landing_css: str) -> None:
-    rules = _css_rules(landing_css)
-    variables = _css_variables(rules)
+def _context_applies(rule_context: tuple[str, ...], evaluation_context: tuple[str, ...]) -> bool:
+    return len(rule_context) <= len(evaluation_context) and evaluation_context[:len(rule_context)] == rule_context
+
+
+def _context_label(context: tuple[str, ...]) -> str:
+    return "base" if not context else " > ".join(context)
+
+
+def _selector_specificity(compounds: list[dict[str, object]]) -> tuple[int, int, int]:
+    ids = sum(len(compound["ids"]) for compound in compounds)
+    classes = sum(len(compound["classes"]) + len(compound["states"]) for compound in compounds)
+    tags = sum((1 if compound["tag"] else 0) + (1 if compound["pseudo_element"] else 0) for compound in compounds)
+    return (ids, classes, tags)
+
+
+def _compound_matches(compound: dict[str, object], element: _CssElement) -> bool:
+    if compound["pseudo_element"] != element.pseudo_element:
+        return False
+    if compound["tag"] and compound["tag"] != element.tag:
+        return False
+    if not compound["classes"] <= element.classes:
+        return False
+    if compound["ids"] and not compound["ids"] <= frozenset({element.element_id}):
+        return False
+    if compound["states"] and not compound["states"] <= element.states:
+        return False
+    return True
+
+
+def _selector_matches(parsed: tuple[list[dict[str, object]], list[str]], element: _CssElement) -> bool:
+    compounds, combinators = parsed
+
+    def match_from(index: int, current: _CssElement | None) -> bool:
+        if current is None or not _compound_matches(compounds[index], current):
+            return False
+        if index == 0:
+            return True
+        if combinators[index - 1] == ">":
+            return match_from(index - 1, current.parent)
+        ancestor = current.parent
+        while ancestor is not None:
+            if match_from(index - 1, ancestor):
+                return True
+            ancestor = ancestor.parent
+        return False
+
+    return match_from(len(compounds) - 1, element)
+
+
+def _winning_declarations(rules: list[_CssRule], context: tuple[str, ...], element: _CssElement) -> dict[str, tuple[str, tuple[int, ...]]]:
+    winners: dict[str, tuple[str, tuple[int, ...]]] = {}
+    for rule in rules:
+        if rule.parsed is None or not _context_applies(rule.context, context):
+            continue
+        if not _selector_matches(rule.parsed, element):
+            continue
+        specificity = _selector_specificity(rule.parsed[0])
+        for prop, (value, important) in rule.declarations.items():
+            rank = (1 if important else 0, specificity[0], specificity[1], specificity[2], rule.sheet, rule.order)
+            if prop not in winners or rank >= winners[prop][1]:
+                winners[prop] = (value, rank)
+    return winners
+
+
+def _winning_property(winners: dict[str, tuple[str, tuple[int, ...]]], properties: tuple[str, ...]) -> tuple[str, str] | None:
+    candidates = [(winners[prop][1], prop, winners[prop][0]) for prop in properties if prop in winners]
+    if not candidates:
+        return None
+    _rank, prop, value = max(candidates, key=lambda item: item[0])
+    return prop, value
+
+
+def _parse_background_color(value: str, variables: dict[str, str]) -> tuple[float, float, float, float]:
+    resolved = _resolve_css_value(value, variables).strip().lower()
+    if resolved in ("none", "initial", "unset"):
+        return (0.0, 0.0, 0.0, 0.0)
     try:
-        blue = _parse_css_color("var(--blue)", variables)
-        bone = _parse_css_color("var(--bone)", variables)
-    except ValueError as error:
-        expect(False, f"contrast: Cobalt Night tokens are unreadable: {error}")
-        return
-    expect(blue[:3] == (40.0, 69.0, 255.0) and blue[3] == 1.0, "contrast: global --blue token must remain #2845ff")
-    expect(bone[:3] == (244.0, 240.0, 230.0) and bone[3] == 1.0, "contrast: global --bone token must remain #f4f0e6")
-
-    section = _css_selector_declarations(rules, ".section-cobalt")
-    background_value = section.get("background-color", section.get("background"))
-    if not expect(background_value is not None, "contrast: .section-cobalt background declaration missing"):
-        return
-    try:
-        section_background = _composite_css_color(_parse_css_color(background_value, variables), (255.0, 255.0, 255.0, 1.0))
-    except ValueError as error:
-        expect(False, f"contrast: .section-cobalt background is unreadable: {error}")
-        return
-    expect(section_background[:3] == (40.0, 69.0, 255.0), "contrast: .section-cobalt background must composite to #2845ff")
-
-    def check_text(label: str, foreground_value: str, background: tuple[float, float, float, float]) -> None:
-        try:
-            foreground = _parse_css_color(foreground_value, variables)
-        except ValueError as error:
-            expect(False, f"contrast: {label} color is unreadable: {error}")
-            return
-        ratio = _contrast_ratio(foreground, background)
-        expect(ratio >= 4.5, f"contrast: {label} is {ratio:.2f}:1 against its composited background; expected at least 4.5:1")
-
-    def check_selector_text(label: str, selector: str, backdrop: tuple[float, float, float, float]) -> dict[str, str]:
-        declarations = _css_selector_declarations(rules, selector)
-        if not expect(bool(declarations), f"contrast: {selector} rule missing"):
-            return declarations
-        if not expect("color" in declarations, f"contrast: {selector} color declaration missing"):
-            return declarations
-        background_value = declarations.get("background-color", declarations.get("background"))
-        if background_value is None:
-            effective_background = backdrop
-        else:
+        return _parse_css_color(resolved, variables)
+    except ValueError:
+        for match in re.finditer(r"rgba?\([^)]*\)|#[0-9a-fA-F]{3,8}|\btransparent\b", resolved, flags=re.I):
             try:
-                effective_background = _composite_css_color(_parse_css_color(background_value, variables), backdrop)
-            except ValueError as error:
-                expect(False, f"contrast: {label} background is unreadable: {error}")
-                return declarations
-        check_text(label, declarations["color"], effective_background)
-        return declarations
+                return _parse_css_color(match.group(0), variables)
+            except ValueError:
+                continue
+        raise ValueError(f"unsupported CSS background color {value!r}")
 
-    check_selector_text("cobalt section text", ".section-cobalt", section_background)
-    check_selector_text("language lead copy", ".lang-head-side p", section_background)
-    lang_copy = check_selector_text("language body copy", ".lang-copy p", section_background)
-    check_selector_text("language facts", ".lang-copy .lang-fact", section_background)
 
-    for selector, label, inherited in (
-        (".section-cobalt p code", "inline code in language paragraphs", lang_copy.get("color", section.get("color", ""))),
-        (".section-cobalt li code", "inline code in language list items", section.get("color", "")),
-    ):
-        declarations = _css_selector_declarations(rules, selector)
-        if not expect(bool(declarations), f"contrast: {selector} rule missing"):
-            continue
-        code_background_value = declarations.get("background-color", declarations.get("background"))
-        if not expect(code_background_value is not None, f"contrast: {label} background declaration missing"):
-            continue
+def _parse_outline_color(winners: dict[str, tuple[str, tuple[int, ...]]], variables: dict[str, str]) -> tuple[float, float, float, float] | None:
+    outline = _winning_property(winners, ("outline", "outline-color"))
+    if outline is None:
+        return None
+    prop, value = outline
+    resolved = _resolve_css_value(value, variables).strip().lower()
+    style = _winning_property(winners, ("outline-style",))
+    if prop == "outline-color":
+        if style is not None and style[1].strip().lower() == "none":
+            return None
+        return _parse_css_color(resolved, variables)
+    if resolved == "none" or " none " in f" {resolved} " or style is not None and style[1].strip().lower() == "none":
+        return None
+    for match in re.finditer(r"rgba?\([^)]*\)|#[0-9a-fA-F]{3,8}|\btransparent\b", resolved, flags=re.I):
         try:
-            code_background = _composite_css_color(_parse_css_color(code_background_value, variables), section_background)
-        except ValueError as error:
-            expect(False, f"contrast: {label} background is unreadable: {error}")
+            return _parse_css_color(match.group(0), variables)
+        except ValueError:
             continue
-        check_text(label, declarations.get("color", inherited), code_background)
+    return None
 
-    check_selector_text("language footer links", ".lang-links a", section_background)
-    check_selector_text("language footer link hover", ".lang-links a:hover", section_background)
-    check_selector_text("language body button", ".btn-bone", section_background)
-    check_selector_text("language body button hover", ".btn-bone:hover", section_background)
 
+def _resolve_element_chain(
+    rules: list[_CssRule],
+    context: tuple[str, ...],
+    element: _CssElement,
+    variables: dict[str, str],
+) -> list[dict[str, object]]:
+    chain: list[_CssElement] = []
+    current: _CssElement | None = element
+    while current is not None:
+        chain.append(current)
+        current = current.parent
+    chain.reverse()
+    entries: list[dict[str, object]] = []
+    parent_background: tuple[float, float, float, float] = (255.0, 255.0, 255.0, 1.0)
+    parent_color: tuple[float, float, float, float] = (0.0, 0.0, 0.0, 1.0)
+    for node in chain:
+        winners = _winning_declarations(rules, context, node)
+        if "color" in winners:
+            color = _parse_css_color(winners["color"][0], variables)
+        else:
+            color = parent_color
+        background_value = _winning_property(winners, ("background", "background-color"))
+        if background_value is not None:
+            background = _composite_css_color(_parse_background_color(background_value[1], variables), parent_background)
+        else:
+            background = parent_background
+        entries.append({"element": node, "winners": winners, "color": color, "background": background})
+        parent_color = color
+        parent_background = background
+    return entries
+
+
+def _build_cobalt_targets() -> dict[str, _CssElement]:
+    html = _css_element("html")
+    body = _css_element("body", ("landing",), parent=html)
+    main = _css_element("main", element_id="main-content", parent=body)
+    section = _css_element("section", ("language", "section-cobalt"), "language", parent=main)
+    container = _css_element("div", ("container",), parent=section)
+    lang_head = _css_element("div", ("lang-head",), parent=container)
+    lang_head_side = _css_element("div", ("lang-head-side",), parent=lang_head)
+    lead_p = _css_element("p", parent=lang_head_side)
+    button = _css_element("a", ("btn", "btn-bone"), parent=lang_head_side)
+    lang_links = _css_element("div", ("lang-links",), parent=container)
+    link = _css_element("a", parent=lang_links)
+    lang_rows = _css_element("div", ("lang-rows",), parent=container)
+    row1 = _css_element("article", ("lang-row", "lang-row-1"), parent=lang_rows)
+    lang_copy = _css_element("div", ("lang-copy",), parent=row1)
+    h3 = _css_element("h3", parent=lang_copy)
+    body_p = _css_element("p", parent=lang_copy)
+    inline_code = _css_element("code", parent=body_p)
+    li = _css_element("li", parent=lang_copy)
+    li_code = _css_element("code", parent=li)
+    fact_p = _css_element("p", ("lang-fact",), parent=lang_copy)
+    row2 = _css_element("article", ("lang-row", "lang-row-2"), parent=lang_rows)
+    code_sheet = _css_element("div", ("code-sheet", "lang-code"), parent=row2)
+    code_head = _css_element("div", ("code-head",), parent=code_sheet)
+    code_lang = _css_element("span", ("code-lang",), parent=code_head)
+    copy_button = _css_element("button", ("copy-btn",), parent=code_head)
+    pre = _css_element("pre", parent=code_sheet)
+    pre_code = _css_element("code", ("language-nife",), parent=pre)
+    return {
+        "html": html,
+        "body": body,
+        "section": section,
+        "h2": _css_element("h2", element_id="language-title", parent=lang_head),
+        "h3": h3,
+        "lead_p": lead_p,
+        "body_p": body_p,
+        "fact_p": fact_p,
+        "inline_code": inline_code,
+        "li_code": li_code,
+        "pre_code": pre_code,
+        "code_lang": code_lang,
+        "link": link,
+        "button": button,
+        "copy_button": copy_button,
+        "copy_label": _css_element("span", ("copy-label",), parent=copy_button),
+    }
+
+
+def _selection_target(origin: _CssElement) -> _CssElement:
+    return _CssElement(origin.tag, origin.classes, origin.element_id, origin.states, "selection", origin.parent)
+
+
+def _evaluate_cobalt_contrast(landing_css: str, pages_css: str) -> dict[str, object]:
+    rules = _parse_css_stylesheets([landing_css, pages_css])
+    variables = _css_variables(rules)
+    evaluation: dict[str, object] = {
+        "errors": [],
+        "blue": None,
+        "bone": None,
+        "section_background": None,
+        "results": [],
+    }
+    errors: list[str] = evaluation["errors"]
+    try:
+        evaluation["blue"] = _parse_css_color("var(--blue)", variables)
+        evaluation["bone"] = _parse_css_color("var(--bone)", variables)
+    except ValueError as error:
+        errors.append(f"Cobalt Night tokens are unreadable: {error}")
+
+    context_set: set[tuple[str, ...]] = {()}
+    for rule in rules:
+        for length in range(1, len(rule.context) + 1):
+            context_set.add(rule.context[:length])
+    contexts = sorted(context_set, key=lambda item: (len(item), item))
+    targets = _build_cobalt_targets()
+
+    base_entries = _resolve_element_chain(rules, (), targets["section"], variables)
+    evaluation["section_background"] = base_entries[-1]["background"]
+
+    results: list[dict[str, object]] = evaluation["results"]
+
+    def add_result(label: str, threshold: float, values: list[tuple[tuple[str, ...], float]]) -> None:
+        failures = []
+        ratios = []
+        for context, ratio in values:
+            ratios.append(ratio)
+            if ratio < threshold - 1e-9:
+                failures.append({"context": _context_label(context), "ratio": round(ratio, 3)})
+        minimum = min(ratios) if ratios else None
+        results.append(
+            {
+                "label": label,
+                "threshold": threshold,
+                "minimum": minimum,
+                "failures": failures,
+                "errors": [],
+            }
+        )
+
+    def add_text_check(label: str, target: _CssElement, threshold: float = 4.5) -> None:
+        values: list[tuple[tuple[str, ...], float]] = []
+        result_errors: list[str] = []
+        for context in contexts:
+            try:
+                entries = _resolve_element_chain(rules, context, target, variables)
+                ratio = _contrast_ratio(entries[-1]["color"], entries[-1]["background"])
+            except ValueError as error:
+                result_errors.append(f"{_context_label(context)}: {error}")
+                continue
+            values.append((context, ratio))
+        add_result(label, threshold, values)
+        results[-1]["errors"] = result_errors
+
+    def add_focus_ring_check(label: str, target: _CssElement, threshold: float = 3.0) -> None:
+        values: list[tuple[tuple[str, ...], float]] = []
+        result_errors: list[str] = []
+        for context in contexts:
+            try:
+                entries = _resolve_element_chain(rules, context, target, variables)
+                outline_color = _parse_outline_color(entries[-1]["winners"], variables)
+                if outline_color is None:
+                    result_errors.append(f"{_context_label(context)}: focus outline missing")
+                    continue
+                backdrop = entries[-2]["background"] if len(entries) > 1 else (255.0, 255.0, 255.0, 1.0)
+                ratio = _contrast_ratio(outline_color, backdrop)
+            except ValueError as error:
+                result_errors.append(f"{_context_label(context)}: {error}")
+                continue
+            values.append((context, ratio))
+        add_result(label, threshold, values)
+        results[-1]["errors"] = result_errors
+
+    def add_selection_checks(origin_label: str, origin: _CssElement) -> None:
+        text_values: list[tuple[tuple[str, ...], float]] = []
+        highlight_values: list[tuple[tuple[str, ...], float]] = []
+        text_errors: list[str] = []
+        highlight_errors: list[str] = []
+        for context in contexts:
+            try:
+                origin_entries = _resolve_element_chain(rules, context, origin, variables)
+                surface = origin_entries[-1]["background"]
+                selection_target = _selection_target(origin)
+                winners = _winning_declarations(rules, context, selection_target)
+                background = _winning_property(winners, ("background", "background-color"))
+                if background is not None:
+                    selection_background = _composite_css_color(
+                        _parse_background_color(background[1], variables),
+                        surface,
+                    )
+                else:
+                    selection_background = surface
+                if "color" in winners:
+                    selection_color = _parse_css_color(winners["color"][0], variables)
+                else:
+                    selection_color = origin_entries[-1]["color"]
+                text_values.append((context, _contrast_ratio(selection_color, selection_background)))
+                highlight_values.append((context, _contrast_ratio(selection_background, surface)))
+            except ValueError as error:
+                text_errors.append(f"{_context_label(context)}: {error}")
+                highlight_errors.append(f"{_context_label(context)}: {error}")
+        add_result(f"{origin_label} selection text", 4.5, text_values)
+        results[-1]["errors"] = text_errors
+        add_result(f"{origin_label} selection highlight", 3.0, highlight_values)
+        results[-1]["errors"] = highlight_errors
+
+    add_text_check("cobalt section text", targets["section"])
+    add_text_check("language heading", targets["h2"])
+    add_text_check("language subheading", targets["h3"])
+    add_text_check("language lead copy", targets["lead_p"])
+    add_text_check("language body copy", targets["body_p"])
+    add_text_check("language facts", targets["fact_p"])
+    add_text_check("inline code in language paragraphs", targets["inline_code"])
+    add_text_check("inline code in language list items", targets["li_code"])
+    add_text_check("code sample text", targets["pre_code"])
+    add_text_check("code language label", targets["code_lang"])
+    add_text_check("language footer links", targets["link"])
+    add_text_check("language footer link hover", _variant_css_element(targets["link"], {"hover"}))
+    add_text_check("language footer link focus", _variant_css_element(targets["link"], {"focus", "focus-visible"}))
+    add_text_check("language footer link active", _variant_css_element(targets["link"], {"active"}))
+    add_text_check("language body button", targets["button"])
+    add_text_check("language body button hover", _variant_css_element(targets["button"], {"hover"}))
+    add_text_check("language body button focus", _variant_css_element(targets["button"], {"focus", "focus-visible"}))
+    add_text_check("language body button active", _variant_css_element(targets["button"], {"active"}))
+    add_text_check("copy control label", targets["copy_button"])
+    add_text_check("copy control hover", _variant_css_element(targets["copy_button"], {"hover"}))
+    add_text_check("copy control focus", _variant_css_element(targets["copy_button"], {"focus", "focus-visible"}))
+    add_text_check("copy control active", _variant_css_element(targets["copy_button"], {"active"}))
+    add_text_check("copy control copied state", _variant_css_element(targets["copy_button"], extra_classes={"is-copied"}))
+    add_text_check("copy control error state", _variant_css_element(targets["copy_button"], extra_classes={"is-copy-error"}))
+    add_focus_ring_check("language footer link focus ring", _variant_css_element(targets["link"], {"focus", "focus-visible"}))
+    add_focus_ring_check("language body button focus ring", _variant_css_element(targets["button"], {"focus", "focus-visible"}))
+    add_focus_ring_check("copy control focus ring", _variant_css_element(targets["copy_button"], {"focus", "focus-visible"}))
+    add_selection_checks("cobalt section", targets["section"])
+    add_selection_checks("cobalt copy", targets["body_p"])
+    add_selection_checks("cobalt code", targets["pre_code"])
+    return evaluation
+
+
+def _cobalt_evaluation_passes(evaluation: dict[str, object]) -> bool:
+    if evaluation["errors"]:
+        return False
+    if evaluation["blue"] != (40.0, 69.0, 255.0, 1.0) or evaluation["bone"] != (244.0, 240.0, 230.0, 1.0):
+        return False
+    section_background = evaluation["section_background"]
+    if not isinstance(section_background, tuple) or section_background[:3] != (40.0, 69.0, 255.0):
+        return False
+    for result in evaluation["results"]:
+        if result["errors"] or result["minimum"] is None or result["minimum"] < result["threshold"] - 1e-9:
+            return False
+    return True
+
+
+def _cobalt_result_minimum(evaluation: dict[str, object], label: str) -> float | None:
+    for result in evaluation["results"]:
+        if result["label"] == label:
+            return result["minimum"]
+    return None
+
+
+_COBALT_CONTRAST_SELF_TEST_CSS = """
+:root {
+  --ink: #0e0e11;
+  --bone: #f4f0e6;
+  --blue: #2845ff;
+  --lime: #dfff57;
+  --ink-soft: #1a1b22;
+  --tangerine: #ff6335;
+  --focus-ring: var(--lime);
+}
+body { background: var(--ink); color: var(--bone); }
+.section-cobalt { background: var(--blue); color: var(--bone); --focus-ring: var(--lime); }
+.lang-head-side p { color: rgba(244, 240, 230, 0.94); }
+.lang-copy p { color: rgba(244, 240, 230, 0.94); }
+.lang-copy .lang-fact { color: rgba(244, 240, 230, 0.92); }
+.section-cobalt p code, .section-cobalt li code { background: rgba(14, 14, 17, 0.2); color: var(--bone); }
+.lang-links a { color: var(--bone); }
+.lang-links a:hover { color: var(--lime); }
+.btn-bone { background: var(--bone); color: var(--ink); }
+.btn-bone:hover { background: var(--lime); color: var(--ink); }
+.code-sheet { background: var(--ink); color: var(--bone); }
+.code-head { background: var(--ink-soft); }
+.code-lang { color: rgba(244, 240, 230, 0.58); }
+.copy-btn { background: transparent; color: rgba(244, 240, 230, 0.75); }
+.copy-btn:hover { color: var(--bone); }
+.copy-btn.is-copied { color: var(--lime); }
+.copy-btn.is-copy-error { color: var(--tangerine); }
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+::selection { background: var(--blue); color: var(--bone); }
+.section-cobalt::selection, .section-cobalt ::selection { background: var(--lime); color: var(--ink); }
+"""
+
+
+def _check_language_cobalt_contrast_self_tests() -> None:
+    base = _COBALT_CONTRAST_SELF_TEST_CSS
+    base_eval = _evaluate_cobalt_contrast(base, "")
+    expect(_cobalt_evaluation_passes(base_eval), "contrast self-test: baseline fixture must pass")
+
+    masked_base = base.replace(
+        ".lang-copy p { color: rgba(244, 240, 230, 0.94); }",
+        ".lang-copy p { color: rgba(244, 240, 230, 0.82); }",
+    )
+    masked_base += "\n@media (min-width: 1000px) { .lang-copy p { color: rgba(244, 240, 230, 0.94); } }\n"
+    masked_eval = _evaluate_cobalt_contrast(masked_base, "")
+    expect(
+        (_cobalt_result_minimum(masked_eval, "language body copy") or 99.0) < 4.5,
+        "contrast self-test: conditional override must not mask failing base ratio",
+    )
+
+    failing_condition = base + "\n@media (max-width: 500px) { .lang-copy p { color: rgba(244, 240, 230, 0.82); } }\n"
+    failing_condition_eval = _evaluate_cobalt_contrast(failing_condition, "")
+    expect(
+        (_cobalt_result_minimum(failing_condition_eval, "language body copy") or 99.0) < 4.5,
+        "contrast self-test: failing conditional override must fail the check",
+    )
+
+    specificity = base + "\n.language .lang-copy p.lang-fact { color: rgba(244, 240, 230, 0.7); }\n"
+    specificity_eval = _evaluate_cobalt_contrast(specificity, "")
+    expect(
+        (_cobalt_result_minimum(specificity_eval, "language facts") or 99.0) < 4.5,
+        "contrast self-test: higher-specificity override must fail the check",
+    )
+
+    pages_eval = _evaluate_cobalt_contrast(base, ".lang-copy p { color: rgba(244, 240, 230, 0.82); }\n")
+    expect(
+        (_cobalt_result_minimum(pages_eval, "language body copy") or 99.0) < 4.5,
+        "contrast self-test: later pages.css override must fail the check",
+    )
+
+    scoped_selection = ".section-cobalt::selection, .section-cobalt ::selection { background: var(--lime); color: var(--ink); }"
+    global_only = base.replace(scoped_selection, "")
+    expect(global_only != base, "contrast self-test: scoped selection fixture rule must be removable")
+    global_eval = _evaluate_cobalt_contrast(global_only, "")
+    expect(
+        (_cobalt_result_minimum(global_eval, "cobalt copy selection highlight") or 99.0) < 3.0,
+        "contrast self-test: blue selection on cobalt background must fail",
+    )
+    expect(
+        _cobalt_result_minimum(base_eval, "cobalt copy selection highlight") >= 3.0,
+        "contrast self-test: scoped selection highlight must pass",
+    )
+
+
+def check_language_cobalt_contrast(landing_css: str, pages_css: str) -> None:
+    evaluation = _evaluate_cobalt_contrast(landing_css, pages_css)
+    for message in evaluation["errors"]:
+        expect(False, f"contrast: {message}")
+    blue = evaluation["blue"]
+    bone = evaluation["bone"]
+    if blue is not None:
+        expect(blue[:3] == (40.0, 69.0, 255.0) and blue[3] == 1.0, "contrast: global --blue token must remain #2845ff")
+    if bone is not None:
+        expect(bone[:3] == (244.0, 240.0, 230.0) and bone[3] == 1.0, "contrast: global --bone token must remain #f4f0e6")
+    section_background = evaluation["section_background"]
+    if section_background is not None:
+        expect(
+            section_background[:3] == (40.0, 69.0, 255.0),
+            "contrast: .section-cobalt background must composite to #2845ff",
+        )
+    for result in evaluation["results"]:
+        label = result["label"]
+        threshold = result["threshold"]
+        if result["errors"]:
+            expect(False, f"contrast: {label} could not be evaluated: {'; '.join(result['errors'][:2])}")
+            continue
+        minimum = result["minimum"]
+        if minimum is None:
+            expect(False, f"contrast: {label} had no evaluation contexts")
+            continue
+        failures = result["failures"]
+        worst_context = ""
+        if failures:
+            worst = min(failures, key=lambda item: item["ratio"])
+            worst_context = f" in {worst['context']}"
+        expect(
+            minimum >= threshold - 1e-9,
+            f"contrast: {label} is {minimum:.2f}:1{worst_context} (minimum across contexts); expected at least {threshold:g}:1",
+        )
+    _check_language_cobalt_contrast_self_tests()
 
 def js_function_body(source: str, name: str) -> str:
     match = re.search(rf"function\s+{re.escape(name)}\s*\([^)]*\)\s*\{{", source)
@@ -1033,7 +1624,7 @@ def check_marketing_pages(scanned: dict[str, dict]) -> str:
     syntax_js = (SITE / "assets" / "js" / "syntax.js").read_text(encoding="utf-8") if (SITE / "assets" / "js" / "syntax.js").is_file() else ""
     landing_css = (SITE / "assets" / "css" / "landing.css").read_text(encoding="utf-8") if (SITE / "assets" / "css" / "landing.css").is_file() else ""
     pages_css = (SITE / "assets" / "css" / "pages.css").read_text(encoding="utf-8") if (SITE / "assets" / "css" / "pages.css").is_file() else ""
-    check_language_cobalt_contrast(landing_css)
+    check_language_cobalt_contrast(landing_css, pages_css)
     expect("prefers-reduced-motion" in landing_css and "prefers-reduced-motion" in landing_js, "marketing: reduced-motion guard missing")
     expect("pointer: fine" in landing_js, "marketing: fine-pointer parallax guard missing")
     expect("tokenizeNife" in syntax_js and "highlightAll" in syntax_js and "tok-kw" in syntax_js, "marketing: shared Nife syntax highlighter missing")
