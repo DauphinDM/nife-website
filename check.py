@@ -804,6 +804,10 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
     docs_css = docs_css_path.read_text(encoding="utf-8") if docs_css_path.is_file() else ""
     expect("grid-template-columns: minmax(0, 1fr)" in docs_css, "docs css: prose list column guard missing")
     expect("overflow-wrap: anywhere" in docs_css, "docs css: long URL wrapping missing")
+    expect("html[data-theme" not in docs_css, "docs css: light/dark theme palette remains")
+    expect("--doc-bg: var(--ink)" in docs_css and "--doc-paper: var(--bone-light)" in docs_css, "docs css: fixed Cobalt Night ink/paper palette missing")
+    expect(".prose .code-block .tok-kw" in docs_css and ".prose .code-block .tok-str" in docs_css, "docs css: paper code token palette missing")
+    expect(".doc-note" in docs_css and ".prose a.doc-index-row" in docs_css and ".prose .module-entry" in docs_css, "docs css: editorial docs components missing")
     for rel in REQUIRED_DOCS_PAGES:
         if not expect(rel in scanned, f"docs: missing page {rel}"):
             continue
@@ -811,7 +815,8 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
         raw = page["raw"]
         depth_prefix = "../" * (len(rel.split("/")) - 1)
         expect('data-page="docs"' in raw, f"{rel}: missing data-page=docs")
-        expect('data-theme="light"' in raw, f"{rel}: docs default light theme missing")
+        expect('data-theme=' not in raw, f"{rel}: docs must be fixed dark without data-theme")
+        expect('<meta name="theme-color" content="#0e0e11">' in raw, f"{rel}: fixed ink theme-color missing")
         expect(f'data-root="{depth_prefix}"' in raw, f"{rel}: data-root should be {depth_prefix!r}")
         expect(f'data-nife-version="{version}"' in raw, f"{rel}: data-nife-version does not match {version}")
         expect(f'<meta name="nife-version" content="{version}">' in raw, f"{rel}: nife-version meta missing")
@@ -827,14 +832,16 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
         expect('role="combobox"' in raw and 'aria-controls="search-results"' in raw and 'aria-autocomplete="list"' in raw, f"{rel}: search combobox ARIA missing")
         expect('role="listbox"' in raw and 'aria-label="Search results"' in raw, f"{rel}: search listbox ARIA missing")
         expect('data-search-empty' in raw, f"{rel}: search empty-state element missing")
-        expect("data-theme-toggle" in raw, f"{rel}: theme toggle missing")
         expect(f'href="{depth_prefix}download.html"' in raw and f'href="{depth_prefix}libraries.html"' in raw, f"{rel}: docs header links to split pages missing")
         expect('class="brand-logo"' in raw and "assets/img/nife-logo-dark.png" in raw, f"{rel}: real Nife logo missing")
         expect('rel="icon" href="' in raw and "assets/favicon.png" in raw and "assets/favicon.svg" not in raw, f"{rel}: real-logo favicon PNG missing")
         expect("data-nav-toggle" in raw and 'data-label-close="Close documentation navigation"' in raw, f"{rel}: mobile nav toggle labels missing")
         expect("data-back-to-top" not in raw and "toc-top" not in raw, f"{rel}: back-to-top control remains")
+        expect("data-theme-toggle" not in raw and "assets/js/theme.js" not in raw and "theme-toggle" not in raw, f"{rel}: docs theme toggle or theme.js remains")
         expect("class=\"eyebrow" not in raw and "class=\"source-badge" not in raw, f"{rel}: legacy eyebrow or source badge remains")
-        expect("assets/js/syntax.js" in raw and "assets/js/theme.js" in raw and "assets/js/site.js" in raw and "assets/js/docs.js" in raw, f"{rel}: missing local JS")
+        for legacy in ("class=\"badge", "class=\"doc-stats", "class=\"doc-stat", "class=\"doc-card", "class=\"catalog-chip", "class=\"catalog-chips", "class=\"module-grid", "class=\"module-card", "i-sun", "i-moon", "theme-icon-sun", "theme-icon-moon"):
+            expect(legacy not in raw, f"{rel}: legacy docs markup remains: {legacy}")
+        expect("assets/js/syntax.js" in raw and "assets/js/site.js" in raw and "assets/js/docs.js" in raw, f"{rel}: missing local JS")
         expect("assets/css/base.css" in raw and "assets/css/docs.css" in raw, f"{rel}: missing local CSS")
         expect("assets/fonts/familjen-grotesk/font.css" in raw and "assets/fonts/ibm-plex-mono/font.css" in raw, f"{rel}: missing local font CSS links")
         expect("{}" not in raw and "{{" not in raw, f"{rel}: unresolved template placeholder")
@@ -849,9 +856,24 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
         expect(not re.search(r"\]\([^)\s]+\)", body), f"{rel}: visible unconsumed Markdown link syntax")
         if rel == "docs/index.html":
             expect('rel="next"' in raw and 'rel="prev"' not in raw, f"{rel}: home prev/next links wrong")
+            for token in ('class="docs-home"', 'class="docs-home-lead"', 'class="docs-home-meta"', 'class="doc-index"', 'class="doc-index-row"', 'class="source-list"'):
+                expect(token in raw, f"{rel}: editorial docs-home markup missing: {token}")
+            expect(raw.count('class="doc-index-row"') == 17, f"{rel}: expected 17 doc-index rows, found {raw.count('class="doc-index-row"')}")
+            expect('class="callout' not in raw and 'doc-stats' not in raw and 'doc-card' not in raw, f"{rel}: legacy callout/stat/card markup remains")
+            expect('id="start-here"' in raw and 'id="go-deeper"' in raw, f"{rel}: home section anchors missing")
             home_hrefs = {value for tag, attr, value in page["links"] if tag == "a" and attr == "href"}
             for target in LANDING_DOC_LINKS + ["docs/reference/catalog.html", "docs/language/built-ins.html", "docs/language/rules.html", "docs/reference/abi.html", "docs/reference/limits.html", "docs/reference/readme.html"]:
                 expect(depth_prefix + target in home_hrefs, f"{rel}: docs link missing {target}")
+            expect("modules in" in raw and "11" in raw and "Linux ELF64" in raw and "Windows PE32+" in raw, f"{rel}: docs-home facts missing")
+        elif rel == "docs/reference/catalog.html":
+            for token in ('class="catalog-intro"', 'class="catalog-jump"', 'class="catalog-jump-link"', 'class="module-list"', 'class="module-entry"', 'class="module-using"', 'data-module-card', 'data-catalog-group', 'data-catalog-search', 'data-catalog-status', 'data-catalog-empty'):
+                expect(token in raw, f"{rel}: catalog hook or editorial markup missing: {token}")
+            for legacy in ('class="catalog-chip', 'class="catalog-chips', 'class="module-grid', 'class="module-card', 'class="badge', 'class="callout'):
+                expect(legacy not in raw, f"{rel}: legacy catalog markup remains: {legacy}")
+            expect(raw.count("data-module-card") == 48, f"{rel}: expected 48 module entries, found {raw.count('data-module-card')}")
+        elif rel == "docs/performance.html":
+            expect('class="fact-list"' in raw and 'class="fact-row"' in raw, f"{rel}: editorial fact-list missing")
+            expect('doc-stats' not in raw and 'doc-stat' not in raw, f"{rel}: legacy stat strip remains")
         elif rel == "docs/shaders.html":
             expect('rel="prev"' in raw and 'rel="next"' not in raw, f"{rel}: last page prev/next links wrong")
         else:
@@ -1037,7 +1059,7 @@ def check_source_sections(nife_dir: Path, landing_version: str) -> None:
     for item in catalog:
         if item["group"] not in groups:
             groups.append(item["group"])
-        expect(f'data-module-card' in catalog_raw, "catalog: module cards missing")
+        expect(f'data-module-card' in catalog_raw, "catalog: module entries missing")
         expect(f"using {item['name']};" in catalog_text, f"catalog: using directive missing for {item['name']}")
         expect(item["description"] in catalog_text, f"catalog: description missing for {item['name']}")
     expect(len(groups) == 10, f"catalog: expected 10 groups, found {len(groups)}")
@@ -1047,7 +1069,7 @@ def check_source_sections(nife_dir: Path, landing_version: str) -> None:
         name = site_build.GROUP_DISPLAY.get(group, group)
         anchor = "group-" + site_build.slugify(name)
         expect(f'id="{anchor}"' in catalog_raw, f"catalog: missing group anchor #{anchor}")
-    expect(catalog_raw.count("data-module-card") == 48, f"catalog: expected 48 module cards, found {catalog_raw.count('data-module-card')}")
+    expect(catalog_raw.count("data-module-card") == 48, f"catalog: expected 48 module entries, found {catalog_raw.count('data-module-card')}")
 
     for section_heading, page in (("Built-ins", "docs/language/built-ins.html"), ("Reusable libraries", "docs/reference/libraries.html"), ("Shared libraries and exports", "docs/reference/abi.html")):
         expect(site_build.extract_section(lib_readme, section_heading) is not None, f"source: cannot read lib section {section_heading}")
@@ -1088,7 +1110,7 @@ def check_workflow_and_repo() -> None:
         "templates/pages/language.html", "templates/pages/libraries.html", "templates/pages/performance.html",
         "templates/pages/examples.html", "templates/pages/download.html",
         "static/css/base.css", "static/css/landing.css", "static/css/pages.css", "static/css/docs.css",
-        "static/js/landing.js", "static/js/syntax.js", "static/js/theme.js", "static/js/site.js", "static/js/docs.js",
+        "static/js/landing.js", "static/js/syntax.js", "static/js/site.js", "static/js/docs.js",
         "static/favicon.png", "static/img/nife-logo-dark.png", "static/img/nife-logo-light.png",
         "static/fonts/familjen-grotesk/font.css", "static/fonts/familjen-grotesk/latin.woff2",
         "static/fonts/familjen-grotesk/OFL.txt", "static/fonts/ibm-plex-mono/font.css",
@@ -1106,12 +1128,22 @@ def check_workflow_and_repo() -> None:
         template = template_path.read_text(encoding="utf-8")
         expect("\u2014" not in template, f"repo: em dash found in {rel}")
         expect("class=\"eyebrow" not in template, f"repo: eyebrow class found in {rel}")
+        expect("class=\"badge" not in template, f"repo: badge class found in {rel}")
         expect("data-back-to-top" not in template and "toc-top" not in template, f"repo: back-to-top control found in {rel}")
+        expect("data-theme-toggle" not in template and "assets/js/theme.js" not in template, f"repo: theme toggle or theme.js found in {rel}")
     landing_template = ROOT / "templates" / "landing.html"
     if landing_template.is_file():
         landing_text = landing_template.read_text(encoding="utf-8")
         expect("data-theme-toggle" not in landing_text, "repo: landing template must not include a theme toggle")
         expect("assets/js/theme.js" not in landing_text and "assets/js/docs.js" not in landing_text, "repo: landing template must not load docs/theme JS")
+    docs_template = ROOT / "templates" / "docs_page.html"
+    if docs_template.is_file():
+        docs_text = docs_template.read_text(encoding="utf-8")
+        expect("data-theme=" not in docs_text and "data-theme-toggle" not in docs_text, "repo: docs template must be fixed dark without theme toggle")
+        expect("assets/js/theme.js" not in docs_text, "repo: docs template must not load removed theme.js")
+        for token in ("{{TITLE}}", "{{DESCRIPTION}}", "{{VERSION}}", "{{ROOT}}", "{{PAGE_ID}}", "{{ICONS}}", "{{SIDEBAR}}", "{{BREADCRUMB_CURRENT_ATTR}}", "{{BREADCRUMB_GROUP}}", "{{MOBILE_TOC}}", "{{BODY}}", "{{PREV_NEXT}}", "{{TOC}}", "{{SOURCES_ANCHOR}}", "{{GITHUB}}", "{{INSTALL_MANAGER}}"):
+            expect(token in docs_text, f"repo: docs template placeholder missing: {token}")
+    expect(not (ROOT / "static" / "js" / "theme.js").exists(), "repo: removed static/js/theme.js still exists")
     workflow_path = ROOT / ".github" / "workflows" / "pages.yml"
     if expect(workflow_path.is_file(), "workflow: .github/workflows/pages.yml missing"):
         workflow = workflow_path.read_text(encoding="utf-8")
