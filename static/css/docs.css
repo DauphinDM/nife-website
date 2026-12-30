@@ -2501,13 +2501,15 @@
 
 @media (prefers-reduced-motion: reduce) {
   .docs-sidebar,
+  .docs-sidebar *,
+  body.nav-open .docs-sidebar,
   .toc-mobile summary .toc-chevron,
   .docs-search-trigger,
   .sidebar-group a,
   .prose a.doc-index-row,
   .prose .doc-index-more .icon,
   .copy-btn {
-    transition: none;
+    transition: none !important;
   }
 
   .search-dialog[open] {

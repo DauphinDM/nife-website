@@ -3381,6 +3381,97 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
         expect('id="sources"' in raw if rel == "docs/index.html" else True, f"{rel}: sources anchor missing on docs home")
 
 
+def check_nav_focus_contract() -> None:
+    docs_css_path = SITE / "assets" / "css" / "docs.css"
+    docs_css = docs_css_path.read_text(encoding="utf-8") if docs_css_path.is_file() else ""
+    site_js_path = SITE / "assets" / "js" / "site.js"
+    site_js = site_js_path.read_text(encoding="utf-8") if site_js_path.is_file() else ""
+    docs_css_rules = re.sub(r"/\*[\s\S]*?\*/", "", docs_css)
+
+    sidebar_rules = re.findall(r"\.docs-sidebar\s*\{([^{}]*)\}", docs_css_rules)
+    expect(
+        any(re.search(r"^[ \t]*visibility:\s*hidden\s*;", rule, re.M) is not None for rule in sidebar_rules),
+        "nav focus: docs sidebar must stay visibility hidden while closed",
+    )
+    open_sidebar = re.search(r"body\.nav-open\s+\.docs-sidebar\s*\{([^{}]*)\}", docs_css_rules)
+    expect(
+        open_sidebar is not None and re.search(r"^[ \t]*visibility:\s*visible\s*;", open_sidebar.group(1), re.M) is not None,
+        "nav focus: body.nav-open must show the docs sidebar",
+    )
+
+    reduced_blocks = re.findall(r"@media\s*\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)\s*\{([\s\S]*?)\n\}", docs_css_rules)
+    expect(bool(reduced_blocks), "nav focus: docs reduced-motion block missing")
+    immediate_selectors = []
+    for block in reduced_blocks:
+        for selectors, declarations in re.findall(r"([^{}]+)\{([^{}]*)\}", block):
+            if re.search(r"transition\s*:\s*none\s*!important\s*;", declarations):
+                immediate_selectors.append(" ".join(selectors.split()))
+    immediate_selector_text = ", ".join(immediate_selectors)
+    expect(
+        re.search(r"(?:^|,\s*)(?:body\.nav-open\s+)?\.docs-sidebar(?:\s*,|\s*$)", immediate_selector_text) is not None,
+        "nav focus: reduced-motion docs sidebar must disable transitions with !important so visibility flips synchronously",
+    )
+    expect(
+        re.search(r"(?:^|,\s*)(?:body\.nav-open\s+)?\.docs-sidebar\s+\*(?:\s*,|\s*$)", immediate_selector_text) is not None,
+        "nav focus: reduced-motion docs sidebar descendants must disable transitions so inherited visibility flips synchronously",
+    )
+
+    expect(bool(site_js), "nav focus: assets/js/site.js missing")
+    visible_body = js_function_body(site_js, "visibleFocusable")
+    initial_body = js_function_body(site_js, "initialNavFocus")
+    schedule_body = js_function_body(site_js, "scheduleInitialNavFocus")
+    set_nav_body = js_function_body(site_js, "setNav")
+    expect(bool(visible_body), "nav focus: visibleFocusable function missing")
+    expect(bool(initial_body), "nav focus: initialNavFocus function missing")
+    expect(bool(schedule_body), "nav focus: scheduleInitialNavFocus function missing")
+    expect(bool(set_nav_body), "nav focus: setNav function missing")
+    expect(
+        re.search(r"getComputedStyle\(\s*element\s*\)\.visibility\s*!==\s*\"hidden\"", visible_body) is not None,
+        "nav focus: visibleFocusable must reject computed visibility:hidden elements",
+    )
+    expect(
+        re.search(r"closeButton\s*&&\s*drawerElements\.indexOf\(\s*closeButton\s*\)\s*!==\s*-1", initial_body) is not None
+        and re.search(r"return\s+drawerElements\[0\]\s*\|\|\s*navToggle\s*;", initial_body) is not None,
+        "nav focus: initialNavFocus must prefer the visible close button, then the first visible drawer link, then the toggle",
+    )
+    expect(
+        re.search(r"\bvar\s+generation\s*=\s*navOpenGeneration\s*;", schedule_body) is not None
+        and re.search(
+            r"if\s*\(\s*generation\s*!==\s*navOpenGeneration\s*\|\|\s*!body\.classList\.contains\(\s*\"nav-open\"\s*\)\s*\)\s*\{\s*return\s*;\s*\}",
+            schedule_body,
+        ) is not None,
+        "nav focus: initial focus retries must guard on the open-state generation token and nav-open state",
+    )
+    expect(
+        "requestAnimationFrame" in schedule_body and "setTimeout" in schedule_body,
+        "nav focus: initial focus must retry via animation frame and timeout until the drawer is focusable",
+    )
+    expect(
+        re.search(r"\bvar\s+target\s*=\s*initialNavFocus\(\s*\)\s*;", schedule_body) is not None
+        and re.search(r"if\s*\(\s*target\s*&&\s*target\s*!==\s*navToggle\s*\)", schedule_body) is not None
+        and re.search(r"\battempts\s*\+=\s*1\b", schedule_body) is not None
+        and re.search(r"\battempts\s*<\s*maxAttempts\b", schedule_body) is not None,
+        "nav focus: initial focus retries must focus close/first drawer element while visible and bound retries before fallback",
+    )
+    expect(
+        re.search(r"if\s*\(\s*target\s*&&\s*!target\.hasAttribute\(\s*\"inert\"\s*\)\s*&&\s*target\.getClientRects\(\)\.length\s*>\s*0\s*\)", schedule_body) is not None,
+        "nav focus: fallback focus must only target a non-inert rendered element after retries while the drawer is still open",
+    )
+    expect(
+        "target.focus()" in schedule_body,
+        "nav focus: initial focus retry path must invoke focus",
+    )
+    expect(
+        re.search(r"\bnavOpenGeneration\s*\+=\s*1\s*;", set_nav_body) is not None
+        and re.search(r"\bscheduleInitialNavFocus\(\s*\)\s*;", set_nav_body) is not None,
+        "nav focus: setNav must invalidate stale focus retries and schedule initial focus on open",
+    )
+    expect(
+        re.search(r"event\.key\s*===\s*\"Escape\"[\s\S]*?setNav\(\s*false\s*,\s*true\s*\)", site_js) is not None,
+        "nav focus: Escape must close the drawer and restore focus",
+    )
+
+
 def check_copy_feedback(scanned: dict[str, dict]) -> None:
     shell_template = (ROOT / "templates" / "site_shell.html").read_text(encoding="utf-8") if (ROOT / "templates" / "site_shell.html").is_file() else ""
     docs_template = (ROOT / "templates" / "docs_page.html").read_text(encoding="utf-8") if (ROOT / "templates" / "docs_page.html").is_file() else ""
@@ -4055,6 +4146,7 @@ def main(argv: list[str] | None = None) -> int:
     if "index.html" in scanned:
         version = check_marketing_pages(scanned)
     check_docs_ux(scanned, version)
+    check_nav_focus_contract()
     check_copy_feedback(scanned)
     check_discovery_metadata(scanned)
     check_links(scanned)

@@ -12,6 +12,7 @@
   var isDocsNav = body.classList.contains("docs-page");
   var navFocusableSelector = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
   var lastNavTrigger = null;
+  var navOpenGeneration = 0;
 
   function visibleFocusable(container) {
     if (!container) {
@@ -42,7 +43,60 @@
     return drawerElements[0] || navToggle;
   }
 
+  function scheduleInitialNavFocus() {
+    var generation = navOpenGeneration;
+    var attempts = 0;
+    var maxAttempts = 30;
+    var frameId = null;
+    var timerId = null;
+
+    function clearRetry() {
+      if (frameId !== null && typeof window.cancelAnimationFrame === "function") {
+        window.cancelAnimationFrame(frameId);
+        frameId = null;
+      }
+      if (timerId !== null) {
+        window.clearTimeout(timerId);
+        timerId = null;
+      }
+    }
+
+    function focusTarget(target) {
+      if (target && typeof target.focus === "function") {
+        target.focus();
+      }
+    }
+
+    function attempt() {
+      clearRetry();
+      if (generation !== navOpenGeneration || !body.classList.contains("nav-open")) {
+        return;
+      }
+      var target = initialNavFocus();
+      if (target && target !== navToggle) {
+        focusTarget(target);
+        return;
+      }
+      attempts += 1;
+      if (attempts < maxAttempts) {
+        if (typeof window.requestAnimationFrame === "function") {
+          frameId = window.requestAnimationFrame(attempt);
+          timerId = window.setTimeout(attempt, 50);
+        } else {
+          timerId = window.setTimeout(attempt, 16);
+        }
+        return;
+      }
+      if (target && !target.hasAttribute("inert") && target.getClientRects().length > 0) {
+        focusTarget(target);
+      }
+    }
+
+    attempt();
+  }
+
   function setNav(open, restoreFocus) {
+    navOpenGeneration += 1;
     if (open) {
       lastNavTrigger = navToggle || document.activeElement;
       body.classList.add("nav-open");
@@ -84,15 +138,7 @@
       backdrop.hidden = !open;
     });
     if (open) {
-      window.setTimeout(function () {
-        if (!body.classList.contains("nav-open")) {
-          return;
-        }
-        var target = initialNavFocus();
-        if (target && typeof target.focus === "function") {
-          target.focus();
-        }
-      }, 0);
+      scheduleInitialNavFocus();
     } else if (restoreFocus !== false) {
       var restoreTarget = lastNavTrigger || navToggle;
       if (restoreTarget && !restoreTarget.hasAttribute("inert") && typeof restoreTarget.focus === "function" && restoreTarget.getClientRects().length > 0) {
