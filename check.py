@@ -274,6 +274,7 @@ def _parse_css_compound(token: str) -> dict[str, object] | None:
     classes: set[str] = set()
     ids: set[str] = set()
     states: set[str] = set()
+    attributes: set[tuple[str, str | None]] = set()
     pseudo_element = ""
     index = 0
     while index < len(token):
@@ -289,12 +290,27 @@ def _parse_css_compound(token: str) -> dict[str, object] | None:
             else:
                 ids.add(name)
             index = end
+        elif char == "[":
+            end = token.find("]", index + 1)
+            if end == -1:
+                return None
+            content = token[index + 1:end].strip()
+            match = re.fullmatch(r"([A-Za-z_][A-Za-z0-9_-]*)(?:\s*=\s*(?:\"([^\"]*)\"|'([^']*)'))?", content)
+            if match is None:
+                return None
+            expected = match.group(2) if match.group(2) is not None else match.group(3)
+            attributes.add((match.group(1).lower(), expected))
+            index = end + 1
         elif char == ":":
             if token.startswith("::", index):
                 name, end = _read_css_ident(token, index + 2)
-                if name.lower() not in ("selection", "-moz-selection") or end != len(token):
+                pseudo_element = {
+                    "selection": "selection",
+                    "-moz-selection": "selection",
+                    "placeholder": "placeholder",
+                }.get(name.lower(), "")
+                if not pseudo_element or end != len(token):
                     return None
-                pseudo_element = "selection"
                 index = end
             else:
                 name, end = _read_css_ident(token, index + 1)
@@ -328,6 +344,7 @@ def _parse_css_compound(token: str) -> dict[str, object] | None:
         "classes": frozenset(classes),
         "ids": frozenset(ids),
         "states": frozenset(states),
+        "attributes": frozenset(attributes),
         "pseudo_element": pseudo_element,
     }
 
@@ -336,6 +353,7 @@ def _tokenize_css_selector(selector: str) -> list[str] | None:
     tokens: list[str] = []
     current: list[str] = []
     depth = 0
+    bracket = 0
     quote = ""
     index = 0
     while index < len(selector):
@@ -361,7 +379,17 @@ def _tokenize_css_selector(selector: str) -> list[str] | None:
             current.append(char)
             index += 1
             continue
-        if depth == 0:
+        if char == "[":
+            bracket += 1
+            current.append(char)
+            index += 1
+            continue
+        if char == "]":
+            bracket = max(0, bracket - 1)
+            current.append(char)
+            index += 1
+            continue
+        if depth == 0 and bracket == 0:
             if char in " \t\r\n":
                 if current:
                     tokens.append("".join(current))
@@ -375,11 +403,11 @@ def _tokenize_css_selector(selector: str) -> list[str] | None:
                 tokens.append(">")
                 index += 1
                 continue
-            if char in "+~|[":
+            if char in "+~|":
                 return None
         current.append(char)
         index += 1
-    if quote or depth != 0:
+    if quote or depth != 0 or bracket != 0:
         return None
     if current:
         tokens.append("".join(current))
@@ -431,6 +459,7 @@ class _CssElement:
     states: frozenset[str]
     pseudo_element: str
     parent: "_CssElement | None"
+    attributes: frozenset[tuple[str, str | None]] = frozenset()
 
 
 def _css_element(
@@ -440,8 +469,17 @@ def _css_element(
     parent: "_CssElement | None" = None,
     states: tuple[str, ...] | set[str] | frozenset[str] = (),
     pseudo_element: str = "",
+    attributes: tuple[tuple[str, str | None], ...] | frozenset[tuple[str, str | None]] = (),
 ) -> _CssElement:
-    return _CssElement(tag.lower(), frozenset(classes), element_id, frozenset(states), pseudo_element, parent)
+    return _CssElement(
+        tag.lower(),
+        frozenset(classes),
+        element_id,
+        frozenset(states),
+        pseudo_element,
+        parent,
+        frozenset(attributes),
+    )
 
 
 def _variant_css_element(
@@ -456,6 +494,7 @@ def _variant_css_element(
         frozenset(states),
         element.pseudo_element,
         element.parent,
+        element.attributes,
     )
 
 
@@ -582,6 +621,13 @@ def _compound_matches(compound: dict[str, object], element: _CssElement) -> bool
         return False
     if compound["states"] and not compound["states"] <= element.states:
         return False
+    for name, expected in compound["attributes"]:
+        values = {value for attribute_name, value in element.attributes if attribute_name == name}
+        if expected is None:
+            if not values:
+                return False
+        elif expected not in values:
+            return False
     return True
 
 
@@ -765,7 +811,7 @@ def _build_cobalt_targets() -> dict[str, _CssElement]:
 
 
 def _selection_target(origin: _CssElement) -> _CssElement:
-    return _CssElement(origin.tag, origin.classes, origin.element_id, origin.states, "selection", origin.parent)
+    return _CssElement(origin.tag, origin.classes, origin.element_id, origin.states, "selection", origin.parent, origin.attributes)
 
 
 def _evaluate_cobalt_contrast(landing_css: str, pages_css: str) -> dict[str, object]:
@@ -2400,6 +2446,159 @@ def _docs_disabled_catalog_link_contrasts(docs_css: str, base_css: str) -> dict[
     return contrasts
 
 
+def _docs_search_contrast_targets() -> dict[str, _CssElement]:
+    html = _css_element("html", states=("root",))
+    body = _css_element("body", ("docs-page",), parent=html)
+    dialog = _css_element("dialog", ("search-dialog",), element_id="search-dialog", parent=body)
+    box = _css_element("div", ("search-box",), parent=dialog)
+    form = _css_element("form", ("search-form",), parent=box)
+    search_input = _css_element("input", parent=form, states=("focus", "focus-visible"))
+    placeholder = _CssElement(
+        search_input.tag,
+        search_input.classes,
+        search_input.element_id,
+        search_input.states,
+        "placeholder",
+        search_input,
+        search_input.attributes,
+    )
+    results = _css_element("ul", ("search-results",), element_id="search-results", parent=box)
+    targets: dict[str, _CssElement] = {"placeholder": placeholder}
+
+    def add_result_targets(prefix: str, states: tuple[str, ...], selected: bool) -> None:
+        classes = ("search-result", "is-selected") if selected else ("search-result",)
+        result = _css_element(
+            "li",
+            classes,
+            element_id="search-option-0",
+            parent=results,
+            states=states,
+            attributes=(("aria-selected", "true" if selected else "false"),),
+        )
+        top = _css_element("span", ("search-result-top",), parent=result)
+        title = _css_element("span", ("search-result-title",), parent=top)
+        section = _css_element("span", ("search-result-section",), parent=top)
+        snippet = _css_element("span", ("search-result-snippet",), parent=result)
+        targets[f"{prefix} title"] = title
+        targets[f"{prefix} section"] = section
+        targets[f"{prefix} snippet"] = snippet
+        targets[f"{prefix} title mark"] = _css_element("mark", parent=title)
+        targets[f"{prefix} snippet mark"] = _css_element("mark", parent=snippet)
+
+    add_result_targets("normal", (), False)
+    add_result_targets("hover", ("hover",), False)
+    add_result_targets("selected", (), True)
+    add_result_targets("selected hover", ("hover",), True)
+    return targets
+
+
+def _evaluate_docs_search_contrast(docs_css: str, base_css: str = "") -> dict[str, object]:
+    rules = _parse_css_stylesheets([base_css, docs_css] if base_css else [docs_css])
+    evaluation: dict[str, object] = {"errors": [], "results": {}}
+    for name, target in _docs_search_contrast_targets().items():
+        try:
+            entries = _resolve_element_chain(rules, (), target)
+            evaluation["results"][name] = _contrast_ratio(entries[-1]["color"], entries[-1]["background"])
+        except (KeyError, ValueError) as error:
+            evaluation["errors"].append(f"{name} contrast could not be resolved: {error}")
+    return evaluation
+
+
+def _docs_search_evaluation_passes(evaluation: dict[str, object]) -> bool:
+    results = evaluation["results"]
+    return (
+        not evaluation["errors"]
+        and len(results) == len(_docs_search_contrast_targets())
+        and all(ratio >= 4.5 - 1e-9 for ratio in results.values())
+    )
+
+
+_DOCS_SEARCH_CONTRAST_SELF_TEST_CSS = """
+:root {
+  --ink: #0e0e11;
+  --bone: #f4f0e6;
+  --bone-light: #fbf8ef;
+  --blue: #2845ff;
+  --lime: #dfff57;
+  --muted-light: rgba(14, 14, 17, 0.64);
+}
+.search-dialog { background: var(--bone); color: var(--ink); }
+.search-form { background: var(--bone-light); color: var(--ink); }
+.search-form input { background: transparent; color: var(--ink); }
+.search-form input::placeholder { color: var(--muted-light); opacity: 1; }
+.search-result { color: var(--ink); }
+.search-result:hover { background: rgba(40, 69, 255, 0.06); }
+.search-result.is-selected, .search-result[aria-selected="true"] { background: var(--blue); color: var(--bone); }
+.search-result-title { color: var(--ink); }
+.search-result-section { color: var(--muted-light); }
+.search-result-snippet { color: var(--muted-light); }
+.search-result[aria-selected="true"] .search-result-title { color: var(--bone); }
+.search-result[aria-selected="true"] .search-result-section { color: var(--lime); }
+.search-result[aria-selected="true"] .search-result-snippet { color: rgba(244, 240, 230, 0.94); }
+.search-result mark { background: rgba(40, 69, 255, 0.12); color: #1e37e6; }
+.search-result[aria-selected="true"] mark { background: var(--lime); color: var(--ink); }
+"""
+
+
+def _check_docs_search_contrast_self_tests() -> None:
+    base = _DOCS_SEARCH_CONTRAST_SELF_TEST_CSS
+    base_eval = _evaluate_docs_search_contrast(base)
+    expect(_docs_search_evaluation_passes(base_eval), "docs search contrast self-test: baseline fixture must pass")
+
+    old_placeholder = base.replace(
+        ".search-form input::placeholder { color: var(--muted-light); opacity: 1; }",
+        ".search-form input::placeholder { color: rgba(14, 14, 17, 0.5); opacity: 1; }",
+    )
+    expect(old_placeholder != base, "docs search contrast self-test: placeholder mutation must apply")
+    placeholder_eval = _evaluate_docs_search_contrast(old_placeholder)
+    placeholder_ratio = placeholder_eval["results"].get("placeholder")
+    expect(
+        placeholder_ratio is not None
+        and abs(placeholder_ratio - 3.5648) < 0.01
+        and not _docs_search_evaluation_passes(placeholder_eval),
+        "docs search contrast self-test: old placeholder must fail near 3.57:1",
+    )
+
+    old_mark = base.replace(
+        ".search-result mark { background: rgba(40, 69, 255, 0.12); color: #1e37e6; }",
+        ".search-result mark { background: rgba(40, 69, 255, 0.12); color: var(--blue); }",
+    )
+    expect(old_mark != base, "docs search contrast self-test: mark mutation must apply")
+    mark_eval = _evaluate_docs_search_contrast(old_mark)
+    normal_mark = mark_eval["results"].get("normal title mark")
+    hover_title_mark = mark_eval["results"].get("hover title mark")
+    hover_snippet_mark = mark_eval["results"].get("hover snippet mark")
+    expect(
+        normal_mark is not None and normal_mark >= 4.5 - 1e-9,
+        "docs search contrast self-test: old blue mark still passes unhovered",
+    )
+    expect(
+        hover_title_mark is not None
+        and hover_snippet_mark is not None
+        and abs(hover_title_mark - 4.1822) < 0.01
+        and abs(hover_snippet_mark - 4.1822) < 0.01
+        and not _docs_search_evaluation_passes(mark_eval),
+        "docs search contrast self-test: old blue mark must fail hovered near 4.18:1",
+    )
+
+    old_snippet = base.replace(
+        '.search-result[aria-selected="true"] .search-result-snippet { color: rgba(244, 240, 230, 0.94); }',
+        '.search-result[aria-selected="true"] .search-result-snippet { color: rgba(244, 240, 230, 0.8); }',
+    )
+    expect(old_snippet != base, "docs search contrast self-test: selected snippet mutation must apply")
+    snippet_eval = _evaluate_docs_search_contrast(old_snippet)
+    selected_snippet = snippet_eval["results"].get("selected snippet")
+    selected_hover_snippet = snippet_eval["results"].get("selected hover snippet")
+    expect(
+        selected_snippet is not None
+        and selected_hover_snippet is not None
+        and abs(selected_snippet - 4.0035) < 0.01
+        and abs(selected_hover_snippet - 4.0035) < 0.01
+        and not _docs_search_evaluation_passes(snippet_eval),
+        "docs search contrast self-test: old selected snippet must fail near 4.00:1",
+    )
+
+
 def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
     docs_css_path = SITE / "assets" / "css" / "docs.css"
     docs_css = docs_css_path.read_text(encoding="utf-8") if docs_css_path.is_file() else ""
@@ -2525,6 +2724,16 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
             if key in disabled_contrasts:
                 ratio = disabled_contrasts[key]
                 expect(ratio >= 4.5, f"docs css: disabled inline catalog group link {state} contrast on {background_name} is {ratio:.2f}:1; expected at least 4.5:1")
+    search_contrasts: dict[str, object] = {}
+    try:
+        search_contrasts = _evaluate_docs_search_contrast(docs_css, base_css)
+    except (KeyError, ValueError) as error:
+        expect(False, f"docs css: search dialog contrast could not be evaluated: {error}")
+    for message in search_contrasts.get("errors", []):
+        expect(False, f"docs css: search dialog contrast: {message}")
+    for name, ratio in search_contrasts.get("results", {}).items():
+        expect(ratio >= 4.5 - 1e-9, f"docs css: search dialog {name} contrast is {ratio:.2f}:1; expected at least 4.5:1")
+    _check_docs_search_contrast_self_tests()
     expect(re.search(r"\.prose\s+\.module-meta\s+a\[aria-disabled=\"true\"\]\s*\{[^}]*cursor:\s*not-allowed", docs_css) is not None and re.search(r"\.prose\s+\.module-meta\s+a\[aria-disabled=\"true\"\][^{]*\{[^}]*text-decoration-style:\s*dotted", docs_css) is not None, "docs css: disabled inline catalog group links must use non-actionable dotted styling")
     for rel in REQUIRED_DOCS_PAGES:
         if not expect(rel in scanned, f"docs: missing page {rel}"):

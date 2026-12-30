@@ -1971,7 +1971,7 @@
 }
 
 .search-form input::placeholder {
-  color: rgba(14, 14, 17, 0.5);
+  color: var(--muted-light);
   opacity: 1;
 }
 
@@ -2078,14 +2078,14 @@
 }
 
 .search-result[aria-selected="true"] .search-result-snippet {
-  color: rgba(244, 240, 230, 0.8);
+  color: rgba(244, 240, 230, 0.94);
 }
 
 .search-result mark {
   padding: 0 2px;
   border-radius: 2px;
   background: rgba(40, 69, 255, 0.12);
-  color: var(--blue);
+  color: #1e37e6;
   font-weight: var(--label-weight);
 }
 
