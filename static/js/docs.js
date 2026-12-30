@@ -657,7 +657,10 @@
       runSearch(searchInput.value);
     });
     searchInput.addEventListener("keydown", function (event) {
-      if (event.key === "ArrowDown") {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeSearch();
+      } else if (event.key === "ArrowDown") {
         event.preventDefault();
         moveSelection(1);
       } else if (event.key === "ArrowUp") {
