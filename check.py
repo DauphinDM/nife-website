@@ -3100,6 +3100,172 @@ def _check_docs_search_contrast_self_tests() -> None:
     )
 
 
+def _catalog_placeholder_target() -> _CssElement:
+    html = _css_element("html", states=("root",))
+    body = _css_element("body", ("docs-page",), parent=html)
+    layout = _css_element("div", ("docs-layout",), parent=body)
+    main = _css_element("main", ("docs-content",), element_id="main-content", parent=layout)
+    article = _css_element("article", ("prose",), parent=main)
+    toolbar = _css_element("div", ("catalog-toolbar",), parent=article)
+    wrap = _css_element("div", ("catalog-search-wrap",), parent=toolbar)
+    input_element = _css_element("input", ("catalog-search-input",), element_id="catalog-search", parent=wrap)
+    return _CssElement(
+        input_element.tag,
+        input_element.classes,
+        input_element.element_id,
+        input_element.states,
+        "placeholder",
+        input_element,
+        input_element.attributes,
+    )
+
+
+def _evaluate_catalog_placeholder_contrast(docs_css: str, base_css: str = "") -> dict[str, object]:
+    rules = _parse_css_stylesheets([base_css, docs_css] if base_css else [docs_css])
+    evaluation: dict[str, object] = {"errors": [], "results": {}}
+    try:
+        entries = _resolve_element_chain(rules, (), _catalog_placeholder_target())
+        input_entry = entries[-2]
+        placeholder_entry = entries[-1]
+        variables = placeholder_entry["variables"]
+        color = placeholder_entry["color"]
+        if "color" not in placeholder_entry["winners"]:
+            color = _parse_css_color("#757575", {})
+        opacity = 1.0
+        for entry in entries:
+            opacity *= entry.get("opacity", 1.0)
+        foreground = (color[0], color[1], color[2], color[3] * opacity)
+        raw_background = _winning_property(input_entry["winners"], ("background", "background-color"))
+        input_background = (
+            _parse_background_color(raw_background[1], input_entry["variables"])
+            if raw_background is not None
+            else (0.0, 0.0, 0.0, 0.0)
+        )
+        for name in ("ink", "ink-soft"):
+            background = _composite_css_color(input_background, _parse_css_color(f"var(--{name})", variables))
+            evaluation["results"][name] = _contrast_ratio(foreground, background)
+    except (KeyError, ValueError) as error:
+        evaluation["errors"].append(f"catalog placeholder contrast could not be resolved: {error}")
+    return evaluation
+
+
+def _catalog_placeholder_evaluation_passes(evaluation: dict[str, object]) -> bool:
+    results = evaluation["results"]
+    return (
+        not evaluation["errors"]
+        and len(results) == 2
+        and all(ratio >= 4.5 - 1e-9 for ratio in results.values())
+    )
+
+
+_CATALOG_PLACEHOLDER_CONTRAST_SELF_TEST_CSS = """
+:root {
+  --ink: #0e0e11;
+  --ink-soft: #1a1b22;
+  --bone: #f4f0e6;
+}
+.docs-page { background: var(--ink); color: var(--bone); }
+.search-form input::placeholder { color: rgba(14, 14, 17, 0.5); opacity: 1; }
+.catalog-search-input { background: rgba(244, 240, 230, 0.045); color: var(--bone); }
+.catalog-search-input::placeholder { color: rgba(244, 240, 230, 0.56); opacity: 1; }
+"""
+
+
+def _check_catalog_placeholder_contrast_self_tests() -> None:
+    base = _CATALOG_PLACEHOLDER_CONTRAST_SELF_TEST_CSS
+    parsed = _parse_css_selector(".catalog-search-input::placeholder")
+    search_parsed = _parse_css_selector(".search-form input::placeholder")
+    target = _catalog_placeholder_target()
+    expect(
+        parsed is not None
+        and search_parsed is not None
+        and _selector_matches(parsed, target)
+        and not _selector_matches(search_parsed, target)
+        and _selector_specificity(parsed[0]) == (0, 1, 1),
+        "catalog placeholder contrast self-test: parser must match .catalog-search-input::placeholder only, not .search-form input::placeholder",
+    )
+
+    base_eval = _evaluate_catalog_placeholder_contrast(base)
+    base_ink = base_eval["results"].get("ink")
+    base_soft = base_eval["results"].get("ink-soft")
+    expect(
+        _catalog_placeholder_evaluation_passes(base_eval)
+        and base_ink is not None
+        and base_soft is not None
+        and abs(base_ink - 5.6276) < 0.01
+        and abs(base_soft - 5.234) < 0.01,
+        "catalog placeholder contrast self-test: 0.56 bone baseline must pass near 5.63:1 on ink and 5.23:1 on ink-soft",
+    )
+
+    old_placeholder = base.replace(
+        ".catalog-search-input::placeholder { color: rgba(244, 240, 230, 0.56); opacity: 1; }",
+        ".catalog-search-input::placeholder { color: rgba(244, 240, 230, 0.48); opacity: 1; }",
+    )
+    expect(old_placeholder != base, "catalog placeholder contrast self-test: old alpha mutation must apply")
+    old_eval = _evaluate_catalog_placeholder_contrast(old_placeholder)
+    old_ink = old_eval["results"].get("ink")
+    old_soft = old_eval["results"].get("ink-soft")
+    expect(
+        old_ink is not None
+        and old_soft is not None
+        and abs(old_ink - 4.4756) < 0.01
+        and abs(old_soft - 4.2397) < 0.01
+        and not _catalog_placeholder_evaluation_passes(old_eval),
+        "catalog placeholder contrast self-test: old 0.48 alpha must fail near 4.48:1 on ink and 4.24:1 on ink-soft",
+    )
+
+    faded_placeholder = base.replace(
+        ".catalog-search-input::placeholder { color: rgba(244, 240, 230, 0.56); opacity: 1; }",
+        ".catalog-search-input::placeholder { color: rgba(244, 240, 230, 0.56); opacity: 0.5; }",
+    )
+    expect(faded_placeholder != base, "catalog placeholder contrast self-test: opacity mutation must apply")
+    faded_eval = _evaluate_catalog_placeholder_contrast(faded_placeholder)
+    faded_ink = faded_eval["results"].get("ink")
+    faded_soft = faded_eval["results"].get("ink-soft")
+    expect(
+        faded_ink is not None
+        and faded_soft is not None
+        and abs(faded_ink - 2.365) < 0.01
+        and abs(faded_soft - 2.3588) < 0.01
+        and not _catalog_placeholder_evaluation_passes(faded_eval),
+        "catalog placeholder contrast self-test: opacity 0.5 must composite into foreground alpha and fail near 2.37:1",
+    )
+
+    deleted_placeholder = base.replace(
+        ".catalog-search-input::placeholder { color: rgba(244, 240, 230, 0.56); opacity: 1; }",
+        "",
+    )
+    expect(deleted_placeholder != base, "catalog placeholder contrast self-test: deleted rule mutation must apply")
+    deleted_eval = _evaluate_catalog_placeholder_contrast(deleted_placeholder)
+    deleted_ink = deleted_eval["results"].get("ink")
+    deleted_soft = deleted_eval["results"].get("ink-soft")
+    expect(
+        deleted_ink is not None
+        and deleted_soft is not None
+        and abs(deleted_ink - 3.8391) < 0.01
+        and abs(deleted_soft - 3.3306) < 0.01
+        and not _catalog_placeholder_evaluation_passes(deleted_eval),
+        "catalog placeholder contrast self-test: deleted rule must model UA #757575 and fail near 3.84:1 on ink and 3.33:1 on ink-soft",
+    )
+
+    boundary_placeholder = base.replace(
+        ".catalog-search-input::placeholder { color: rgba(244, 240, 230, 0.56); opacity: 1; }",
+        ".catalog-search-input::placeholder { color: rgba(244, 240, 230, 0.52); opacity: 1; }",
+    )
+    expect(boundary_placeholder != base, "catalog placeholder contrast self-test: boundary mutation must apply")
+    boundary_eval = _evaluate_catalog_placeholder_contrast(boundary_placeholder)
+    boundary_ink = boundary_eval["results"].get("ink")
+    boundary_soft = boundary_eval["results"].get("ink-soft")
+    expect(
+        _catalog_placeholder_evaluation_passes(boundary_eval)
+        and boundary_ink is not None
+        and boundary_soft is not None
+        and abs(boundary_ink - 5.0285) < 0.01
+        and abs(boundary_soft - 4.7188) < 0.01,
+        "catalog placeholder contrast self-test: 0.52 alpha boundary must pass near 5.03:1 on ink and 4.72:1 on ink-soft",
+    )
+
+
 def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
     docs_css_path = SITE / "assets" / "css" / "docs.css"
     docs_css = docs_css_path.read_text(encoding="utf-8") if docs_css_path.is_file() else ""
@@ -3301,6 +3467,18 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
     for name, ratio in search_contrasts.get("results", {}).items():
         expect(ratio >= 4.5 - 1e-9, f"docs css: search dialog {name} contrast is {ratio:.2f}:1; expected at least 4.5:1")
     _check_docs_search_contrast_self_tests()
+    catalog_placeholder: dict[str, object] = {}
+    try:
+        catalog_placeholder = _evaluate_catalog_placeholder_contrast(docs_css, base_css)
+    except (KeyError, ValueError) as error:
+        expect(False, f"docs css: catalog placeholder contrast could not be evaluated: {error}")
+    for message in catalog_placeholder.get("errors", []):
+        expect(False, f"docs css: catalog placeholder contrast: {message}")
+    for background_name in ("ink", "ink-soft"):
+        ratio = catalog_placeholder.get("results", {}).get(background_name)
+        if expect(ratio is not None, f"docs css: catalog placeholder contrast on {background_name} missing"):
+            expect(ratio >= 4.5 - 1e-9, f"docs css: catalog placeholder contrast on {background_name} is {ratio:.2f}:1; expected at least 4.5:1")
+    _check_catalog_placeholder_contrast_self_tests()
     expect(re.search(r"\.prose\s+\.module-meta\s+a\[aria-disabled=\"true\"\]\s*\{[^}]*cursor:\s*not-allowed", docs_css) is not None and re.search(r"\.prose\s+\.module-meta\s+a\[aria-disabled=\"true\"\][^{]*\{[^}]*text-decoration-style:\s*dotted", docs_css) is not None, "docs css: disabled inline catalog group links must use non-actionable dotted styling")
     for rel in REQUIRED_DOCS_PAGES:
         if not expect(rel in scanned, f"docs: missing page {rel}"):

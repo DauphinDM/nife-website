@@ -1397,7 +1397,7 @@
 }
 
 .catalog-search-input::placeholder {
-  color: rgba(244, 240, 230, 0.48);
+  color: rgba(244, 240, 230, 0.56);
   opacity: 1;
 }
 
