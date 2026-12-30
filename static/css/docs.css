@@ -1811,7 +1811,8 @@
   --focus-ring: var(--blue);
   width: min(720px, calc(100vw - 32px));
   max-width: none;
-  max-height: min(720px, calc(100dvh - 40px));
+  height: min(720px, calc(100dvh - 8vh - 20px));
+  max-height: calc(100dvh - 16px);
   margin: 8vh auto auto;
   padding: 0;
   overflow: hidden;
@@ -1849,16 +1850,18 @@
 
 .search-box {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   width: 100%;
   min-height: 0;
-  max-height: inherit;
+  max-height: 100%;
   background: var(--bone);
   color: var(--ink);
 }
 
 .search-head {
   display: flex;
+  flex: none;
   align-items: flex-start;
   justify-content: space-between;
   gap: 20px;
@@ -1905,6 +1908,7 @@
 
 .search-form {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 12px;
   min-height: 64px;
@@ -1956,6 +1960,7 @@
 }
 
 .search-status {
+  flex: none;
   padding: 0 26px 12px;
   color: var(--muted-light);
   font-family: var(--font-mono);
@@ -1966,11 +1971,12 @@
 
 .search-results {
   display: grid;
-  flex: 1;
+  flex: 1 1 0;
   gap: 2px;
-  min-height: 120px;
+  min-height: 0;
   padding: 10px 12px 12px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   border-top: 1px solid var(--line-light);
   list-style: none;
   scrollbar-width: thin;
@@ -2066,6 +2072,7 @@
 }
 
 .search-empty {
+  flex: none;
   margin: 0;
   padding: 28px 26px;
   color: var(--muted-light);
@@ -2087,6 +2094,7 @@
 
 .search-footer {
   display: flex;
+  flex: none;
   flex-wrap: wrap;
   gap: 7px 18px;
   padding: 11px 24px;
@@ -2351,7 +2359,8 @@
 
   .search-dialog {
     width: calc(100vw - 16px);
-    max-height: calc(100dvh - 24px);
+    height: min(720px, calc(100dvh - 4vh - 12px));
+    max-height: calc(100dvh - 16px);
     margin-top: 4vh;
   }
 
@@ -2370,7 +2379,7 @@
   }
 
   .search-form input {
-    height: 40px;
+    height: 44px;
     font-size: 0.98rem;
   }
 
@@ -2400,6 +2409,66 @@
     gap: 6px 10px;
     padding: 10px 18px;
     font-size: 0.6rem;
+  }
+}
+
+@media (max-height: 520px) {
+  .search-dialog {
+    height: calc(100dvh - 16px);
+    max-height: calc(100dvh - 16px);
+    margin-top: 8px;
+  }
+
+  .search-head {
+    gap: 12px;
+    padding: 8px 12px 0;
+  }
+
+  .search-title {
+    font-size: 1.25rem;
+  }
+
+  .search-form {
+    min-height: 52px;
+    margin: 8px 12px 6px;
+    padding: 4px 8px 4px 12px;
+    gap: 8px;
+  }
+
+  .search-form input {
+    height: 44px;
+  }
+
+  .search-status {
+    padding: 0 14px 6px;
+    font-size: 0.62rem;
+    line-height: 1.35;
+  }
+
+  .search-results {
+    padding: 6px 8px 8px;
+  }
+
+  .search-result {
+    padding: 10px 12px;
+  }
+
+  .search-empty {
+    padding: 14px 16px;
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+
+  .search-footer {
+    gap: 4px 12px;
+    padding: 6px 12px;
+    font-size: 0.6rem;
+    line-height: 1.4;
+  }
+
+  .search-footer kbd {
+    min-width: 18px;
+    min-height: 18px;
   }
 }
 

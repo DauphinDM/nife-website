@@ -962,6 +962,32 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
         expect(re.search(r"\.docs-layout\s*\{[^{}]*grid-template-columns:\s*minmax\(0,\s*1fr\)", mobile_toc_css) is not None, "docs css: narrow/short layout must collapse to one column")
         expect(re.search(r"\.docs-toc\s*\{[^{}]*display:\s*none", mobile_toc_css) is not None, "docs css: desktop TOC must hide at 1180px or short heights")
         expect(re.search(r"\.toc-mobile\s*\{[^{}]*display:\s*block", mobile_toc_css) is not None, "docs css: mobile TOC must show at 1180px or short heights")
+    search_dialog = re.search(r"\.search-dialog\s*\{([^{}]*)\}", docs_css_rules)
+    search_dialog_css = search_dialog.group(1) if search_dialog else ""
+    expect(re.search(r"^[ \t]*height:\s*[^;]*100dvh", search_dialog_css, re.M) is not None, "docs css: search dialog height must be viewport-relative (100dvh) so top margin does not push it offscreen")
+    expect(re.search(r"^[ \t]*max-height:\s*[^;]*100dvh", search_dialog_css, re.M) is not None, "docs css: search dialog max-height must be viewport-relative")
+    search_box = re.search(r"\.search-box\s*\{([^{}]*)\}", docs_css_rules)
+    search_box_css = search_box.group(1) if search_box else ""
+    expect(re.search(r"^[ \t]*min-height:\s*0\s*;", search_box_css, re.M) is not None, "docs css: search box must shrink inside the dialog")
+    search_results = re.search(r"\.search-results\s*\{([^{}]*)\}", docs_css_rules)
+    search_results_css = search_results.group(1) if search_results else ""
+    expect(re.search(r"^[ \t]*min-height:\s*0\s*;", search_results_css, re.M) is not None, "docs css: search results min-height must shrink at short heights")
+    expect(re.search(r"^[ \t]*overflow-y:\s*auto\s*;", search_results_css, re.M) is not None, "docs css: search results must scroll in their own area")
+    for search_part in (".search-head", ".search-form", ".search-status", ".search-empty", ".search-footer"):
+        part_rule = re.search(re.escape(search_part) + r"\s*\{([^{}]*)\}", docs_css_rules)
+        part_css = part_rule.group(1) if part_rule else ""
+        expect(re.search(r"^[ \t]*flex:\s*none\s*;", part_css, re.M) is not None, f"docs css: {search_part} chrome must not shrink inside the search dialog")
+    short_search = re.search(r"@media\s*\(max-height:\s*(\d+)px\)\s*\{([\s\S]*?)\n\}", docs_css_rules)
+    expect(short_search is not None, "docs css: short-height search dialog media query missing")
+    if short_search is not None:
+        expect(int(short_search.group(1)) >= 320, f"docs css: short-height search media query must cover 320px viewports, found {short_search.group(1)}px")
+        short_search_css = short_search.group(2)
+        expect(re.search(r"\.search-dialog\s*\{[^{}]*height:\s*[^;]*100dvh", short_search_css) is not None, "docs css: short-height search dialog must fit the viewport height")
+        expect(re.search(r"\.search-head\s*\{[^{}]*padding", short_search_css) is not None, "docs css: short-height search header must compact padding")
+        expect(re.search(r"\.search-footer\s*\{[^{}]*padding", short_search_css) is not None, "docs css: short-height search footer must compact padding")
+    mobile_search = re.search(r"@media\s*\(max-width:\s*480px\)\s*\{([\s\S]*?)\n\}", docs_css_rules)
+    if mobile_search is not None:
+        expect(re.search(r"\.search-dialog\s*\{[^{}]*height:\s*[^;]*100dvh", mobile_search.group(1)) is not None, "docs css: mobile search dialog height must account for its top margin")
     expect(bool(docs_js), "docs js: missing docs.js")
     for token in ("scrollPaddingTop", "scrollHeight", "atScrollEnd", "aria-current", '"location"', "getClientRects", "defaultPrevented", "metaKey", "ctrlKey", "shiftKey", "altKey", "button !== 0"):
         expect(token in docs_js, f"docs js: TOC scrollspy missing {token}")
@@ -1168,6 +1194,11 @@ def check_search_index(scanned: dict[str, dict]) -> None:
     expect('link.setAttribute("aria-selected"' not in js, "search: stale aria-selected on nested link remains")
     expect('resultEntries.length - 1' in js, "search: ArrowUp wrap-to-last logic missing")
     expect('event.key === "Escape"' in js and "closeSearch()" in js, "search: Escape close handling missing")
+    reveal_search_body = js_function_body(js, "revealSearchOption")
+    update_selection_body = js_function_body(js, "updateSelectionDom")
+    expect(re.search(r"\bsearchResults\.scrollTop\s*(?:[+\-]?=)", reveal_search_body) is not None, "search: revealSearchOption must adjust only searchResults.scrollTop")
+    expect(re.search(r"\brevealSearchOption\s*\(", update_selection_body) is not None, "search: selection must reveal options through revealSearchOption")
+    expect("scrollIntoView" not in reveal_search_body and "scrollIntoView" not in update_selection_body, "search: keyboard selection must not call scrollIntoView on dialog ancestors")
 
 
 def check_source_sections(nife_dir: Path, landing_version: str) -> None:

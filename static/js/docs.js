@@ -446,6 +446,17 @@
       return prefix + markRanges(snippet, tokens) + suffix;
     }
 
+    function revealSearchOption(item) {
+      var listRect = searchResults.getBoundingClientRect();
+      var itemRect = item.getBoundingClientRect();
+      var margin = 8;
+      if (itemRect.top < listRect.top + margin) {
+        searchResults.scrollTop -= listRect.top + margin - itemRect.top;
+      } else if (itemRect.bottom > listRect.bottom - margin) {
+        searchResults.scrollTop += itemRect.bottom - (listRect.bottom - margin);
+      }
+    }
+
     function updateSelectionDom() {
       if (selectedIndex < 0 || !resultEntries.length) {
         searchInput.removeAttribute("aria-activedescendant");
@@ -456,9 +467,7 @@
         item.setAttribute("aria-selected", selected ? "true" : "false");
         if (selected) {
           searchInput.setAttribute("aria-activedescendant", item.id);
-          if (typeof item.scrollIntoView === "function") {
-            item.scrollIntoView({ block: "nearest" });
-          }
+          revealSearchOption(item);
         }
       });
     }
