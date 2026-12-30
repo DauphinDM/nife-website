@@ -59,6 +59,19 @@
   color: var(--bone);
 }
 
+.copy-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* Capsule header */
 .docs-header .header-inner {
   gap: 12px;
@@ -880,7 +893,14 @@
 
 .prose .code-block .copy-btn.is-copied {
   border-color: var(--blue);
+  background: transparent;
   color: var(--blue);
+}
+
+.prose .code-block .copy-btn.is-copy-error {
+  border-color: #a3260a;
+  background: transparent;
+  color: #a3260a;
 }
 
 .prose .code-block :focus-visible {
@@ -1612,7 +1632,8 @@
   color: var(--doc-muted);
 }
 
-.module-using .copy-btn span {
+.module-using .copy-btn span,
+.module-using .copy-btn .copy-label {
   display: none;
 }
 
@@ -1624,7 +1645,14 @@
 
 .module-using .copy-btn.is-copied {
   border-color: var(--lime);
+  background: transparent;
   color: var(--lime);
+}
+
+.module-using .copy-btn.is-copy-error {
+  border-color: var(--tangerine);
+  background: transparent;
+  color: var(--tangerine);
 }
 
 .prose .catalog-empty {
@@ -2381,7 +2409,8 @@
   .docs-search-trigger,
   .sidebar-group a,
   .prose a.doc-index-row,
-  .prose .doc-index-more .icon {
+  .prose .doc-index-more .icon,
+  .copy-btn {
     transition: none;
   }
 

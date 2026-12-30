@@ -26,6 +26,7 @@
 </head>
 <body class="docs-page" id="top" data-page="docs" data-page-id="neat" data-root="../" data-nav-breakpoint="1041">
   <a class="skip-link" href="#main-content" data-nav-inert>Skip to content</a>
+  <div class="copy-status sr-only" role="status" aria-live="polite" aria-atomic="true" data-copy-status></div>
   <svg class="icon-sprite" aria-hidden="true" focusable="false" width="0" height="0">
   <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></symbol>
@@ -46,6 +47,7 @@
   <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></symbol>
   <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></symbol>
   <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.3-4.3-2.2-6-2.6m12 5v-3.6c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 3.1 5.6 3.4 5.6 3.4a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.8c0 4.5 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
   <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
@@ -170,13 +172,13 @@ on Linux with GTK 3, <code>neatui.dll</code> on Windows with Win32 controls/GDI)
 <code>*.ui.xml</code> and <code>*.ui.css</code> at runtime and renders native controls. Neat does
 not depend on <code>Nife.WebFrame</code> and needs no asset pack or build step.</p>
 <div class="code-block">
-  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-sh">nifec --target linux-x64 --lib-dir lib -o build/app src/main.nife
 ./build/app</code></pre>
 </div>
 <p><code>src/main.nife</code> uses the optional <code>Neat</code> library and references only the markup and stylesheet:</p>
 <div class="code-block">
-  <div class="code-head"><span class="code-lang">nife</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <div class="code-head"><span class="code-lang">nife</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-nife">using Neat;
 public i32 Main() =&gt; Neat.Run("Neat App", 960, 640, "src/app.ui.xml", "src/app.ui.css");</code></pre>
 </div>

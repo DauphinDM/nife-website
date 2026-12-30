@@ -237,7 +237,8 @@ samp {
   margin-inline: auto;
 }
 
-.sr-only {
+.sr-only,
+.copy-status {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -245,6 +246,7 @@ samp {
   margin: -1px;
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
 }
@@ -605,7 +607,8 @@ body.nav-open .nav-icon-close {
   height: 14px;
 }
 
-.copy-btn .icon-check {
+.copy-btn .icon-check,
+.copy-btn .icon-error {
   display: none;
 }
 
@@ -614,12 +617,23 @@ body.nav-open .nav-icon-close {
   color: var(--lime);
 }
 
-.copy-btn.is-copied .icon-copy {
+.copy-btn.is-copy-error {
+  border-color: rgba(255, 99, 53, 0.62);
+  color: var(--tangerine);
+}
+
+.copy-btn.is-copied .icon-copy,
+.copy-btn.is-copy-error .icon-copy {
   display: none;
 }
 
-.copy-btn.is-copied .icon-check {
+.copy-btn.is-copied .icon-check,
+.copy-btn.is-copy-error .icon-error {
   display: block;
+}
+
+.copy-btn.is-copy-error .icon-check {
+  display: none;
 }
 
 .code-block :focus-visible {
@@ -733,6 +747,10 @@ kbd {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .copy-btn {
+    transition: none;
   }
 }
 

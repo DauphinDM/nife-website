@@ -168,79 +168,191 @@
     desktopQuery.addListener(handleDesktopChange);
   }
 
-  function fallbackCopy(text) {
+  function fallbackCopy(text, trigger) {
+    var active = document.activeElement;
+    var selection = typeof window.getSelection === "function" ? window.getSelection() : null;
+    var ranges = [];
+    if (selection && selection.rangeCount) {
+      for (var i = 0; i < selection.rangeCount; i += 1) {
+        ranges.push(selection.getRangeAt(i).cloneRange());
+      }
+    }
     var area = document.createElement("textarea");
+    var ok = false;
     area.value = text;
     area.setAttribute("readonly", "");
+    area.setAttribute("aria-hidden", "true");
+    area.tabIndex = -1;
     area.style.position = "fixed";
-    area.style.top = "-1000px";
-    area.style.opacity = "0";
+    area.style.top = "-9999px";
+    area.style.left = "-9999px";
     document.body.appendChild(area);
-    area.select();
-    var ok = false;
     try {
+      area.focus();
+      area.select();
+      area.setSelectionRange(0, area.value.length);
       ok = document.execCommand("copy");
     } catch (error) {
       ok = false;
     }
-    document.body.removeChild(area);
+    if (area.parentNode) {
+      area.parentNode.removeChild(area);
+    }
+    var restoreTarget = trigger && typeof trigger.focus === "function" && document.contains(trigger) ? trigger : active;
+    if (restoreTarget && typeof restoreTarget.focus === "function" && document.contains(restoreTarget)) {
+      try {
+        restoreTarget.focus({ preventScroll: true });
+      } catch (error) {
+        restoreTarget.focus();
+      }
+    }
+    if (selection) {
+      try {
+        selection.removeAllRanges();
+        ranges.forEach(function (range) {
+          selection.addRange(range);
+        });
+      } catch (error) {
+        ranges = [];
+      }
+    }
     return ok;
   }
 
-  function copyText(text) {
-    if (navigator.clipboard && window.isSecureContext) {
-      return navigator.clipboard.writeText(text).catch(function () {
-        if (!fallbackCopy(text)) {
-          throw new Error("copy failed");
+  function copyText(text, trigger) {
+    return new Promise(function (resolve) {
+      var finished = false;
+      function finish(ok) {
+        if (!finished) {
+          finished = true;
+          resolve(ok);
         }
-      });
-    }
-    return new Promise(function (resolve, reject) {
-      if (fallbackCopy(text)) {
-        resolve();
+      }
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        try {
+          navigator.clipboard.writeText(text).then(function () {
+            finish(true);
+          }, function () {
+            finish(fallbackCopy(text, trigger));
+          });
+        } catch (error) {
+          finish(fallbackCopy(text, trigger));
+        }
       } else {
-        reject(new Error("copy failed"));
+        finish(fallbackCopy(text, trigger));
       }
     });
   }
 
-  Array.prototype.forEach.call(document.querySelectorAll("[data-copy]"), function (button) {
-    var timer = 0;
+  var copyStatus = document.querySelector("[data-copy-status]");
+  var copyStatusTimer = null;
+  var copyStates = {
+    copied: { className: "is-copied", label: "Copied" },
+    error: { className: "is-copy-error", label: "Failed" }
+  };
+
+  function announceCopy(message) {
+    if (!copyStatus) {
+      return;
+    }
+    if (copyStatusTimer) {
+      window.clearTimeout(copyStatusTimer);
+      copyStatusTimer = null;
+    }
+    if (copyStatus.textContent === message) {
+      copyStatus.textContent = "";
+      copyStatusTimer = window.setTimeout(function () {
+        copyStatusTimer = null;
+        copyStatus.textContent = message;
+      }, 30);
+    } else {
+      copyStatus.textContent = message;
+    }
+  }
+
+  function copyName(original, state) {
+    if (state === "copied") {
+      return /^Copy\b/i.test(original) ? original.replace(/^Copy\b/i, "Copied") : "Copied: " + original;
+    }
+    if (state === "error") {
+      return /^Copy\b/i.test(original) ? original.replace(/^Copy\b/i, "Failed to copy") : "Copy failed: " + original;
+    }
+    return original;
+  }
+
+  function copyMessage(original, state) {
+    var subject = original.replace(/^Copy\s+/i, "");
+    if (!subject || subject === original) {
+      subject = "text";
+    }
+    if (state === "copied") {
+      return "Copied " + subject + " to clipboard.";
+    }
+    return "Failed to copy " + subject + ".";
+  }
+
+  function initCopyButton(button) {
+    var label = button.querySelector(".copy-label") || button.querySelector("span");
+    var originalLabel = label ? label.textContent : "";
+    var originalName = button.getAttribute("aria-label") || originalLabel || "Copy";
+    if (label && !label.hasAttribute("data-original-label")) {
+      label.setAttribute("data-original-label", originalLabel);
+    }
+    var timer = null;
+    var clickId = 0;
+
+    function applyState(state) {
+      button.classList.remove(copyStates.copied.className, copyStates.error.className);
+      if (state) {
+        button.classList.add(copyStates[state].className);
+        button.setAttribute("data-copy-state", state);
+      } else {
+        button.removeAttribute("data-copy-state");
+      }
+      if (label) {
+        label.textContent = state ? copyStates[state].label : label.getAttribute("data-original-label") || originalLabel;
+      }
+      button.setAttribute("aria-label", copyName(originalName, state));
+    }
+
     button.addEventListener("click", function () {
       var scope = button.closest(".code-block, .hero-window, .mini-command-row, .module-using");
       var target = scope ? scope.querySelector("pre code") || scope.querySelector("code") : null;
       if (!target) {
         return;
       }
-      var label = button.querySelector("span");
-      copyText(target.textContent || "").then(
-        function () {
-          button.classList.add("is-copied");
-          if (label) {
-            label.textContent = "Copied";
-          }
-          window.clearTimeout(timer);
-          timer = window.setTimeout(function () {
-            button.classList.remove("is-copied");
-            if (label) {
-              label.textContent = "Copy";
-            }
-          }, 1700);
-        },
-        function () {
-          button.classList.add("is-copied");
-          if (label) {
-            label.textContent = "Failed";
-          }
-          window.clearTimeout(timer);
-          timer = window.setTimeout(function () {
-            button.classList.remove("is-copied");
-            if (label) {
-              label.textContent = "Copy";
-            }
-          }, 1700);
+      var text = target.textContent || "";
+      clickId += 1;
+      var currentId = clickId;
+      if (timer) {
+        window.clearTimeout(timer);
+        timer = null;
+      }
+      applyState(null);
+      copyText(text, button).then(function (ok) {
+        if (currentId !== clickId) {
+          return;
         }
-      );
+        var state = ok ? "copied" : "error";
+        applyState(state);
+        announceCopy(copyMessage(originalName, state));
+        timer = window.setTimeout(function () {
+          timer = null;
+          if (currentId !== clickId) {
+            return;
+          }
+          applyState(null);
+        }, 1700);
+      });
     });
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-copy]"), initCopyButton);
+
+  window.addEventListener("pagehide", function () {
+    if (copyStatusTimer) {
+      window.clearTimeout(copyStatusTimer);
+      copyStatusTimer = null;
+    }
   });
 })();

@@ -159,7 +159,8 @@ section[id] {
   stroke-linejoin: round;
 }
 
-.sr-only {
+.sr-only,
+.copy-status {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -167,6 +168,7 @@ section[id] {
   margin: -1px;
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
 }
@@ -828,16 +830,9 @@ body.nav-open .nav-icon-close {
   height: 14px;
 }
 
-.copy-btn .icon-check {
+.copy-btn .icon-check,
+.copy-btn .icon-error {
   display: none;
-}
-
-.copy-btn.is-copied .icon-copy {
-  display: none;
-}
-
-.copy-btn.is-copied .icon-check {
-  display: block;
 }
 
 .copy-btn:hover {
@@ -848,6 +843,25 @@ body.nav-open .nav-icon-close {
 .copy-btn.is-copied {
   border-color: rgba(223, 255, 87, 0.48);
   color: var(--lime);
+}
+
+.copy-btn.is-copy-error {
+  border-color: rgba(255, 99, 53, 0.62);
+  color: var(--tangerine);
+}
+
+.copy-btn.is-copied .icon-copy,
+.copy-btn.is-copy-error .icon-copy {
+  display: none;
+}
+
+.copy-btn.is-copied .icon-check,
+.copy-btn.is-copy-error .icon-error {
+  display: block;
+}
+
+.copy-btn.is-copy-error .icon-check {
+  display: none;
 }
 
 .specimen-bar .copy-btn {
@@ -863,6 +877,11 @@ body.nav-open .nav-icon-close {
 .specimen-bar .copy-btn.is-copied {
   border-color: var(--blue);
   color: var(--blue);
+}
+
+.specimen-bar .copy-btn.is-copy-error {
+  border-color: #a3260a;
+  color: #a3260a;
 }
 
 .source-code {
@@ -2234,6 +2253,32 @@ body.nav-open .nav-icon-close {
   color: var(--lime);
 }
 
+.section-lime .copy-btn.is-copy-error {
+  border-color: #a3260a;
+  background: transparent;
+  color: #a3260a;
+}
+
+.download-extra .copy-btn {
+  border-color: rgba(14, 14, 17, 0.22);
+  color: rgba(14, 14, 17, 0.72);
+}
+
+.download-extra .copy-btn:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.download-extra .copy-btn.is-copied {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.download-extra .copy-btn.is-copy-error {
+  border-color: #a3260a;
+  color: #a3260a;
+}
+
 .download-releases {
   margin-top: 28px;
   color: rgba(14, 14, 17, 0.72);
@@ -2953,7 +2998,8 @@ body.nav-open .nav-icon-close {
 
   .specimen,
   .specimen-command,
-  .specimen-inner {
+  .specimen-inner,
+  .copy-btn {
     animation: none !important;
     transform: none !important;
     transition: none !important;

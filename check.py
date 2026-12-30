@@ -997,6 +997,65 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
         expect('id="sources"' in raw if rel == "docs/index.html" else True, f"{rel}: sources anchor missing on docs home")
 
 
+def check_copy_feedback(scanned: dict[str, dict]) -> None:
+    shell_template = (ROOT / "templates" / "site_shell.html").read_text(encoding="utf-8") if (ROOT / "templates" / "site_shell.html").is_file() else ""
+    docs_template = (ROOT / "templates" / "docs_page.html").read_text(encoding="utf-8") if (ROOT / "templates" / "docs_page.html").is_file() else ""
+    icons_template = (ROOT / "templates" / "icons.html").read_text(encoding="utf-8") if (ROOT / "templates" / "icons.html").is_file() else ""
+    for label, template in (("templates/site_shell.html", shell_template), ("templates/docs_page.html", docs_template)):
+        expect(bool(template), f"copy feedback: {label} missing")
+        for token in ("data-copy-status", 'role="status"', 'aria-live="polite"', 'aria-atomic="true"', "copy-status", "sr-only"):
+            expect(token in template, f"copy feedback: {label} missing {token}")
+    expect('id="icon-alert"' in shell_template, "copy feedback: marketing icon sprite missing alert symbol")
+    expect('id="i-alert"' in icons_template, "copy feedback: docs icon sprite missing alert symbol")
+
+    base_css = (SITE / "assets" / "css" / "base.css").read_text(encoding="utf-8") if (SITE / "assets" / "css" / "base.css").is_file() else ""
+    landing_css = (SITE / "assets" / "css" / "landing.css").read_text(encoding="utf-8") if (SITE / "assets" / "css" / "landing.css").is_file() else ""
+    docs_css = (SITE / "assets" / "css" / "docs.css").read_text(encoding="utf-8") if (SITE / "assets" / "css" / "docs.css").is_file() else ""
+    for rel, css in (("assets/css/base.css", base_css), ("assets/css/landing.css", landing_css), ("assets/css/docs.css", docs_css)):
+        expect(".copy-status" in css, f"copy feedback: {rel} missing polite live region utility")
+        expect("prefers-reduced-motion" in css, f"copy feedback: {rel} missing reduced-motion guard")
+    expect(".copy-btn.is-copy-error" in base_css, "copy feedback: base.css missing copy error state")
+    expect(".copy-btn.is-copy-error .icon-check" in base_css and ".copy-btn.is-copy-error .icon-error" in base_css, "copy feedback: base.css error icon state missing")
+    for token in (".copy-btn.is-copy-error", ".specimen-bar .copy-btn.is-copy-error", ".section-lime .copy-btn.is-copy-error", ".download-extra .copy-btn.is-copy-error", "#a3260a"):
+        expect(token in landing_css, f"copy feedback: landing.css missing {token}")
+    for token in (".prose .code-block .copy-btn.is-copy-error", ".module-using .copy-btn.is-copy-error", ".module-using .copy-btn .copy-label", "#a3260a"):
+        expect(token in docs_css, f"copy feedback: docs.css missing {token}")
+
+    landing_js = (SITE / "assets" / "js" / "landing.js").read_text(encoding="utf-8") if (SITE / "assets" / "js" / "landing.js").is_file() else ""
+    site_js = (SITE / "assets" / "js" / "site.js").read_text(encoding="utf-8") if (SITE / "assets" / "js" / "site.js").is_file() else ""
+    for name, js in (("landing.js", landing_js), ("site.js", site_js)):
+        expect(bool(js), f"copy feedback: {name} missing")
+        for token in ('"[data-copy-status]"', '"is-copied"', '"is-copy-error"', '"aria-label"', '"Copied"', '"Failed"', "execCommand(\"copy\")", "clearTimeout", "getSelection", ".focus("):
+            expect(token in js, f"copy feedback: {name} missing {token}")
+        expect(not re.search(r"classList\.(?:add|toggle)\(\s*[\"']is-copied", js), f"copy feedback: {name} adds success class directly outside the state mapping")
+        expect("data-copy-state" in js, f"copy feedback: {name} missing accessible copy state marker")
+
+    for rel in MARKETING_PAGES + REQUIRED_DOCS_PAGES:
+        if rel not in scanned:
+            continue
+        raw = scanned[rel]["raw"]
+        status_tags = re.findall(r"<[^>]*data-copy-status[^>]*>", raw)
+        expect(len(status_tags) == 1, f"{rel}: expected one copy status live region, found {len(status_tags)}")
+        if status_tags:
+            status_tag = status_tags[0]
+            expect('role="status"' in status_tag and 'aria-live="polite"' in status_tag and 'aria-atomic="true"' in status_tag, f"{rel}: copy status region must expose a polite atomic status role")
+            expect("copy-status" in status_tag and "sr-only" in status_tag, f"{rel}: copy status region must be visually hidden")
+        buttons = re.findall(r'(<button class="copy-btn"[^>]*data-copy[^>]*>)(.*?)</button>', raw, re.S)
+        for open_tag, inner in buttons:
+            expect('aria-label="Copy ' in open_tag, f"{rel}: copy button missing accessible Copy label")
+            expect("icon-copy" in inner and "icon-check" in inner and "icon-error" in inner, f"{rel}: copy button missing copy/check/error icon states")
+            expect("copy-label" in inner and ">Copy<" in inner, f"{rel}: copy button missing copy-label markup")
+            alert_ref = "#i-alert" if rel in REQUIRED_DOCS_PAGES else "#icon-alert"
+            expect(alert_ref in inner, f"{rel}: copy error icon does not reference {alert_ref}")
+        if rel in MARKETING_PAGES:
+            expect(len(buttons) >= 1, f"{rel}: no copy buttons found")
+        if rel == "docs/reference/catalog.html":
+            expect(len(re.findall(r'<div class="module-using">', raw)) == 48, f"{rel}: expected 48 module-using rows")
+            expect(raw.count('aria-label="Copy using ') == 48, f"{rel}: expected 48 module-using accessible labels")
+            for block in re.findall(r'<div class="module-using">.*?</div>', raw, re.S):
+                expect('aria-label="Copy using ' in block and "copy-label" in block and "icon-error" in block, f"{rel}: module-using copy button missing accessible label or error icon")
+
+
 def check_search_index(scanned: dict[str, dict]) -> None:
     index_path = SITE / "assets" / "search-index.json"
     expect(index_path.is_file(), "search: assets/search-index.json missing")
@@ -1419,6 +1478,7 @@ def main(argv: list[str] | None = None) -> int:
     if "index.html" in scanned:
         version = check_marketing_pages(scanned)
     check_docs_ux(scanned, version)
+    check_copy_feedback(scanned)
     check_discovery_metadata(scanned)
     check_links(scanned)
     check_no_external_assets(scanned)

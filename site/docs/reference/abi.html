@@ -26,6 +26,7 @@
 </head>
 <body class="docs-page" id="top" data-page="docs" data-page-id="abi" data-root="../../" data-nav-breakpoint="1041">
   <a class="skip-link" href="#main-content" data-nav-inert>Skip to content</a>
+  <div class="copy-status sr-only" role="status" aria-live="polite" aria-atomic="true" data-copy-status></div>
   <svg class="icon-sprite" aria-hidden="true" focusable="false" width="0" height="0">
   <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></symbol>
@@ -46,6 +47,7 @@
   <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></symbol>
   <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></symbol>
   <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.3-4.3-2.2-6-2.6m12 5v-3.6c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 3.1 5.6 3.4 5.6 3.4a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.8c0 4.5 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
   <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
@@ -170,7 +172,7 @@
 <h2 id="shared-libraries-and-exports">Shared libraries and exports<a class="heading-anchor" href="#shared-libraries-and-exports" aria-label="Permalink to Shared libraries and exports">#</a></h2>
 <p>Compile shared libraries with <code>nifec --shared</code>. A shared library does not need <code>Main</code>; it needs at least one <code>export</code> function. Namespaces still work for internal helper functions, but exports always use the plain function name. Struct methods are internal functions callable from exported free functions; they cannot themselves be exported or declared <code>extern</code>.</p>
 <div class="code-block">
-  <div class="code-head"><span class="code-lang">nife</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <div class="code-head"><span class="code-lang">nife</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-nife">namespace Gameplay;
 using std;
 
@@ -183,19 +185,19 @@ export f32 EntityX(i32 id, f32 time) {
 }</code></pre>
 </div>
 <div class="code-block">
-  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-sh">./build/nifec --shared --target linux-x64 -o libgameplay.so engine/gameplay.nife
 ./build/nifec --shared --target windows-x64 -o gameplay.dll engine/gameplay.nife</code></pre>
 </div>
 <p>An exported function's parameters must be passed by value and use <code>i32</code>, <code>i64</code>, <code>u32</code>, <code>u64</code>, <code>f32</code>, or <code>f64</code>, or a numeric-only struct; the return type must be <code>void</code>, one of those numeric scalars, or a numeric-only struct. A struct is numeric-only when every transitive field is <code>i32</code>, <code>u32</code>, <code>i64</code>, <code>u64</code>, <code>f32</code>, or <code>f64</code>, or a nested numeric-only struct. <code>bool</code>, <code>str</code>, <code>buffer</code>, C-like enums, empty or recursive structs, and nested structs with enum or other disallowed fields are rejected (<code>E0391</code> for returns, <code>E0393</code> for parameters, <code>E0385</code> at native declarations); <code>in</code>/<code>ref</code> struct export parameters remain <code>E0392</code>, and exported <code>extern</code> declarations remain <code>E0390</code>. Generic declarations cannot be exported or declared <code>extern</code>, and any export/native signature transitively containing a generic-derived struct or enum is rejected with <code>E0507</code> even when its concrete fields are numeric-only; exported non-generic wrappers may call generic instances internally, and their concrete clones stay internal (only the plain wrapper name appears in ELF <code>.dynsym</code> or PE <code>.edata</code>). Local views of concrete generic-derived structs inside internal functions are allowed and do not change this boundary. The struct layout must match the C declaration exactly: Nife uses natural alignment with maximum alignment 8, so C declarations with pointers, <code>bool</code>, or different packing/alignment do not match. Native <code>extern</code> functions cannot themselves be exported. Exports are called with the System V AMD64 ABI on Linux and the Windows x64 ABI on Windows, so C <code>cdecl</code> declarations, C# <code>[DllImport(..., CallingConvention = CallingConvention.Cdecl)]</code>, and Unity P/Invoke can call them directly. For example:</p>
 <div class="code-block">
-  <div class="code-head"><span class="code-lang">nife</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <div class="code-head"><span class="code-lang">nife</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-nife">public struct Pair { public i32 A; public i32 B; }
 
 export public Pair AddPair(Pair a, Pair b) =&gt; Pair(a.A + b.A, a.B + b.B);</code></pre>
 </div>
 <div class="code-block">
-  <div class="code-head"><span class="code-lang">csharp</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <div class="code-head"><span class="code-lang">csharp</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-csharp">using System.Runtime.InteropServices;
 
 public static class Gameplay
@@ -211,7 +213,7 @@ public static class Gameplay
 <h2 id="native-calls">Native calls<a class="heading-anchor" href="#native-calls" aria-label="Permalink to Native calls">#</a></h2>
 <p>Declare a native function with the Linux and Windows library filenames:</p>
 <div class="code-block">
-  <div class="code-head"><span class="code-lang">nife</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <div class="code-head"><span class="code-lang">nife</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-nife">extern("libSDL2-2.0.so.0", "SDL2.dll") i32 SDL_Init(u32 flags);
 
 public struct Pair { public i32 A; public i32 B; }

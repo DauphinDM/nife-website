@@ -26,6 +26,7 @@
 </head>
 <body class="docs-page" id="top" data-page="docs" data-page-id="testing" data-root="../" data-nav-breakpoint="1041">
   <a class="skip-link" href="#main-content" data-nav-inert>Skip to content</a>
+  <div class="copy-status sr-only" role="status" aria-live="polite" aria-atomic="true" data-copy-status></div>
   <svg class="icon-sprite" aria-hidden="true" focusable="false" width="0" height="0">
   <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></symbol>
@@ -46,6 +47,7 @@
   <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></symbol>
   <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></symbol>
   <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.3-4.3-2.2-6-2.6m12 5v-3.6c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 3.1 5.6 3.4 5.6 3.4a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.8c0 4.5 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
   <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
@@ -177,7 +179,7 @@
             <p>The tests are split between C++ unit tests for the binary emitters, struct layout, aggregate ABI classification, struct method analysis, enum/<code>match</code> analysis, enum-method analysis, interface/impl/bound/dispatch analysis, generic-method analysis, payload-enum/pattern/match-expression and match-guard analysis, ownership/move-flow and local view loan analysis, and generics, and Python scripts that drive <code>nifec</code> against both targets.</p>
 <p>Build and run the default suite from the repository root:</p>
 <div class="code-block">
-  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-sh">cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
 ctest --test-dir build --output-on-failure</code></pre>
@@ -259,7 +261,7 @@ repository and are not part of Nife CTest or release packaging.</p>
 <h2 id="benchmarks">Benchmarks<a class="heading-anchor" href="#benchmarks" aria-label="Permalink to Benchmarks">#</a></h2>
 <p><code>tests/bench.py</code> builds deterministic Nife fixtures from <code>tests/bench/</code> and the <code>landscape</code>, <code>terrain</code>, and <code>tone</code> examples with <code>--target linux-x64</code>, records compile time, then times warm runs:</p>
 <div class="code-block">
-  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-sh">python3 tests/bench.py --nifec build/nifec
 python3 tests/bench.py --nifec build/nifec --filter loop,json --runs 9
 python3 tests/bench.py --nifec build/nifec --filter datetime --runs 11 --warmup 3
@@ -273,13 +275,13 @@ python3 tests/bench.py --list</code></pre>
 <p>Linux target binaries run directly on a Linux host. Windows PE binaries run through Wine on Linux, or directly on Windows. If neither Wine nor Windows is available, Windows execution checks are skipped; the binaries are still compiled.</p>
 <p>To require Windows execution instead of skipping it:</p>
 <div class="code-block">
-  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-sh">python3 tests/run_tests.py --nifec build/nifec --require-windows
 python3 tests/applications.py --nifec build/nifec --require-windows</code></pre>
 </div>
 <p>Both scripts also accept <code>--no-windows</code> to compile Windows targets without running them. <code>tests/window.py</code> uses <code>--require-both</code> to require both the Linux and Windows runtime checks. <code>tests/libraries.py</code> runs both targets by default and also accepts <code>--no-windows</code> or <code>--require-windows</code>:</p>
 <div class="code-block">
-  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-sh">python3 tests/library_driver.py --nifec build/nifec --build-dir build --cmake cmake
 python3 tests/libraries.py --nifec build/nifec
 python3 tests/libraries.py --nifec build/nifec --require-windows</code></pre>
@@ -289,13 +291,13 @@ python3 tests/libraries.py --nifec build/nifec --require-windows</code></pre>
 <h2 id="engine-plugin-check">Engine plugin check<a class="heading-anchor" href="#engine-plugin-check" aria-label="Permalink to Engine plugin check">#</a></h2>
 <p><code>tests/engine.py</code> compiles <code>engine/gameplay.nife</code> with <code>nifec --shared</code> for <code>linux-x64</code> and <code>windows-x64</code> into a temporary directory. It parses the ELF and PE export tables, loads the Linux <code>.so</code> with <code>ctypes</code> to validate all eight exports, and runs the C# host's headless <code>--test</code> path:</p>
 <div class="code-block">
-  <div class="code-head"><span class="code-lang">text</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <div class="code-head"><span class="code-lang">text</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-text">NifeEngine: loaded plugin with 12 entities; verified 120 simulated frames</code></pre>
 </div>
 <p>The host is published with <code>dotnet publish --artifacts-path</code> into the temporary directory, so no <code>engine/obj</code> or <code>engine/bin</code> files are created. The test also checks source-level shared-library diagnostics (<code>E0390</code>-<code>E0394</code>, <code>E0396</code>, <code>E0397</code>), the host's default plugin lookup beside the executable, and its missing-plugin/bad-argument exit codes. It compiles and loads a small shared allocator probe for both targets that exercises interleaved-size non-head free-list reuse, concurrent <code>Buffer.New</code>/<code>Buffer.Drop</code> calls, and concurrent two-slot medium/large cached-buffer reuse, isolation, and deadlock timeouts.</p>
 <p>Requirements: <code>nifec</code>, Python 3, and the .NET 10 SDK for the host check. To also execute the Windows DLL, the script needs x86_64 MinGW (<code>x86_64-w64-mingw32-gcc</code>) to compile a tiny native loader and Wine to run it; it checks that all eight exports are callable. If the .NET SDK is missing, the script exits with skip code <code>77</code>. If MinGW or Wine is missing, the Windows loader check is skipped unless <code>--require-windows</code> is passed:</p>
 <div class="code-block">
-  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-sh">python3 tests/engine.py --nifec build/nifec --require-windows
 ctest --test-dir build -R engine --output-on-failure</code></pre>
 </div>
@@ -308,7 +310,7 @@ ctest --test-dir build -R engine --output-on-failure</code></pre>
 <li>Coverage includes 4/8/12/16/24-byte structs, integer/float/mixed returns, nested numeric structs, System V GPR/XMM exhaustion rollback, hidden sret shifted arguments, Windows direct 1/2/4/8-byte versus by-reference/sret sizes, mutating by-value C callees for <code>PairI64</code>/<code>NestedF32</code> that verify Nife caller locals stay unchanged, the interface-impl proof (<code>PairI32</code> implementing a <code>Score</code> interface, bounded <code>UseScore</code>, and exported <code>InterfaceScore</code> wrapper whose ELF <code>.dynsym</code>/PE <code>.edata</code> export surface contains only <code>InterfaceScore</code> with no interface/impl internal symbols), and the generic-method ABI probe (exports <code>GenericPairRoundTrip</code>, <code>GenericTripleRoundTrip</code>, <code>GenericTripleInSum</code>, <code>GenericEnumAbiSum</code>, and <code>GenericBoxReplay</code> calling <code>Pair16</code>/<code>Triple24</code> generic methods, payload-enum <code>E24</code> methods, <code>in</code>/<code>ref</code>/<code>mut</code> receivers, and generic-owner <code>Box&lt;Pair16&gt;</code> methods, with exactly those five plain exports and a C host verifying return values). The snapshot for issue #6 verified the <code>InterfaceScore</code> export surface; full merged verification on code <code>1d0608d</code> observed <code>struct_abi.py --require-windows</code> PASS Linux+Windows for the existing and new generic-method probes, while review fix <code>f111036</code> has post-fix targeted checks only (11/11 units; <code>--require-windows</code> filters <code>generic_method</code> 93/0, <code>generic_enum_method</code> 55/0, <code>generic</code> 307/0, <code>enum</code> 329/0, <code>method</code> 255/0, and <code>ownership</code> 63/0; <code>memory_view --no-windows</code> 123/0; <code>applications.py</code> and <code>struct_abi.py</code> Linux+Wine passes; no post-fix full CTest claimed; native Windows unverified).</li>
 </ul>
 <div class="code-block">
-  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-sh">python3 tests/struct_abi.py --nifec build/nifec --require-windows
 ctest --test-dir build -R struct_interop --output-on-failure</code></pre>
 </div>
@@ -316,7 +318,7 @@ ctest --test-dir build -R struct_interop --output-on-failure</code></pre>
 <h2 id="webframe-checks">WebFrame checks<a class="heading-anchor" href="#webframe-checks" aria-label="Permalink to WebFrame checks">#</a></h2>
 <p><code>tests/webframe.py</code> covers the ABI v3 Nife.WebFrame stack without using the caller's <code>DISPLAY</code> or <code>WAYLAND_DISPLAY</code>:</p>
 <div class="code-block">
-  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-sh">python3 tests/webframe.py --nifec build/nifec --mode pack
 python3 tests/webframe.py --nifec build/nifec --mode abi
 python3 tests/webframe.py --nifec build/nifec --mode runtime
@@ -338,7 +340,7 @@ python3 tests/webframe.py --nifec build/nifec --bench</code></pre>
 <h2 id="distribution-and-installer-checks">Distribution and installer checks<a class="heading-anchor" href="#distribution-and-installer-checks" aria-label="Permalink to Distribution and installer checks">#</a></h2>
 <p>Linux package builds and the Windows offline installer have dedicated scripts; they are not part of the default CTest run because they use containers and cross-compilation tools.</p>
 <div class="code-block">
-  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-sh">python3 packaging/build_linux.py --format all --update-aur-checksum
 python3 packaging/build_linux.py --format nix --nix-build
 python3 packaging/windows/build_installer.py
@@ -349,12 +351,12 @@ python3 tests/windows_installer.py --installer dist/windows/NifeInstaller.exe</c
 <h2 id="sdl2-and-opengl-checks">SDL2 and OpenGL checks<a class="heading-anchor" href="#sdl2-and-opengl-checks" aria-label="Permalink to SDL2 and OpenGL checks">#</a></h2>
 <p><code>preview --test</code> uses SDL2 at runtime. Linux needs <code>libSDL2-2.0.so.0</code>. For Wine, point <code>NIFE_SDL2_DLL</code> at an x64 <code>SDL2.dll</code>:</p>
 <div class="code-block">
-  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-sh">NIFE_SDL2_DLL=/path/to/SDL2.dll WINEPREFIX=/path/to/prefix ctest --test-dir build -R window --output-on-failure</code></pre>
 </div>
 <p>The OpenGL test is disabled by default. Enable it at configure time:</p>
 <div class="code-block">
-  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-sh">cmake -S . -B build -DNIFE_TEST_OPENGL=ON
 ctest --test-dir build -R opengl --output-on-failure</code></pre>
 </div>
@@ -363,7 +365,7 @@ ctest --test-dir build -R opengl --output-on-failure</code></pre>
 <h2 id="vulkan-check">Vulkan check<a class="heading-anchor" href="#vulkan-check" aria-label="Permalink to Vulkan check">#</a></h2>
 <p>The Vulkan test is also disabled by default. Enable it at configure time:</p>
 <div class="code-block">
-  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-sh">cmake -S . -B build -DNIFE_TEST_VULKAN=ON
 NIFE_SDL2_DLL=/path/to/SDL2.dll ctest --test-dir build -R vulkan --output-on-failure</code></pre>
 </div>

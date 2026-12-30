@@ -308,7 +308,8 @@ def render_code_block(code: str, lang: str = "", label: str | None = None) -> st
         '<button class="copy-btn" type="button" data-copy aria-label="Copy code">'
         '<svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg>'
         '<svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg>'
-        '<span>Copy</span></button></div>\n'
+        '<svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg>'
+        '<span class="copy-label">Copy</span></button></div>\n'
         f'  <pre tabindex="0"><code class="language-{esc_attr(safe_lang)}">{esc(code)}</code></pre>\n'
         "</div>"
     )
@@ -1289,7 +1290,8 @@ def copy_button(label: str = "Copy") -> str:
         f'<button class="copy-btn" type="button" data-copy aria-label="{esc_attr(label)}">'
         '<svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg>'
         '<svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg>'
-        "<span>Copy</span></button>"
+        '<svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg>'
+        '<span class="copy-label">Copy</span></button>'
     )
 
 

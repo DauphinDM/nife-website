@@ -57,6 +57,7 @@ python3 check.py
 - six marketing pages (short home with hero, brief, Installation Manager promo and explore directory; focused Language, Libraries, Performance, Examples and Download pages), Cobalt Night ink/bone/cobalt/tangerine/lime rooms, real logo artwork in every header/footer, compile-target switch, specimen parallax/reduced-motion hooks, local fonts, server-rendered `aria-current="page"` on the matching header navigation (both Download controls on `download.html`, none on home) and no legacy eyebrow/badge/theme-toggle markup
 - download page platform detection (`data-platform-panel` linux/windows/other plus manual `data-platform-select`), all seven exact release links concentrated there, every Linux package, portable Windows ZIP, source archive, Installation Manager promotion, signed repository fingerprint, package-manager commands and Windows/Wine caveats
 - shared `syntax.js` Nife/shell tokenizer applied to every `pre code[class*="language-"]` on marketing pages and docs, with light paper and dark sheet token palettes
+- accessible copy-action feedback on every marketing and docs page: persistent `.copy-status` `role="status"`/`aria-live="polite"` region, `copy-label` and `aria-label` state updates, distinct `.is-copied`/`.is-copy-error` states and error icons, icon-only catalog button labels, fallback focus/selection restoration and stale-timer guards in `landing.js`/`site.js`
 - version provenance (`data-nife-version`/meta/banner), release tag consistency across marketing pages, bold Nife snippets, screenshots, library groups and performance/parity numbers
 - `robots.txt` allows crawling and names the absolute sitemap URL; `sitemap.xml` parses with stdlib `xml.etree`, lists exactly the 29 sorted canonical page URLs under `https://dauphindm.github.io/nife-website/`, and has no missing, extra or duplicate entries
 - canonical, Open Graph and Twitter Card metadata on every marketing and docs page: absolute canonical/`og:url`, matching `og:title`/`og:description`/`twitter:title`/`twitter:description`, `og:type` (`website` for marketing, `article` for docs), `og:site_name`, `summary_large_image` card and absolute `og:image`/`twitter:image` pointing at the self-contained share screenshot
@@ -93,15 +94,15 @@ templates/landing.html    home body: hero, brief, Installation Manager promo, ex
 templates/pages/          split marketing bodies: language, libraries, performance, examples, download
 templates/docs_page.html  fixed Cobalt Night docs shell with canonical/OG/Twitter metadata: ink capsule header, logo, sidebar rail, TOC, search dialog, pagination
 templates/icons.html      inline SVG icon sprite (real logo is served as PNG, no fabricated mark)
-static/css/base.css       local Cobalt Night tokens, shared docs buttons/code blocks/focus states
-static/css/landing.css    shared marketing rooms, hero specimens, responsive layout and motion
+static/css/base.css       local Cobalt Night tokens, shared docs buttons/code blocks/copy states/focus/live-region utilities
+static/css/landing.css    shared marketing rooms, hero specimens, copy states, responsive layout and motion
 static/css/pages.css      real-logo sizing, page heads, brief/explore, platform panel, manager promo, landing token colors
-static/css/docs.css       fixed Cobalt Night ink reading room: ink header/rail, bone prose, paper code sheets, editorial docs-home/catalog/fact-list, search dialog
+static/css/docs.css       fixed Cobalt Night ink reading room: ink header/rail, bone prose, paper code sheets, copy states, editorial docs-home/catalog/fact-list, search dialog
 static/fonts/             self-hosted Familjen Grotesk and IBM Plex Mono WOFF2 + OFL licenses
 static/img/               cropped official Nife logo PNGs (dark/light) derived from repository lockups
 static/js/syntax.js       shared Nife/other syntax tokenizer and highlighter for marketing + docs
-static/js/landing.js      marketing nav, copy buttons, target switch, pointer parallax, platform detection
-static/js/site.js         docs mobile nav focus/inert/Escape handling and copy-code buttons
+static/js/landing.js      marketing nav, accessible copy buttons, target switch, pointer parallax, platform detection
+static/js/site.js         docs mobile nav focus/inert/Escape handling and accessible copy buttons
 static/js/docs.js         docs search, scrollspy, catalog filter (syntax moved to syntax.js)
 static/favicon.png        favicon cropped from the real blue Nife mark
 site/                     committed deployable output, including sitemap.xml and robots.txt

@@ -26,6 +26,7 @@
 </head>
 <body class="docs-page" id="top" data-page="docs" data-page-id="examples" data-root="../" data-nav-breakpoint="1041">
   <a class="skip-link" href="#main-content" data-nav-inert>Skip to content</a>
+  <div class="copy-status sr-only" role="status" aria-live="polite" aria-atomic="true" data-copy-status></div>
   <svg class="icon-sprite" aria-hidden="true" focusable="false" width="0" height="0">
   <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></symbol>
@@ -46,6 +47,7 @@
   <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></symbol>
   <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></symbol>
   <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.3-4.3-2.2-6-2.6m12 5v-3.6c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 3.1 5.6 3.4 5.6 3.4a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.8c0 4.5 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
   <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
@@ -179,7 +181,7 @@
             <p>These eleven programs use the local Nife 0.9.0 toolchain. Each builds from a single example path: <code>using</code> directives load the required <a href="../docs/reference/libraries.html">libraries</a>.</p>
 <p>From the repository root, build everything with:</p>
 <div class="code-block">
-  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-sh">cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
 cmake --build build --target examples</code></pre>
@@ -189,7 +191,7 @@ cmake --build build --target examples</code></pre>
 <p><img src="../assets/img/screenshots/landscape.png" alt="Mountain lake landscape rendered by landscape.nife" loading="lazy" decoding="async"></p>
 <p><code>landscape.nife</code> draws an 800×450 sunset lake scene with a software rasterizer from <code>lib/Graphics.nife</code>, then saves it as a BMP. It does not need a graphics driver.</p>
 <div class="code-block">
-  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-sh">./build/examples/linux-x64/landscape
 ./build/examples/linux-x64/landscape sunset.bmp</code></pre>
 </div>
@@ -211,7 +213,7 @@ cmake --build build --target examples</code></pre>
 </table>
 </div>
 <div class="code-block">
-  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-sh">./build/examples/linux-x64/preview
 ./build/examples/linux-x64/preview --test</code></pre>
 </div>
@@ -234,7 +236,7 @@ cmake --build build --target examples</code></pre>
 </table>
 </div>
 <div class="code-block">
-  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-sh">./build/examples/linux-x64/crystal
 ./build/examples/linux-x64/crystal --test</code></pre>
 </div>
@@ -256,7 +258,7 @@ cmake --build build --target examples</code></pre>
 </table>
 </div>
 <div class="code-block">
-  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-sh">./build/examples/linux-x64/vulkan_scene
 ./build/examples/linux-x64/vulkan_scene --test</code></pre>
 </div>
@@ -265,7 +267,7 @@ cmake --build build --target examples</code></pre>
 <h2 id="bmp">BMP<a class="heading-anchor" href="#bmp" aria-label="Permalink to BMP">#</a></h2>
 <p><code>bmp.nife</code> is a small command-line image utility using <code>lib/Graphics.nife</code>.</p>
 <div class="code-block">
-  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-sh">./build/examples/linux-x64/bmp grayscale input.bmp output.bmp
 ./build/examples/linux-x64/bmp invert input.bmp output.bmp
 ./build/examples/linux-x64/bmp rotate input.bmp output.bmp</code></pre>
@@ -275,18 +277,18 @@ cmake --build build --target examples</code></pre>
 <h2 id="wc">wc<a class="heading-anchor" href="#wc" aria-label="Permalink to wc">#</a></h2>
 <p><code>wc.nife</code> is a streaming word counter. It reads stdin in 16 KiB chunks and prints the number of lines, whitespace-separated words, and bytes.</p>
 <div class="code-block">
-  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-sh">printf 'hello Nife\n' | ./build/examples/linux-x64/wc</code></pre>
 </div>
 <div class="code-block">
-  <div class="code-head"><span class="code-lang">text</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <div class="code-head"><span class="code-lang">text</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-text">1 2 11</code></pre>
 </div>
 <p>It handles arbitrary bytes, including NULs and lines split across reads. If writing to stdout fails, it prints <code>wc: write failed</code> to stderr and exits with status <code>1</code>.</p>
 <h2 id="codec">Codec<a class="heading-anchor" href="#codec" aria-label="Permalink to Codec">#</a></h2>
 <p><code>codec.nife</code> encodes or decodes Base64 and hex, or prints a CRC-32 checksum. Decoding writes raw bytes without adding a newline, so you can redirect them to a file.</p>
 <div class="code-block">
-  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-sh">./build/examples/linux-x64/codec base64 Nife
 ./build/examples/linux-x64/codec unbase64 TmlmZQ== &gt; decoded.txt
 ./build/examples/linux-x64/codec hex Nife
@@ -296,32 +298,32 @@ cmake --build build --target examples</code></pre>
 <h2 id="stats">Stats<a class="heading-anchor" href="#stats" aria-label="Permalink to Stats">#</a></h2>
 <p><code>stats.nife</code> uses <code>Numbers</code> and <code>Sort</code> to report the count, minimum, median, and maximum of signed 32-bit integers. For an even count it averages the two middle values.</p>
 <div class="code-block">
-  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-sh">./build/examples/linux-x64/stats 9 -3 4 1</code></pre>
 </div>
 <h2 id="terrain">Terrain<a class="heading-anchor" href="#terrain" aria-label="Permalink to Terrain">#</a></h2>
 <p><code>terrain.nife</code> combines seeded noise, elevation colors, and slope shading to draw a 320×180 island map without a display. It writes <code>terrain.ppm</code> unless you supply a path.</p>
 <div class="code-block">
-  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-sh">./build/examples/linux-x64/terrain island.ppm</code></pre>
 </div>
 <h2 id="tone">Tone<a class="heading-anchor" href="#tone" aria-label="Permalink to Tone">#</a></h2>
 <p><code>tone.nife</code> layers three triangle waves with staggered starts and writes 1.5 seconds of mono PCM audio at 44.1 kHz. No audio device is needed. The default output is <code>tone.wav</code>.</p>
 <div class="code-block">
-  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-sh">./build/examples/linux-x64/tone chord.wav</code></pre>
 </div>
 <h2 id="generics">Generics<a class="heading-anchor" href="#generics" aria-label="Permalink to Generics">#</a></h2>
 <p><code>generics.nife</code> demonstrates generic value structs (<code>Box&lt;T&gt;</code>, <code>Pair&lt;A, B&gt;</code>), generic functions, explicit turbofish arguments, conservative inference, nested generic fields (<code>Box&lt;Pair&lt;i64, i64&gt;&gt;</code>), and methods on a generic struct (<code>Get</code>, <code>Set</code>, <code>Swapped</code>). It uses only supported value types and the built-in <code>std</code> module; there is no <code>Stack&lt;T&gt;</code> or generic container library yet.</p>
 <div class="code-block">
-  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-sh">./build/examples/linux-x64/generics</code></pre>
 </div>
 <p>It checks its computed values, prints <code>generics: ok</code>, and exits <code>0</code>. <code>cmake --build build --target example_generics</code> (or the <code>examples</code> target) builds both the Linux binary and the Windows <code>.exe</code>; <code>tests/libraries.py</code> compiles and runs it on both targets, including Windows/Wine.</p>
 <h2 id="engine-plugin">Engine plugin<a class="heading-anchor" href="#engine-plugin" aria-label="Permalink to Engine plugin">#</a></h2>
 <p>The Unity-style C# host and its Nife gameplay plugin live in <a href="../docs/engine.html"><code>engine/</code></a>. The plugin is built as a shared library with <code>nifec --shared</code>, not as an executable:</p>
 <div class="code-block">
-  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-sh">cmake --build build --target engine_plugin
 cmake --build build --target engine_host
 ./build/nifec --shared --target linux-x64 -o libgameplay.so engine/gameplay.nife
@@ -329,20 +331,20 @@ cmake --build build --target engine_host
 </div>
 <p>The CMake target writes <code>build/engine/linux-x64/libgameplay.so</code> and <code>build/engine/windows-x64/gameplay.dll</code>. The host loads the library with <code>NativeLibrary</code>, calls its eight exported gameplay functions every frame, and renders 12 animated entities in an SDL2 + OpenGL window. Run its headless check with:</p>
 <div class="code-block">
-  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-sh">./build/engine/host/NifeEngine --plugin ./build/engine/linux-x64/libgameplay.so --test</code></pre>
 </div>
 <p>It prints <code>NifeEngine: loaded plugin with 12 entities; verified 120 simulated frames</code>. See <a href="../docs/engine.html"><code>engine/README.md</code></a> for controls, exit codes, the plugin ABI, and the Unity <code>DllImport</code> wrapper.</p>
 <h2 id="building-one-directly">Building one directly<a class="heading-anchor" href="#building-one-directly" aria-label="Permalink to Building one directly">#</a></h2>
 <p>From the repository root with a full build, compile and run one example on Linux:</p>
 <div class="code-block">
-  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-sh">./build/nifec --target linux-x64 -o scene examples/landscape.nife
 ./scene sunset.bmp</code></pre>
 </div>
 <p>On Windows with <code>nifec.exe</code> on <code>PATH</code>:</p>
 <div class="code-block">
-  <div class="code-head"><span class="code-lang">powershell</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button></div>
+  <div class="code-head"><span class="code-lang">powershell</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-powershell">nifec.exe --target windows-x64 -o scene.exe examples\landscape.nife
 .\scene.exe sunset.bmp</code></pre>
 </div>
