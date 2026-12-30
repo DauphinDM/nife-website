@@ -1413,6 +1413,11 @@ def copy_button(label: str = "Copy") -> str:
     )
 
 
+def catalog_search_blob(module: dict, group_raw: str) -> str:
+    raw = " ".join([module["name"], group_raw, module["description"], *module.get("requires", [])]).lower()
+    return " ".join(raw.split())
+
+
 def build_catalog_html(root: str) -> str:
     groups = catalog_groups()
     total = sum(len(group["modules"]) for group in groups)
@@ -1436,7 +1441,7 @@ def build_catalog_html(root: str) -> str:
             else:
                 requires_html = '<span>no Nife deps</span>'
             source = github_blob(f"lib/{name}.nife")
-            search_blob = f'{name} {group["raw"]} {module["description"]} using {name}; requires {" ".join(requires)}'.lower()
+            search_blob = catalog_search_blob(module, group["raw"])
             entries.append(
                 f'<article class="module-entry" data-module-card data-group="{esc_attr(group["raw"])}" data-search="{esc_attr(search_blob)}">\n'
                 f'  <div class="module-entry-head"><h3>{esc(name)}</h3></div>\n'

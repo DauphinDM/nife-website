@@ -3266,6 +3266,101 @@ def _check_catalog_placeholder_contrast_self_tests() -> None:
     )
 
 
+CATALOG_CARD_RE = re.compile(
+    r'<article class="module-entry" data-module-card data-group="([^"]*)" data-search="([^"]*)">\s*'
+    r'<div class="module-entry-head"><h3>([^<]*)</h3></div>'
+)
+
+
+def _expected_catalog_search_blob(item: dict) -> str:
+    raw = " ".join([item["name"], item["group"], item["description"], *item.get("requires", [])]).lower()
+    return " ".join(raw.split())
+
+
+def _catalog_card_records(catalog_raw: str) -> list[tuple[str, str, str]]:
+    return [
+        (html.unescape(name), html.unescape(group), html.unescape(search_blob))
+        for group, search_blob, name in CATALOG_CARD_RE.findall(catalog_raw)
+    ]
+
+
+def _catalog_search_blob_problems(cards: list[tuple[str, str, str]], catalog: list[dict] | None = None) -> list[str]:
+    problems: list[str] = []
+    expected = {item["name"]: item for item in catalog} if catalog is not None else {}
+    seen: set[str] = set()
+    for name, group, search_blob in cards:
+        if not search_blob:
+            problems.append(f"{name}: data-search is empty")
+        if search_blob != " ".join(search_blob.split()):
+            problems.append(f"{name}: data-search whitespace is not normalized")
+        if search_blob != search_blob.lower():
+            problems.append(f"{name}: data-search is not lowercase")
+        if re.search(r"(?:^|\s)(?:using|requires)(?:\s|$)", search_blob):
+            problems.append(f"{name}: data-search contains using/requires boilerplate")
+        if catalog is None:
+            continue
+        if name in seen:
+            problems.append(f"{name}: duplicate catalog card")
+        seen.add(name)
+        item = expected.get(name)
+        if item is None:
+            problems.append(f"{name}: card is not in the source catalog")
+            continue
+        if group != item["group"]:
+            problems.append(f"{name}: data-group {group!r} does not match source group {item['group']!r}")
+        wanted = _expected_catalog_search_blob(item)
+        if search_blob != wanted:
+            problems.append(f"{name}: data-search {search_blob!r} does not match expected authored blob {wanted!r}")
+    if catalog is not None:
+        for item in catalog:
+            if item["name"] not in seen:
+                problems.append(f"{item['name']}: source module is missing a catalog card")
+    return problems
+
+
+def _check_catalog_search_blob_self_tests() -> None:
+    fixture = {
+        "name": "Json",
+        "group": "Data formats",
+        "description": "Validate JSON and read object members",
+        "requires": ["Utf8"],
+    }
+    good_blob = "json data formats validate json and read object members utf8"
+    expect(_expected_catalog_search_blob(fixture) == good_blob, "catalog search self-test: expected authored blob formula mismatch")
+    expect(
+        not _catalog_search_blob_problems([("Json", "Data formats", good_blob)], [fixture]),
+        "catalog search self-test: authored-fields fixture must pass",
+    )
+    old_blob = "json data formats validate json and read object members using json; requires utf8"
+    old_problems = _catalog_search_blob_problems([("Json", "Data formats", old_blob)], [fixture])
+    expect(
+        any("using/requires boilerplate" in problem for problem in old_problems)
+        and any("does not match expected authored blob" in problem for problem in old_problems),
+        "catalog search self-test: old using/requires boilerplate must fail both boilerplate and exact blob checks",
+    )
+    old_trailing = "option core optional values with presence checks and fallbacks using option; requires "
+    trailing_problems = _catalog_search_blob_problems([("Option", "core", old_trailing)])
+    expect(
+        any("using/requires boilerplate" in problem for problem in trailing_problems)
+        and any("whitespace is not normalized" in problem for problem in trailing_problems),
+        "catalog search self-test: old trailing-space boilerplate must fail boilerplate and whitespace checks",
+    )
+    missing_dependency = "json data formats validate json and read object members"
+    expect(
+        any("does not match expected authored blob" in problem for problem in _catalog_search_blob_problems([("Json", "Data formats", missing_dependency)], [fixture])),
+        "catalog search self-test: missing dependency token must fail the exact authored blob check",
+    )
+    double_space = "option  core optional values with presence checks and fallbacks"
+    expect(
+        any("whitespace is not normalized" in problem for problem in _catalog_search_blob_problems([("Option", "core", double_space)])),
+        "catalog search self-test: doubled spaces must fail the whitespace normalization check",
+    )
+    expect(
+        any("data-search is empty" in problem for problem in _catalog_search_blob_problems([("Option", "core", "")])),
+        "catalog search self-test: empty data-search must fail",
+    )
+
+
 def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
     docs_css_path = SITE / "assets" / "css" / "docs.css"
     docs_css = docs_css_path.read_text(encoding="utf-8") if docs_css_path.is_file() else ""
@@ -3479,6 +3574,7 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
         if expect(ratio is not None, f"docs css: catalog placeholder contrast on {background_name} missing"):
             expect(ratio >= 4.5 - 1e-9, f"docs css: catalog placeholder contrast on {background_name} is {ratio:.2f}:1; expected at least 4.5:1")
     _check_catalog_placeholder_contrast_self_tests()
+    _check_catalog_search_blob_self_tests()
     expect(re.search(r"\.prose\s+\.module-meta\s+a\[aria-disabled=\"true\"\]\s*\{[^}]*cursor:\s*not-allowed", docs_css) is not None and re.search(r"\.prose\s+\.module-meta\s+a\[aria-disabled=\"true\"\][^{]*\{[^}]*text-decoration-style:\s*dotted", docs_css) is not None, "docs css: disabled inline catalog group links must use non-actionable dotted styling")
     for rel in REQUIRED_DOCS_PAGES:
         if not expect(rel in scanned, f"docs: missing page {rel}"):
@@ -3549,6 +3645,10 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
             for legacy in ('class="catalog-chip', 'class="catalog-chips', 'class="module-grid', 'class="module-card', 'class="badge', 'class="callout'):
                 expect(legacy not in raw, f"{rel}: legacy catalog markup remains: {legacy}")
             expect(raw.count("data-module-card") == 48, f"{rel}: expected 48 module entries, found {raw.count('data-module-card')}")
+            catalog_cards = _catalog_card_records(raw)
+            expect(len(catalog_cards) == 48, f"{rel}: expected 48 catalog data-search cards, found {len(catalog_cards)}")
+            catalog_search_problems = _catalog_search_blob_problems(catalog_cards)
+            expect(not catalog_search_problems, f"{rel}: catalog data-search invalid: " + "; ".join(catalog_search_problems))
         elif rel == "docs/performance.html":
             expect('class="fact-list"' in raw and 'class="fact-row"' in raw, f"{rel}: editorial fact-list missing")
             expect('doc-stats' not in raw and 'doc-stat' not in raw, f"{rel}: legacy stat strip remains")
@@ -4124,6 +4224,10 @@ def check_source_sections(nife_dir: Path, landing_version: str) -> None:
         anchor = "group-" + site_build.slugify(name)
         expect(f'id="{anchor}"' in catalog_raw, f"catalog: missing group anchor #{anchor}")
     expect(catalog_raw.count("data-module-card") == 48, f"catalog: expected 48 module entries, found {catalog_raw.count('data-module-card')}")
+    catalog_cards = _catalog_card_records(catalog_raw)
+    expect(len(catalog_cards) == 48, f"catalog: expected 48 card data-search attributes, found {len(catalog_cards)}")
+    catalog_search_problems = _catalog_search_blob_problems(catalog_cards, catalog)
+    expect(not catalog_search_problems, "catalog: data-search mismatch: " + "; ".join(catalog_search_problems))
 
     for section_heading, page in (("Built-ins", "docs/language/built-ins.html"), ("Reusable libraries", "docs/reference/libraries.html"), ("Shared libraries and exports", "docs/reference/abi.html")):
         expect(site_build.extract_section(lib_readme, section_heading) is not None, f"source: cannot read lib section {section_heading}")
