@@ -592,8 +592,21 @@ html[data-theme="light"] .hero-window {
 }
 
 .docs-search-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: var(--faint);
   font-size: 0.76rem;
+  transition: color var(--transition);
+}
+
+.docs-search-hint .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.docs-search-hint:hover {
+  color: var(--accent-bright);
 }
 
 .docs-grid {

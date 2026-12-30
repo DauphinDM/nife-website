@@ -518,6 +518,7 @@ body.nav-open .docs-menu-toggle .nav-icon-close {
   color: var(--text-soft);
   font-size: 0.955rem;
   line-height: 1.7;
+  overflow-wrap: break-word;
 }
 
 .prose > :first-child {
@@ -604,6 +605,7 @@ body.nav-open .docs-menu-toggle .nav-icon-close {
 
 .prose a:not(.heading-anchor) {
   color: var(--accent-bright);
+  overflow-wrap: anywhere;
   text-decoration: underline;
   text-decoration-color: rgba(53, 185, 255, 0.34);
   text-decoration-thickness: 1px;
@@ -625,6 +627,7 @@ html[data-theme="light"] .prose a:not(.heading-anchor) {
 .prose ul,
 .prose ol {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.42rem;
   margin: 0 0 1.2rem;
   padding-left: 1.4rem;
@@ -632,7 +635,18 @@ html[data-theme="light"] .prose a:not(.heading-anchor) {
 }
 
 .prose li {
+  min-width: 0;
   padding-left: 0.16rem;
+}
+
+.prose li > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.prose li .code-block,
+.prose li .table-wrap {
+  max-width: 100%;
 }
 
 .prose li::marker {
@@ -682,6 +696,7 @@ html[data-theme="light"] .prose a:not(.heading-anchor) {
 }
 
 .prose .code-block {
+  max-width: 100%;
   margin: 1.05rem 0 1.4rem;
 }
 
@@ -1439,22 +1454,28 @@ html[data-theme="light"] .search-dialog::backdrop {
   list-style: none;
 }
 
-.search-result a {
+.search-result {
   display: flex;
   flex-direction: column;
   gap: 3px;
   padding: 10px 11px;
   border: 1px solid transparent;
   border-radius: 10px;
+  cursor: pointer;
   transition:
     background var(--transition),
     border-color var(--transition);
 }
 
-.search-result a:hover,
-.search-result.is-selected a {
+.search-result:hover,
+.search-result.is-selected,
+.search-result[aria-selected="true"] {
   border-color: var(--border);
   background: var(--accent-softer);
+}
+
+.search-result[aria-selected="true"] {
+  border-color: var(--accent);
 }
 
 .search-result-top {
@@ -1498,11 +1519,16 @@ html[data-theme="light"] .search-dialog::backdrop {
 }
 
 .search-empty {
+  margin: 0;
   padding: 28px 18px;
   color: var(--muted);
   font-size: 0.88rem;
   line-height: 1.6;
   text-align: center;
+}
+
+.search-empty[hidden] {
+  display: none;
 }
 
 .search-footer {

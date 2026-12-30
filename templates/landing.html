@@ -1,21 +1,22 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" data-nife-version="{{VERSION}}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Nife — Systems programming, straight to the metal</title>
   <meta name="description" content="Nife is a compact systems programming language and native x86-64 compiler for Linux ELF64 and Windows PE32+, with explicit memory, no GC, and 48 bundled libraries.">
+  <meta name="nife-version" content="{{VERSION}}">
   <meta name="theme-color" content="#060911">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <script src="assets/js/theme.js"></script>
   <link rel="stylesheet" href="assets/css/base.css">
   <link rel="stylesheet" href="assets/css/landing.css">
 </head>
-<body class="landing" data-page="landing">
-  <a class="skip-link" href="#main-content">Skip to content</a>
+<body class="landing" data-page="landing" data-nav-breakpoint="981">
+  <a class="skip-link" href="#main-content" data-nav-inert>Skip to content</a>
   {{ICONS}}
 
-  <div class="announce">
+  <div class="announce" data-nav-inert>
     <div class="container-wide announce-inner">
       <span><span class="pill-dot"></span> Nife <strong>{{VERSION}}</strong> is out — Linux x64 &amp; Windows x64</span>
       <a href="{{RELEASE_PAGE}}">Release notes <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
@@ -24,7 +25,7 @@
 
   <header class="site-header">
     <div class="container-wide header-inner">
-      <a class="brand" href="index.html" aria-label="Nife home">
+      <a class="brand" href="index.html" aria-label="Nife home" data-nav-inert>
         <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><use href="#i-logo"/></svg>
         <span class="brand-word">nife</span>
       </a>
@@ -42,24 +43,24 @@
       </nav>
       <div class="header-spacer"></div>
       <div class="header-actions">
-        <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme" title="Toggle color theme">
+        <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme" title="Toggle color theme" data-nav-inert>
           <svg class="icon theme-icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
           <svg class="icon theme-icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
         </button>
-        <a class="icon-btn header-github" href="{{GITHUB}}" aria-label="Nife on GitHub" title="Nife on GitHub">
+        <a class="icon-btn header-github" href="{{GITHUB}}" aria-label="Nife on GitHub" title="Nife on GitHub" data-nav-inert>
           <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>
         </a>
-        <a class="btn btn-primary btn-sm header-docs-btn" href="docs/index.html">Read the docs <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
-        <button class="icon-btn nav-toggle" type="button" data-nav-toggle aria-controls="site-nav" aria-expanded="false" aria-label="Open navigation">
+        <a class="btn btn-primary btn-sm header-docs-btn" href="docs/index.html" data-nav-inert>Read the docs <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+        <button class="icon-btn nav-toggle" type="button" data-nav-toggle aria-controls="site-nav" aria-expanded="false" aria-label="Open navigation" data-label-open="Open navigation" data-label-close="Close navigation">
           <svg class="icon nav-icon-open" aria-hidden="true"><use href="#i-menu"/></svg>
           <svg class="icon nav-icon-close" aria-hidden="true"><use href="#i-close"/></svg>
         </button>
       </div>
     </div>
   </header>
-  <div class="nav-backdrop" data-nav-close hidden></div>
+  <div class="nav-backdrop" data-nav-close aria-hidden="true" hidden></div>
 
-  <main id="main-content">
+  <main id="main-content" data-nav-inert>
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-grid-bg" aria-hidden="true"></div>
       <div class="hero-glow hero-glow-a" aria-hidden="true"></div>
@@ -152,7 +153,7 @@
           </div>
           <div class="docs-heading-actions">
             <a class="btn btn-primary" href="docs/index.html">Open docs home <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
-            <span class="docs-search-hint">Full-text search inside docs · press <kbd>/</kbd></span>
+            <a class="docs-search-hint" href="docs/index.html"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg> Full-text search lives in the docs site</a>
           </div>
         </div>
 
@@ -679,7 +680,7 @@ python3 tests/rust_parity.py --nifec build/nifec --runs 11 --warmup 2</code></pr
     </section>
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer" data-nav-inert>
     <div class="container footer-grid">
       <div class="footer-brand">
         <a class="brand" href="index.html" aria-label="Nife home">

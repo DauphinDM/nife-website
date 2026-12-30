@@ -325,6 +325,7 @@
     var searchInput = dialog.querySelector("[data-search-input]");
     var searchForm = dialog.querySelector("[data-search-form]");
     var searchResults = dialog.querySelector("[data-search-results]");
+    var searchEmpty = dialog.querySelector("[data-search-empty]");
     var searchStatus = dialog.querySelector("[data-search-status]");
     var searchClose = dialog.querySelector("[data-search-close]");
     var indexData = null;
@@ -422,46 +423,96 @@
       return prefix + markRanges(snippet, tokens) + suffix;
     }
 
-    function setSelected(nextIndex) {
-      if (!resultEntries.length) {
-        selectedIndex = -1;
-        return;
+    function updateSelectionDom() {
+      if (selectedIndex < 0 || !resultEntries.length) {
+        searchInput.removeAttribute("aria-activedescendant");
       }
-      selectedIndex = (nextIndex + resultEntries.length) % resultEntries.length;
       Array.prototype.forEach.call(searchResults.children, function (item, index) {
         var selected = index === selectedIndex;
         item.classList.toggle("is-selected", selected);
-        var link = item.querySelector("a");
-        if (link) {
-          link.setAttribute("aria-selected", selected ? "true" : "false");
-        }
-        if (selected && typeof item.scrollIntoView === "function") {
-          item.scrollIntoView({ block: "nearest" });
+        item.setAttribute("aria-selected", selected ? "true" : "false");
+        if (selected) {
+          searchInput.setAttribute("aria-activedescendant", item.id);
+          if (typeof item.scrollIntoView === "function") {
+            item.scrollIntoView({ block: "nearest" });
+          }
         }
       });
+    }
+
+    function setSelected(nextIndex) {
+      if (!resultEntries.length) {
+        selectedIndex = -1;
+        searchInput.removeAttribute("aria-activedescendant");
+        return;
+      }
+      var count = resultEntries.length;
+      if (nextIndex < 0) {
+        nextIndex = count - 1;
+      } else if (nextIndex >= count) {
+        nextIndex = 0;
+      }
+      selectedIndex = nextIndex;
+      updateSelectionDom();
+    }
+
+    function moveSelection(delta) {
+      if (!resultEntries.length) {
+        return;
+      }
+      if (selectedIndex === -1) {
+        selectedIndex = delta > 0 ? 0 : resultEntries.length - 1;
+        updateSelectionDom();
+        return;
+      }
+      setSelected(selectedIndex + delta);
+    }
+
+    function navigateTo(entry) {
+      if (!entry) {
+        return;
+      }
+      var target = pageRoot + entry.url;
+      if (typeof dialog.close === "function" && dialog.open) {
+        dialog.close();
+      } else {
+        dialog.removeAttribute("open");
+      }
+      window.location.href = target;
     }
 
     function renderResults(entries, query, tokens) {
       resultEntries = entries;
       selectedIndex = -1;
       searchResults.innerHTML = "";
+      searchInput.removeAttribute("aria-activedescendant");
       if (!entries.length) {
-        searchResults.innerHTML = '<li class="search-empty">No matches for “' + escapeHtml(query) + '”. Try a shorter term, a module name, or a diagnostic code (for example <code>E0373</code>).</li>';
+        searchInput.setAttribute("aria-expanded", "false");
+        if (searchEmpty) {
+          searchEmpty.innerHTML = "No matches for “" + escapeHtml(query) + "”. Try a shorter term, a module name, or a diagnostic code (for example <code>E0373</code>).";
+          searchEmpty.hidden = false;
+        }
         return;
       }
-      entries.forEach(function (entry) {
+      searchInput.setAttribute("aria-expanded", "true");
+      if (searchEmpty) {
+        searchEmpty.hidden = true;
+      }
+      entries.forEach(function (entry, index) {
         var item = document.createElement("li");
         item.className = "search-result";
+        item.id = "search-option-" + index;
         item.setAttribute("role", "option");
-        var href = pageRoot + entry.url;
+        item.setAttribute("aria-selected", "false");
         item.innerHTML =
-          '<a href="' + escapeHtml(href) + '">' +
           '<span class="search-result-top">' +
           '<span class="search-result-title">' + markRanges(entry.title, tokens) + "</span>" +
           '<span class="search-result-section">' + escapeHtml(entry.page) + "</span>" +
           "</span>" +
-          '<span class="search-result-snippet">' + makeSnippet(entry.text, tokens) + "</span>" +
-          "</a>";
+          '<span class="search-result-snippet">' + makeSnippet(entry.text, tokens) + "</span>";
+        item.addEventListener("click", function () {
+          navigateTo(entry);
+        });
         searchResults.appendChild(item);
       });
     }
@@ -473,6 +524,11 @@
         resultEntries = [];
         selectedIndex = -1;
         searchResults.innerHTML = "";
+        searchInput.removeAttribute("aria-activedescendant");
+        searchInput.setAttribute("aria-expanded", "false");
+        if (searchEmpty) {
+          searchEmpty.hidden = true;
+        }
         searchStatus.textContent = "Type to search every docs page — titles, headings and full text.";
         return;
       }
@@ -604,7 +660,7 @@
       event.preventDefault();
       var target = resultEntries[selectedIndex] || resultEntries[0];
       if (target) {
-        window.location.href = pageRoot + target.url;
+        navigateTo(target);
       }
     });
     searchInput.addEventListener("input", function () {
@@ -613,10 +669,10 @@
     searchInput.addEventListener("keydown", function (event) {
       if (event.key === "ArrowDown") {
         event.preventDefault();
-        setSelected(selectedIndex + 1);
+        moveSelection(1);
       } else if (event.key === "ArrowUp") {
         event.preventDefault();
-        setSelected(selectedIndex - 1);
+        moveSelection(-1);
       }
     });
 

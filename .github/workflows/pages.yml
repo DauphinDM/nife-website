@@ -22,11 +22,11 @@ jobs:
       - name: Check out website repository
         uses: actions/checkout@v4
 
-      - name: Check out Nife source for docs, catalog and assets
+      - name: Check out stable Nife source (main) for docs, catalog and assets
         uses: actions/checkout@v4
         with:
           repository: DauphinDM/nife
-          ref: development
+          ref: main
           path: nife-src
 
       - name: Set up Python
@@ -34,11 +34,13 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Build site from Nife sources
+      - name: Build site from stable Nife sources
         run: python3 build.py --nife-dir "$GITHUB_WORKSPACE/nife-src"
 
-      - name: Validate generated site and deterministic rebuild
-        run: python3 check.py --nife-dir "$GITHUB_WORKSPACE/nife-src"
+      - name: Validate site, release assets online and deterministic rebuild
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 check.py --nife-dir "$GITHUB_WORKSPACE/nife-src" --online
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5

@@ -6,10 +6,12 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import os
 import posixpath
 import re
 import shutil
 import sys
+import tempfile
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote
@@ -67,6 +69,22 @@ GROUP_DESCRIPTIONS = {
 ALLOWED_INLINE_TAGS = {"kbd", "br", "wbr", "sub", "sup", "abbr", "mark", "small", "span", "strong", "em", "b", "i", "code", "s", "u", "del"}
 BLOCK_HTML_TAGS = {"p", "div", "details", "summary", "table", "picture", "figure", "figcaption", "aside", "section", "hr", "br", "ul", "ol", "li", "blockquote", "pre", "h1", "h2", "h3", "h4", "h5", "h6", "dl", "dt", "dd"}
 PUNCT_ESCAPES = set("\\`*_{}[]()#+-.!|~>")
+REFERENCE_DEF_RE = re.compile(
+    r"""^ {0,3}\[([^\]\n]+)\]:[ \t]*(?:<([^>\n]+)>|(\S+))(?:[ \t]+(?:"([^"\n]*)"|'([^'\n]*)'|\(([^)\n]*)\)))?[ \t]*$"""
+)
+
+
+def normalize_reference_label(label: str) -> str:
+    return " ".join(label.split()).lower()
+
+
+def parse_reference_definition(line: str) -> tuple[str, str, str] | None:
+    match = REFERENCE_DEF_RE.match(line)
+    if not match:
+        return None
+    destination = match.group(2) if match.group(2) is not None else match.group(3)
+    title = next((group for group in match.group(4, 5, 6) if group is not None), "")
+    return normalize_reference_label(match.group(1)), destination, title
 
 
 class BuildError(Exception):
@@ -480,10 +498,36 @@ class MarkdownRenderer:
     def __init__(self, ctx: LinkContext, used_ids: set[str] | None = None):
         self.ctx = ctx
         self.used_ids = set(used_ids or set())
+        self.reference_definitions: dict[str, tuple[str, str]] = {}
 
     def render(self, markdown: str) -> str:
         lines = markdown.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+        lines = self.collect_reference_definitions(lines)
         return self.render_blocks(lines)
+
+    def collect_reference_definitions(self, lines: list[str]) -> list[str]:
+        output: list[str] = []
+        in_fence = False
+        fence_char = ""
+        for line in lines:
+            fence = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
+            if fence:
+                marker = fence.group(1)
+                if not in_fence:
+                    in_fence = True
+                    fence_char = marker[0]
+                elif marker[0] == fence_char:
+                    in_fence = False
+                output.append(line)
+                continue
+            if not in_fence:
+                definition = parse_reference_definition(line)
+                if definition:
+                    label, destination, title = definition
+                    self.reference_definitions.setdefault(label, (destination, title))
+                    continue
+            output.append(line)
+        return output
 
     def render_blocks(self, lines: list[str]) -> str:
         output: list[str] = []
@@ -492,6 +536,12 @@ class MarkdownRenderer:
         while i < n:
             line = lines[i]
             if not line.strip():
+                i += 1
+                continue
+            definition = parse_reference_definition(line)
+            if definition:
+                label, destination, title = definition
+                self.reference_definitions.setdefault(label, (destination, title))
                 i += 1
                 continue
             fence = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", line)
@@ -571,6 +621,10 @@ class MarkdownRenderer:
                 if not current.strip():
                     break
                 if paragraph:
+                    if self.has_unclosed_code_span("\n".join(paragraph)):
+                        paragraph.append(current)
+                        i += 1
+                        continue
                     if self.match_heading(current) or re.match(r"^ {0,3}(`{3,}|~{3,})", current):
                         break
                     if re.match(r"^ {0,3}((\*[ \t]*){3,}|(-[ \t]*){3,}|(_[ \t]*){3,})$", current):
@@ -586,6 +640,24 @@ class MarkdownRenderer:
                 text = text.rstrip() + "<br>"
             output.append("<p>" + self.render_inline(text) + "</p>")
         return "\n".join(part for part in output if part)
+
+    @staticmethod
+    def has_unclosed_code_span(text: str) -> bool:
+        opening = 0
+        i = 0
+        while i < len(text):
+            if text[i] == "`":
+                run = 1
+                while i + run < len(text) and text[i + run] == "`":
+                    run += 1
+                if opening == 0:
+                    opening = run
+                elif run == opening:
+                    opening = 0
+                i += run
+                continue
+            i += 1
+        return opening != 0
 
     @staticmethod
     def match_heading(line: str) -> tuple[int, str] | None:
@@ -816,7 +888,7 @@ class MarkdownRenderer:
                 i += run
                 continue
             if char == "!" and i + 1 < n and text[i + 1] == "[" and not in_link:
-                parsed = self.parse_link(text, i + 1)
+                parsed = self.parse_link(text, i + 1) or self.parse_reference_link(text, i + 1)
                 if parsed:
                     label, dest, title, end = parsed
                     url = self.ctx.rewrite(dest)
@@ -827,7 +899,7 @@ class MarkdownRenderer:
                         i = end
                         continue
             if char == "[" and not in_link:
-                parsed = self.parse_link(text, i)
+                parsed = self.parse_link(text, i) or self.parse_reference_link(text, i)
                 if parsed:
                     label, dest, title, end = parsed
                     url = self.ctx.rewrite(dest)
@@ -915,6 +987,38 @@ class MarkdownRenderer:
             output.append(esc(char))
             i += 1
         return "".join(output)
+
+    def parse_reference_link(self, text: str, start: int) -> tuple[str, str, str, int] | None:
+        if start >= len(text) or text[start] != "[":
+            return None
+        depth = 0
+        i = start
+        while i < len(text):
+            char = text[i]
+            if char == "\\":
+                i += 2
+                continue
+            if char == "[":
+                depth += 1
+            elif char == "]":
+                depth -= 1
+                if depth == 0:
+                    break
+            i += 1
+        if i >= len(text) or depth != 0:
+            return None
+        label = text[start + 1:i]
+        if i + 1 >= len(text) or text[i + 1] != "[":
+            return None
+        close = text.find("]", i + 2)
+        if close == -1:
+            return None
+        reference = text[i + 2:close].strip() or label
+        key = normalize_reference_label(reference)
+        if key not in self.reference_definitions:
+            return None
+        destination, title = self.reference_definitions[key]
+        return label, destination, title, close + 1
 
     @staticmethod
     def parse_link(text: str, start: int) -> tuple[str, str, str, int] | None:
@@ -1904,8 +2008,8 @@ def build_landing_html(nife_dir: Path) -> str:
     return html_text
 
 
-def copy_assets(nife_dir: Path) -> None:
-    assets_out = OUT_DIR / "assets"
+def copy_assets(nife_dir: Path, out_dir: Path) -> None:
+    assets_out = out_dir / "assets"
     assets_out.mkdir(parents=True, exist_ok=True)
     for path in sorted(STATIC_DIR.rglob("*")):
         if path.is_file():
@@ -1921,14 +2025,40 @@ def copy_assets(nife_dir: Path) -> None:
         shutil.copyfile(source, img_dir / name)
     screens_out = img_dir / "screenshots"
     screens_out.mkdir(parents=True, exist_ok=True)
-    for source in sorted((nife_dir / "assets" / "screenshots").glob("*.png")):
+    screenshots = sorted((nife_dir / "assets" / "screenshots").glob("*.png"))
+    if not screenshots:
+        raise BuildError(f"missing screenshot assets under {nife_dir / 'assets' / 'screenshots'}")
+    for source in screenshots:
         shutil.copyfile(source, screens_out / source.name)
 
 
-def write_site_file(relative_path: str, content: str) -> None:
-    target = OUT_DIR / relative_path
+def write_site_file(out_dir: Path, relative_path: str, content: str) -> None:
+    target = out_dir / relative_path
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(content, encoding="utf-8", newline="\n")
+
+
+def replace_directory(staging: Path, target: Path) -> None:
+    backup: Path | None = None
+    if target.exists() or target.is_symlink():
+        backup = target.parent / f".{target.name}.previous-{os.getpid()}"
+        if backup.exists() or backup.is_symlink():
+            if backup.is_dir() and not backup.is_symlink():
+                shutil.rmtree(backup)
+            else:
+                backup.unlink()
+        target.rename(backup)
+    try:
+        staging.rename(target)
+    except BaseException:
+        if backup is not None and (backup.exists() or backup.is_symlink()) and not target.exists():
+            backup.rename(target)
+        raise
+    if backup is not None and (backup.exists() or backup.is_symlink()):
+        if backup.is_dir() and not backup.is_symlink():
+            shutil.rmtree(backup)
+        else:
+            backup.unlink()
 
 
 def load_catalog() -> list[dict]:
@@ -1942,7 +2072,7 @@ def load_catalog() -> list[dict]:
     return data
 
 
-def build(nife_dir: Path) -> int:
+def build(nife_dir: Path, output_dir: Path | None = None) -> int:
     global NIFE_DIR, VERSION, CATALOG, WARNINGS
     if not nife_dir.is_dir():
         raise BuildError(
@@ -1950,10 +2080,16 @@ def build(nife_dir: Path) -> int:
             "The committed site/ directory works without rebuilding. To regenerate docs, pass --nife-dir /path/to/nife."
         )
     NIFE_DIR = nife_dir.resolve()
+    out_dir = (output_dir if output_dir is not None else OUT_DIR).expanduser().resolve()
+    if out_dir == ROOT or out_dir in ROOT.parents or out_dir == out_dir.parent:
+        raise BuildError(f"refusing to replace unsafe output directory: {out_dir}")
+    if out_dir == NIFE_DIR or NIFE_DIR in out_dir.parents:
+        raise BuildError(f"refusing to write output inside the Nife source tree: {out_dir}")
     required = ["VERSION", "README.md", "lib/README.md", "lib/catalog.json", "examples/README.md", "engine/README.md", "packaging/README.md", "tests/README.md", "src/README.md", "CHANGELOG.md"]
     for rel in required:
         if not (NIFE_DIR / rel).is_file():
             raise BuildError(f"Nife checkout at {NIFE_DIR} is missing {rel}")
+    version_file = NIFE_DIR / "VERSION"
     VERSION = read_nife("VERSION").strip()
     if not re.fullmatch(r"[0-9A-Za-z.+-]+", VERSION):
         raise BuildError(f"unexpected VERSION value: {VERSION!r}")
@@ -1967,18 +2103,24 @@ def build(nife_dir: Path) -> int:
     prepare_anchors()
     rendered = render_docs_pages()
     search_index = build_search_index(rendered)
-    if OUT_DIR.exists():
-        shutil.rmtree(OUT_DIR)
-    OUT_DIR.mkdir(parents=True)
-    copy_assets(NIFE_DIR)
     landing_html = build_landing_html(NIFE_DIR)
-    write_site_file("index.html", landing_html)
-    for page, html_text, _ in rendered:
-        write_site_file(page["path"], html_text)
-    write_site_file("assets/search-index.json", json.dumps(search_index, ensure_ascii=False, separators=(",", ":")) + "\n")
+    out_dir.parent.mkdir(parents=True, exist_ok=True)
+    staging = Path(tempfile.mkdtemp(prefix=".site-build-", dir=str(out_dir.parent)))
+    try:
+        copy_assets(NIFE_DIR, staging)
+        write_site_file(staging, "index.html", landing_html)
+        for page, html_text, _ in rendered:
+            write_site_file(staging, page["path"], html_text)
+        write_site_file(staging, "assets/search-index.json", json.dumps(search_index, ensure_ascii=False, separators=(",", ":")) + "\n")
+        replace_directory(staging, out_dir)
+    except BaseException:
+        if staging.exists():
+            shutil.rmtree(staging, ignore_errors=True)
+        raise
     print(f"Built {SITE_NAME} {VERSION} site: 1 landing page, {len(rendered)} docs pages, {len(search_index)} search entries.")
+    print(f"Version: {VERSION} (from {version_file})")
     print(f"Source: {NIFE_DIR}")
-    print(f"Output: {OUT_DIR}")
+    print(f"Output: {out_dir}")
     for warning in WARNINGS:
         print(f"warning: {warning}", file=sys.stderr)
     return 0
@@ -1991,9 +2133,14 @@ def main(argv: list[str] | None = None) -> int:
         default=str(DEFAULT_NIFE_DIR),
         help="Path to a Nife source checkout (default: ../nife relative to this repo).",
     )
+    parser.add_argument(
+        "--output",
+        default=str(OUT_DIR),
+        help="Output directory to replace atomically (default: site/).",
+    )
     args = parser.parse_args(argv)
     try:
-        return build(Path(args.nife_dir).expanduser())
+        return build(Path(args.nife_dir).expanduser(), Path(args.output).expanduser())
     except BuildError as error:
         print(f"error: {error}", file=sys.stderr)
         return 2

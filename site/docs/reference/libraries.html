@@ -1,18 +1,19 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" data-nife-version="0.8.4">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Libraries &amp; API · Nife Docs</title>
   <meta name="description" content="The complete reusable library reference: Stack, Option/Result and try, text, math, geometry, binary data, collections, data formats, media, Graphics, Window, WebFrame, Neat, OpenGL and Vulkan.">
+  <meta name="nife-version" content="0.8.4">
   <meta name="theme-color" content="#060911">
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
   <script src="../../assets/js/theme.js"></script>
   <link rel="stylesheet" href="../../assets/css/base.css">
   <link rel="stylesheet" href="../../assets/css/docs.css">
 </head>
-<body class="docs-page" id="top" data-page="docs" data-page-id="libraries" data-root="../../">
-  <a class="skip-link" href="#main-content">Skip to content</a>
+<body class="docs-page" id="top" data-page="docs" data-page-id="libraries" data-root="../../" data-nav-breakpoint="1041">
+  <a class="skip-link" href="#main-content" data-nav-inert>Skip to content</a>
   <svg class="icon-sprite" aria-hidden="true" focusable="false" width="0" height="0">
   <defs>
     <linearGradient id="nife-grad" x1="2" y1="3" x2="28" y2="33" gradientUnits="userSpaceOnUse">
@@ -62,35 +63,35 @@
 
   <header class="site-header docs-header">
     <div class="container-wide header-inner">
-      <button class="icon-btn docs-menu-toggle nav-toggle" type="button" data-nav-toggle aria-controls="docs-sidebar" aria-expanded="false" aria-label="Open documentation navigation">
+      <button class="icon-btn docs-menu-toggle nav-toggle" type="button" data-nav-toggle aria-controls="docs-sidebar" aria-expanded="false" aria-label="Open documentation navigation" data-label-open="Open documentation navigation" data-label-close="Close documentation navigation">
         <svg class="icon nav-icon-open" aria-hidden="true"><use href="#i-menu"/></svg>
         <svg class="icon nav-icon-close" aria-hidden="true"><use href="#i-close"/></svg>
       </button>
-      <a class="brand" href="../../index.html" aria-label="Nife home">
+      <a class="brand" href="../../index.html" aria-label="Nife home" data-nav-inert>
         <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><use href="#i-logo"/></svg>
         <span class="brand-word">nife</span>
       </a>
       <span class="header-divider" aria-hidden="true"></span>
-      <a class="docs-header-title" href="../../docs/index.html">Docs <span class="badge">v0.8.4</span></a>
+      <a class="docs-header-title" href="../../docs/index.html" data-nav-inert>Docs <span class="badge">v0.8.4</span></a>
       <div class="header-spacer"></div>
-      <nav class="docs-top-nav" aria-label="Site">
+      <nav class="docs-top-nav" aria-label="Site" data-nav-inert>
         <a href="../../index.html">Home</a>
         <a href="../../index.html#download">Download</a>
         <a href="../../index.html#libraries">Libraries</a>
         <a href="https://github.com/DauphinDM/nife">GitHub</a>
       </nav>
-      <button class="docs-search-trigger" type="button" data-search-open aria-label="Search documentation" aria-haspopup="dialog">
+      <button class="docs-search-trigger" type="button" data-search-open aria-label="Search documentation" aria-haspopup="dialog" data-nav-inert>
         <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
         <span>Search docs</span>
         <kbd>/</kbd>
       </button>
-      <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme" title="Toggle color theme">
+      <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme" title="Toggle color theme" data-nav-inert>
         <svg class="icon theme-icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
         <svg class="icon theme-icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
       </button>
     </div>
   </header>
-  <div class="nav-backdrop" data-nav-close hidden></div>
+  <div class="nav-backdrop" data-nav-close aria-hidden="true" hidden></div>
 
   <div class="docs-shell container-wide">
     <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation">
@@ -142,7 +143,7 @@
       </div>
     </aside>
 
-    <div class="docs-main">
+    <div class="docs-main" data-nav-inert>
       <nav class="breadcrumbs" aria-label="Breadcrumb">
         <ol>
           <li><a href="../../index.html">Home</a></li>
@@ -598,7 +599,7 @@ public i32 Main() =&gt; Neat.Run("Neat App", 960, 640, "src/app.ui.xml", "src/ap
     </div>
   </div>
 
-  <button class="back-to-top" type="button" data-back-to-top aria-label="Back to top" title="Back to top">
+  <button class="back-to-top" type="button" data-back-to-top aria-label="Back to top" title="Back to top" data-nav-inert>
     <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg>
   </button>
 
@@ -607,13 +608,14 @@ public i32 Main() =&gt; Neat.Run("Neat App", 960, 640, "src/app.ui.xml", "src/ap
       <h2 id="search-title" class="sr-only">Search documentation</h2>
       <form class="search-form" role="search" data-search-form>
         <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
-        <input type="search" data-search-input placeholder="Search Nife docs…" autocomplete="off" spellcheck="false" aria-label="Search documentation" aria-controls="search-results">
+        <input type="search" data-search-input placeholder="Search Nife docs…" autocomplete="off" spellcheck="false" aria-label="Search documentation" aria-controls="search-results" role="combobox" aria-expanded="false" aria-autocomplete="list">
         <button class="icon-btn search-close" type="button" data-search-close aria-label="Close search">
           <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
         </button>
       </form>
       <div class="search-status" data-search-status aria-live="polite">Type to search every docs page.</div>
-      <ul class="search-results" id="search-results" data-search-results></ul>
+      <ul class="search-results" id="search-results" role="listbox" aria-label="Search results" data-search-results></ul>
+      <p class="search-empty" data-search-empty hidden></p>
       <div class="search-footer">
         <span><kbd>↑</kbd> <kbd>↓</kbd> navigate</span>
         <span><kbd>Enter</kbd> open</span>

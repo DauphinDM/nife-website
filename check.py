@@ -7,19 +7,27 @@ import argparse
 import hashlib
 import html
 import json
+import os
 import re
 import subprocess
 import sys
+import tempfile
 from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.error import HTTPError, URLError
 from urllib.parse import unquote, urlsplit
+from urllib.request import Request, urlopen
 
 import build as site_build
 
 ROOT = Path(__file__).resolve().parent
 SITE = ROOT / "site"
 DEFAULT_NIFE_DIR = ROOT.parent / "nife"
+GITHUB_REPO = "DauphinDM/nife"
+RELEASE_API = f"https://api.github.com/repos/{GITHUB_REPO}/releases"
+RELEASE_TAG_BASE = f"https://github.com/{GITHUB_REPO}/releases/tag"
+RELEASE_DOWNLOAD_BASE = f"https://github.com/{GITHUB_REPO}/releases/download"
 
 REQUIRED_DOCS_PAGES = [
     "docs/index.html",
@@ -82,6 +90,19 @@ PERF_TOKENS = [
     "Pass 73", "71.38x", "1.05x", "203.81x", "154.85x",
 ]
 
+
+def expected_release_assets(version: str) -> list[str]:
+    return [
+        f"nife-{version}-linux-x64.tar.gz",
+        f"Nife-{version}-x86_64.AppImage",
+        f"nife_{version}-1_amd64.deb",
+        f"nife-{version}-1.x86_64.rpm",
+        f"nife-{version}-1-x86_64.pkg.tar.zst",
+        f"nife-{version}-windows-x64.zip",
+        "NifeInstaller.exe",
+        f"nife-{version}.tar.gz",
+    ]
+
 errors: list[str] = []
 passed = 0
 
@@ -126,7 +147,8 @@ def plain_markdown(markdown: str) -> str:
 
     text = re.sub(r"```[^\n]*\n(.*?)```", lambda match: stash(match.group(1)), markdown, flags=re.S)
     text = re.sub(r"`+([^`]*)`+", lambda match: stash(match.group(1)), text)
-    text = re.sub(r"!\[([^\]]*)\]\([^)]*\)", r"\1", text)
+    text = re.sub(r"\\([\\`*_{}\[\]()#+\-.!|~>])", lambda match: stash(match.group(1)), text)
+    text = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", text)
     text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
     text = re.sub(r"<[^>]+>", " ", text)
     text = text.replace("**", "").replace("__", "").replace("~~", "")
@@ -161,6 +183,167 @@ def markdown_headings(markdown: str) -> list[tuple[int, str]]:
         if match:
             result.append((len(match.group(1)), site_build.plain_text(match.group(2))))
     return result
+
+
+REF_DEF_LINE_RE = re.compile(r"^ {0,3}\[([^\]\n]+)\]:[ \t]*(?:<[^>\n]+>|\S+)")
+FENCE_LINE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
+
+
+def split_table_cells(line: str) -> list[str]:
+    text = line.strip()
+    if text.startswith("|"):
+        text = text[1:]
+    if text.endswith("|") and not text.endswith("\\|"):
+        text = text[:-1]
+    cells: list[str] = []
+    buffer: list[str] = []
+    in_code = False
+    i = 0
+    while i < len(text):
+        char = text[i]
+        if char == "\\" and i + 1 < len(text) and text[i + 1] == "|":
+            buffer.append("|")
+            i += 2
+            continue
+        if char == "`":
+            in_code = not in_code
+            buffer.append(char)
+            i += 1
+            continue
+        if char == "|" and not in_code:
+            cells.append("".join(buffer).strip())
+            buffer = []
+            i += 1
+            continue
+        buffer.append(char)
+        i += 1
+    cells.append("".join(buffer).strip())
+    return cells
+
+
+def is_table_separator_line(line: str) -> bool:
+    if "-" not in line:
+        return False
+    if "|" not in line and not line.strip().startswith(":"):
+        return False
+    cells = split_table_cells(line)
+    return bool(cells) and all(re.fullmatch(r":?-{3,}:?", cell.strip()) for cell in cells)
+
+
+def markdown_coverage_units(markdown: str) -> tuple[list[tuple[str, str]], list[str]]:
+    lines = markdown.replace("\r\n", "\n").split("\n")
+    units: list[tuple[str, str]] = []
+    references: list[str] = []
+    buffer: list[str] = []
+
+    def flush_text() -> None:
+        nonlocal buffer
+        if not buffer:
+            return
+        cleaned: list[str] = []
+        open_ticks = 0
+        for raw in buffer:
+            line = raw.strip()
+            if open_ticks == 0:
+                while re.match(r"^\s*>", line):
+                    line = re.sub(r"^\s*>\s?", "", line, count=1)
+                line = re.sub(r"^\s*(?:[-*+]|\d+[.)])\s+", "", line)
+            cleaned.append(line)
+            cursor = 0
+            while cursor < len(line):
+                if line[cursor] == "`":
+                    run = 1
+                    while cursor + run < len(line) and line[cursor + run] == "`":
+                        run += 1
+                    if open_ticks == 0:
+                        open_ticks = run
+                    elif run == open_ticks:
+                        open_ticks = 0
+                    cursor += run
+                else:
+                    cursor += 1
+        plain = plain_markdown("\n".join(cleaned))
+        if plain:
+            units.append(("text", plain))
+        buffer = []
+
+    i = 0
+    n = len(lines)
+    while i < n:
+        line = lines[i]
+        fence = FENCE_LINE_RE.match(line)
+        if fence:
+            flush_text()
+            marker = fence.group(1)
+            fence_char = marker[0]
+            close_re = re.compile(r"^ {0,3}" + re.escape(fence_char) + "{" + str(len(marker)) + r",}\s*$")
+            i += 1
+            code_lines: list[str] = []
+            while i < n and not close_re.match(lines[i]):
+                code_lines.append(lines[i])
+                i += 1
+            i += 1
+            plain_code = normalize("\n".join(code_lines))
+            if plain_code:
+                units.append(("code", plain_code))
+            continue
+        if not line.strip():
+            flush_text()
+            i += 1
+            continue
+        if re.match(r"^ {0,3}#{1,6}[ \t]+", line):
+            flush_text()
+            i += 1
+            continue
+        if re.match(r"^ {0,3}((\*[ \t]*){3,}|(-[ \t]*){3,}|(_[ \t]*){3,})$", line):
+            flush_text()
+            i += 1
+            continue
+        if REF_DEF_LINE_RE.match(line):
+            flush_text()
+            references.append(line.strip())
+            i += 1
+            continue
+        if i + 1 < n and "|" in line and is_table_separator_line(lines[i + 1]):
+            flush_text()
+            rows = [line]
+            i += 2
+            while i < n and lines[i].strip() and "|" in lines[i] and not FENCE_LINE_RE.match(lines[i]) and not re.match(r"^ {0,3}#{1,6}[ \t]+", lines[i]):
+                if REF_DEF_LINE_RE.match(lines[i]):
+                    break
+                rows.append(lines[i])
+                i += 1
+            for row in rows:
+                for cell in split_table_cells(row):
+                    plain_cell = plain_markdown(cell)
+                    if plain_cell:
+                        units.append(("cell", plain_cell))
+            continue
+        buffer.append(line)
+        i += 1
+    flush_text()
+    return units, references
+
+
+def verify_markdown_coverage(source_markdown: str, page_text: str, label: str, raw_html: str | None = None) -> None:
+    units, references = markdown_coverage_units(source_markdown)
+    expect(bool(units), f"coverage: no content units extracted from {label}")
+    for kind, plain in units:
+        expect(
+            plain in page_text,
+            f"coverage: {label} missing {kind} content: {plain[:100]!r}",
+        )
+    for reference in references:
+        expect(
+            reference not in page_text,
+            f"coverage: {label} renders Markdown reference definition visibly: {reference[:100]!r}",
+        )
+    if raw_html is not None:
+        for alt, _ in re.findall(r"!\[([^\]]*)\]\(([^)]+)\)", source_markdown):
+            expect(
+                f'alt="{html.escape(alt, quote=True)}"' in raw_html,
+                f"coverage: {label} missing image alt text {alt!r}",
+            )
 
 
 class PageScanner(HTMLParser):
@@ -300,9 +483,14 @@ def check_landing(scanned: dict[str, dict]) -> str:
     visible = strip_html_text(raw)
     hrefs = {value for tag, attr, value in page["links"] if tag == "a" and attr == "href"}
     expect('data-page="landing"' in raw, "landing: missing data-page=landing")
-    expect('<html lang="en" data-theme="dark">' in raw, "landing: default dark theme not set")
+    expect('<html lang="en" data-theme="dark" data-nife-version="' in raw, "landing: default dark theme or version attribute not set")
     expect("<title>" in raw and "Nife" in raw.split("<title>", 1)[1].split("</title>", 1)[0], "landing: title missing Nife")
     expect('name="description"' in raw, "landing: meta description missing")
+    expect('data-nav-breakpoint="981"' in raw, "landing: nav breakpoint must be 981")
+    expect('data-label-close="Close navigation"' in raw, "landing: mobile nav close label missing")
+    expect(raw.count("data-nav-inert") >= 6, "landing: background inert markers missing")
+    expect('class="docs-search-hint" href="docs/index.html"' in raw, "landing: docs search hint must link to docs home")
+    expect("<kbd>/</kbd>" not in raw, "landing: dead '/' search shortcut must not be advertised")
     for section_id in ("documentation", "download", "why", "language", "libraries", "screenshots", "performance", "examples"):
         expect(f'id="{section_id}"' in raw, f"landing: missing section #{section_id}")
     expect("data-theme-toggle" in raw, "landing: missing theme toggle")
@@ -320,22 +508,25 @@ def check_landing(scanned: dict[str, dict]) -> str:
         expect(f"assets/img/screenshots/{name}" in raw, f"landing: screenshot {name} not referenced")
     versions = re.findall(r"Nife\s*<strong>([^<]+)</strong>\s*is out", raw)
     expect(len(versions) == 1, "landing: release version banner not found once")
-    version = versions[0] if versions else ""
+    meta_versions = re.findall(r'<meta name="nife-version" content="([^"]+)">', raw)
+    expect(len(meta_versions) == 1, "landing: nife-version meta tag missing or duplicated")
+    version = meta_versions[0] if len(meta_versions) == 1 else (versions[0] if versions else "")
+    if versions and meta_versions:
+        expect(versions[0] == meta_versions[0], f"landing: release banner {versions[0]} does not match nife-version meta {meta_versions[0]}")
+    expect(f'data-nife-version="{version}"' in raw, "landing: data-nife-version does not match nife-version meta")
+    expect(bool(re.fullmatch(r"\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?", version)), f"landing: version is not a stable semver-like release: {version!r}")
 
     base = f"https://github.com/DauphinDM/nife/releases/download/v{version}/"
-    expected_assets = [
-        f"nife-{version}-linux-x64.tar.gz",
-        f"Nife-{version}-x86_64.AppImage",
-        f"nife_{version}-1_amd64.deb",
-        f"nife-{version}-1.x86_64.rpm",
-        f"nife-{version}-1-x86_64.pkg.tar.zst",
-        f"nife-{version}-windows-x64.zip",
-        "NifeInstaller.exe",
-        f"nife-{version}.tar.gz",
-    ]
-    for filename in expected_assets:
-        expect(base + filename in hrefs, f"landing: missing exact download link {base + filename}")
-    expect(f"https://github.com/DauphinDM/nife/releases/tag/v{version}" in hrefs, "landing: release tag link missing")
+    expected_assets = expected_release_assets(version)
+    expected_downloads = {base + filename for filename in expected_assets}
+    for url in sorted(expected_downloads):
+        expect(url in hrefs, f"landing: missing exact download link {url}")
+    actual_downloads = {href for href in hrefs if "/releases/download/" in href}
+    expect(actual_downloads == expected_downloads, f"landing: release download links are inconsistent with v{version}: extra={sorted(actual_downloads - expected_downloads)}, missing={sorted(expected_downloads - actual_downloads)}")
+    expected_tag = f"https://github.com/DauphinDM/nife/releases/tag/v{version}"
+    expect(expected_tag in hrefs, "landing: release tag link missing")
+    actual_tags = {href for href in hrefs if "/releases/tag/" in href}
+    expect(actual_tags == {expected_tag}, f"landing: release tag links are inconsistent with v{version}: {sorted(actual_tags)}")
     expect("https://github.com/DauphinDM/nife/releases/latest" in hrefs, "landing: latest release link missing")
     for link in (
         "https://github.com/DauphinDM/nife-installation-manager",
@@ -375,7 +566,11 @@ def check_landing(scanned: dict[str, dict]) -> str:
     return version
 
 
-def check_docs_ux(scanned: dict[str, dict]) -> None:
+def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
+    docs_css_path = SITE / "assets" / "css" / "docs.css"
+    docs_css = docs_css_path.read_text(encoding="utf-8") if docs_css_path.is_file() else ""
+    expect("grid-template-columns: minmax(0, 1fr)" in docs_css, "docs css: prose list column guard missing")
+    expect("overflow-wrap: anywhere" in docs_css, "docs css: long URL wrapping missing")
     for rel in REQUIRED_DOCS_PAGES:
         if not expect(rel in scanned, f"docs: missing page {rel}"):
             continue
@@ -384,6 +579,10 @@ def check_docs_ux(scanned: dict[str, dict]) -> None:
         depth_prefix = "../" * (len(rel.split("/")) - 1)
         expect('data-page="docs"' in raw, f"{rel}: missing data-page=docs")
         expect(f'data-root="{depth_prefix}"' in raw, f"{rel}: data-root should be {depth_prefix!r}")
+        expect(f'data-nife-version="{version}"' in raw, f"{rel}: data-nife-version does not match {version}")
+        expect(f'<meta name="nife-version" content="{version}">' in raw, f"{rel}: nife-version meta missing")
+        expect('data-nav-breakpoint="1041"' in raw, f"{rel}: nav breakpoint must be 1041")
+        expect(raw.count("data-nav-inert") >= 6, f"{rel}: background inert markers missing")
         expect("<main id=\"main-content\"" in raw, f"{rel}: main landmark missing")
         expect('class="docs-sidebar"' in raw, f"{rel}: docs sidebar missing")
         expect('class="breadcrumbs"' in raw, f"{rel}: breadcrumbs missing")
@@ -391,8 +590,11 @@ def check_docs_ux(scanned: dict[str, dict]) -> None:
         expect('class="prose"' in raw, f"{rel}: prose article missing")
         expect('id="search-dialog"' in raw, f"{rel}: search dialog missing")
         expect('data-search-open' in raw, f"{rel}: search trigger missing")
+        expect('role="combobox"' in raw and 'aria-controls="search-results"' in raw and 'aria-autocomplete="list"' in raw, f"{rel}: search combobox ARIA missing")
+        expect('role="listbox"' in raw and 'aria-label="Search results"' in raw, f"{rel}: search listbox ARIA missing")
+        expect('data-search-empty' in raw, f"{rel}: search empty-state element missing")
         expect("data-theme-toggle" in raw, f"{rel}: theme toggle missing")
-        expect("data-nav-toggle" in raw, f"{rel}: mobile nav toggle missing")
+        expect("data-nav-toggle" in raw and 'data-label-close="Close documentation navigation"' in raw, f"{rel}: mobile nav toggle labels missing")
         expect("data-back-to-top" in raw, f"{rel}: back-to-top button missing")
         expect("assets/js/theme.js" in raw and "assets/js/site.js" in raw and "assets/js/docs.js" in raw, f"{rel}: missing local JS")
         expect("assets/css/base.css" in raw and "assets/css/docs.css" in raw, f"{rel}: missing local CSS")
@@ -404,6 +606,8 @@ def check_docs_ux(scanned: dict[str, dict]) -> None:
         expect(re.search(r"<h1>[^<].*?</h1>", raw) is not None, f"{rel}: page h1 missing")
         body = article_text(raw)
         expect(len(body) >= 300, f"{rel}: article content too short ({len(body)} chars)")
+        expect(not re.search(r"\[[^\]\n]{1,160}\]:\s*https?://", body), f"{rel}: visible unconsumed Markdown reference definition")
+        expect(not re.search(r"\]\([^)\s]+\)", body), f"{rel}: visible unconsumed Markdown link syntax")
         if rel == "docs/index.html":
             expect('rel="next"' in raw and 'rel="prev"' not in raw, f"{rel}: home prev/next links wrong")
         elif rel == "docs/shaders.html":
@@ -451,6 +655,13 @@ def check_search_index(scanned: dict[str, dict]) -> None:
     js = (SITE / "assets" / "js" / "docs.js").read_text(encoding="utf-8") if (SITE / "assets" / "js" / "docs.js").is_file() else ""
     expect("search-index.json" in js and "fetch(" in js, "search: docs.js does not fetch local search index")
     expect("tokenizeNife" in js and "tok-kw" in js, "highlight: Nife tokenizer missing from docs.js")
+    expect('setAttribute("role", "option")' in js, "search: results must use role=option")
+    expect('setAttribute("aria-selected"' in js, "search: options must expose aria-selected")
+    expect("aria-activedescendant" in js, "search: input must expose aria-activedescendant")
+    expect('setAttribute("aria-expanded"' in js, "search: combobox must expose aria-expanded")
+    expect("moveSelection" in js and "selectedIndex === -1" in js, "search: keyboard selection logic missing")
+    expect('link.setAttribute("aria-selected"' not in js, "search: stale aria-selected on nested link remains")
+    expect('resultEntries.length - 1' in js, "search: ArrowUp wrap-to-last logic missing")
 
 
 def check_source_sections(nife_dir: Path, landing_version: str) -> None:
@@ -470,28 +681,31 @@ def check_source_sections(nife_dir: Path, landing_version: str) -> None:
         if source_text.lstrip().startswith("# "):
             source_text = site_build.strip_h1(source_text)
         page_text = article_text((SITE / target).read_text(encoding="utf-8"))
+        page_raw = (SITE / target).read_text(encoding="utf-8")
         headings = [(level, text) for level, text in markdown_headings(source_text) if level >= 2]
         expect(len(headings) >= (0 if source == "shaders/README.md" else 2), f"source: expected headings in {source}")
         for level, heading in headings:
             expect(heading in page_text, f"source: heading from {source} missing on {target}: {heading!r}")
-        plain = plain_markdown(source_text)
-        if len(plain) > 1200:
-            expect(len(page_text) >= int(len(plain) * 0.55), f"source: {target} looks truncated ({len(page_text)} vs ~{len(plain)} chars)")
+        verify_markdown_coverage(source_text, page_text, f"{target} ({source})", page_raw)
 
     readme_text = article_text((SITE / "docs/reference/readme.html").read_text(encoding="utf-8"))
     for heading in ("Why Nife?", "Install", "Quick start", "Language", "Memory and ownership", "Control flow and matching", "Values, structs, and aggregates", "Generics, constants, and interfaces", "Operators and conversions", "Importing modules, delegates, closures, and C interop", "Libraries", "Examples", "Engine plugin", "Performance", "Command line", "Development and tests", "Limits", "Documentation"):
         expect(heading in readme_text, f"README heading missing from full README page: {heading!r}")
+    verify_markdown_coverage(site_build.strip_readme_hero(readme), readme_text, "docs/reference/readme.html (README.md)")
     getting_started = article_text((SITE / "docs/getting-started.html").read_text(encoding="utf-8"))
     getting_started_raw = (SITE / "docs/getting-started.html").read_text(encoding="utf-8")
     for heading in ("Why Nife?", "Install", "Quick start"):
         expect(heading in getting_started, f"getting-started: missing {heading!r}")
     expect(f"releases/download/v{source_version}/nife-{source_version}-linux-x64.tar.gz" in getting_started_raw, "getting-started: Linux tarball download link missing")
+    getting_started_source = site_build.extract_between(readme, "Why Nife?", "Language")
+    verify_markdown_coverage(getting_started_source, getting_started, "docs/getting-started.html (README.md install/quick start)")
 
     language_guide = article_text((SITE / "docs/language/index.html").read_text(encoding="utf-8"))
     language_chunk = site_build.extract_section(readme, "Language")
     for level, heading in markdown_headings(language_chunk):
         if level == 3:
             expect(heading in language_guide, f"language guide: missing subsection {heading!r}")
+    verify_markdown_coverage(language_chunk, language_guide, "docs/language/index.html (README.md Language)")
 
     builtins_text = article_text((SITE / "docs/language/built-ins.html").read_text(encoding="utf-8"))
     builtins_chunk = site_build.extract_section(lib_readme, "Built-ins")
@@ -500,6 +714,7 @@ def check_source_sections(nife_dir: Path, landing_version: str) -> None:
             expect(heading in builtins_text, f"built-ins: missing subsection {heading!r}")
     for marker in ("Args.Count()", "Str.Length(s)", "Buffer.New(size)", "F32.Bits(value)", "Console.WriteLine(value)", "File.Read(path, ref b)"):
         expect(marker in builtins_text, f"built-ins: content marker missing {marker}")
+    verify_markdown_coverage(builtins_chunk, builtins_text, "docs/language/built-ins.html (lib/README.md Built-ins)")
 
     rules_text = article_text((SITE / "docs/language/rules.html").read_text(encoding="utf-8"))
     rules_chunk = site_build.extract_section(lib_readme, "Language rules worth knowing")
@@ -513,9 +728,10 @@ def check_source_sections(nife_dir: Path, landing_version: str) -> None:
         rule_titles.append(title)
         expect(title in rules_text, f"rules: rule title missing: {title!r}")
         body_plain = plain_markdown(raw_body)
-        snippet = body_plain[:64].strip()
-        if len(snippet) >= 24:
-            expect(snippet in rules_text, f"rules: body text missing for {title!r}: {snippet!r}")
+        expect(
+            body_plain in rules_text,
+            f"rules: full body text missing for {title!r}: {body_plain[:100]!r}",
+        )
     expect(len(rule_titles) >= 30, f"rules: expected >=30 rules, found {len(rule_titles)}")
     rules_page = (SITE / "docs/language/rules.html").read_text(encoding="utf-8")
     expect(len(re.findall(r'<h3 id="[^"]+">', rules_page)) >= len(rule_titles), "rules: not all rules rendered as h3 sections")
@@ -527,29 +743,48 @@ def check_source_sections(nife_dir: Path, landing_version: str) -> None:
             expect(heading in libraries_text, f"libraries: missing heading {heading!r}")
     for marker in ("Stack.WithCapacity::<T>(n)", "Option<i32>", "try left", "WebFrame window controls", "Vulkan.CreateWindow", "Neat.Run"):
         expect(marker in libraries_text, f"libraries: content marker missing {marker}")
+    verify_markdown_coverage(libraries_chunk, libraries_text, "docs/reference/libraries.html (lib/README.md Reusable libraries)")
+    catalog_text = article_text((SITE / "docs/reference/catalog.html").read_text(encoding="utf-8"))
     for item in catalog:
-        expect(item["name"] in libraries_text or item["name"] in article_text((SITE / "docs/reference/catalog.html").read_text(encoding="utf-8")), f"catalog module missing from docs: {item['name']}")
+        expect(item["name"] in libraries_text or item["name"] in catalog_text, f"catalog module missing from docs: {item['name']}")
 
+    abi_source = "\n\n".join([
+        site_build.extract_section(lib_readme, "Shared libraries and exports"),
+        site_build.extract_section(lib_readme, "Native calls"),
+        site_build.extract_section(lib_readme, "Output formats"),
+    ])
     abi_text = article_text((SITE / "docs/reference/abi.html").read_text(encoding="utf-8"))
     for section in ("Shared libraries and exports", "Native calls", "Output formats"):
         expect(section in abi_text, f"abi: missing section {section!r}")
     for marker in ("--shared", "extern(", "ET_DYN", "PE32+", "System V AMD64"):
         expect(marker in abi_text, f"abi: content marker missing {marker}")
+    verify_markdown_coverage(abi_source, abi_text, "docs/reference/abi.html (lib/README.md ABI/output)")
 
+    limits_source = "\n\n".join([
+        site_build.extract_section(readme, "Limits"),
+        site_build.extract_section((nife_dir / "src/README.md").read_text(encoding="utf-8"), "Known limits"),
+        site_build.extract_section((nife_dir / "engine/README.md").read_text(encoding="utf-8"), "Limitations"),
+        site_build.extract_section((nife_dir / "packaging/README.md").read_text(encoding="utf-8"), "License and signing"),
+    ])
     limits_text = article_text((SITE / "docs/reference/limits.html").read_text(encoding="utf-8"))
     for heading in ("Limits", "Known limits", "Limitations", "License and signing"):
         expect(heading in limits_text, f"limits: missing section {heading!r}")
     for marker in ("No optimizing IR", "No LICENSE", "not code-signed", "C ABI", "dynamic trait objects"):
         expect(marker.lower() in limits_text.lower(), f"limits: marker missing {marker!r}")
+    verify_markdown_coverage(limits_source, limits_text, "docs/reference/limits.html (README/src/engine/packaging limits)")
 
     cli_text = article_text((SITE / "docs/cli.html").read_text(encoding="utf-8"))
     for marker in ("--target", "--shared", "--lib-dir", "--list-libs", "Exit codes", "diagnostics"):
         expect(marker.lower() in cli_text.lower(), f"cli: marker missing {marker!r}")
+    cli_source = site_build.extract_section(readme, "Command line")
+    verify_markdown_coverage(cli_source, cli_text, "docs/cli.html (README.md Command line)")
 
+    perf_source = site_build.extract_section(readme, "Performance") + "\n\n" + site_build.extract_section((nife_dir / "tests/README.md").read_text(encoding="utf-8"), "Benchmarks")
     perf_text = article_text((SITE / "docs/performance.html").read_text(encoding="utf-8"))
     for token in PERF_TOKENS:
         expect(token in perf_text, f"performance page: missing {token}")
     expect("tests/bench.py" in perf_text, "performance page: bench.py reference missing")
+    verify_markdown_coverage(perf_source, perf_text, "docs/performance.html (README/tests benchmarks)")
 
     catalog_raw = (SITE / "docs/reference/catalog.html").read_text(encoding="utf-8")
     catalog_text = article_text(catalog_raw)
@@ -609,12 +844,13 @@ def check_workflow_and_repo() -> None:
     workflow_path = ROOT / ".github" / "workflows" / "pages.yml"
     if expect(workflow_path.is_file(), "workflow: .github/workflows/pages.yml missing"):
         workflow = workflow_path.read_text(encoding="utf-8")
-        for token in ("configure-pages", "upload-pages-artifact", "deploy-pages", "pages: write", "id-token: write", "contents: read", "workflow_dispatch", "main", "concurrency", "path: site", "DauphinDM/nife", "--nife-dir"):
+        for token in ("configure-pages", "upload-pages-artifact", "deploy-pages", "pages: write", "id-token: write", "contents: read", "workflow_dispatch", "main", "concurrency", "path: site", "DauphinDM/nife", "ref: main", "--nife-dir", "--online"):
             expect(token in workflow, f"workflow: expected token missing: {token}")
+        expect("ref: development" not in workflow, "workflow: must pin stable Nife main, not development")
     readme_path = ROOT / "README.md"
     if expect(readme_path.is_file(), "repo: README.md missing"):
         text = readme_path.read_text(encoding="utf-8")
-        for token in ("python3 build.py", "python3 check.py", "python3 -m http.server -d site 8000", "--nife-dir", "Settings", "GitHub Actions", "site/"):
+        for token in ("python3 build.py", "python3 check.py", "python3 -m http.server -d site 8000", "--nife-dir", "--output", "--online", "Nife `main`", "Settings", "GitHub Actions", "site/"):
             expect(token in text, f"README: expected guidance missing: {token}")
 
 
@@ -636,28 +872,117 @@ def site_digest(site: Path) -> tuple[str, dict[str, str]]:
 
 def check_deterministic_rebuild(nife_dir: Path) -> None:
     before_hash, before_manifest = site_digest(SITE)
-    result = subprocess.run(
-        [sys.executable, str(ROOT / "build.py"), "--nife-dir", str(nife_dir)],
-        cwd=str(ROOT),
-        capture_output=True,
-        text=True,
-    )
-    if not expect(result.returncode == 0, f"rebuild: build.py failed ({result.returncode}): {result.stderr.strip()}"):
+    with tempfile.TemporaryDirectory(prefix="nife-site-rebuild-") as temp_root:
+        rebuilt_site = Path(temp_root) / "site"
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "build.py"), "--nife-dir", str(nife_dir), "--output", str(rebuilt_site)],
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+        )
+        if not expect(result.returncode == 0, f"rebuild: build.py to temporary output failed ({result.returncode}): {result.stderr.strip()}"):
+            return
+        rebuilt_hash, rebuilt_manifest = site_digest(rebuilt_site)
+    unchanged_hash, _ = site_digest(SITE)
+    expect(unchanged_hash == before_hash, "rebuild: deterministic check mutated the committed site/ directory")
+    expect(rebuilt_hash == before_hash, f"rebuild: committed site differs from a fresh rebuild (committed {before_hash[:12]}, rebuilt {rebuilt_hash[:12]})")
+    if before_manifest != rebuilt_manifest:
+        changed = sorted(set(before_manifest) ^ set(rebuilt_manifest))
+        changed += sorted(key for key in set(before_manifest) & set(rebuilt_manifest) if before_manifest[key] != rebuilt_manifest[key])
+        expect(False, f"rebuild: drifted files: {changed[:12]}")
+
+
+def http_request(url: str, method: str = "GET", token: str | None = None, accept: str | None = None) -> tuple[int, str, bytes]:
+    headers = {"User-Agent": "nife-website-check"}
+    if accept:
+        headers["Accept"] = accept
+    if token and url.startswith("https://api.github.com/"):
+        headers["Authorization"] = f"Bearer {token}"
+    request = Request(url, method=method, headers=headers)
+    with urlopen(request, timeout=25) as response:
+        return response.status, response.geturl(), response.read()
+
+
+def check_release_online(version: str) -> None:
+    if not version:
+        expect(False, "online: cannot validate release assets without a landing version")
         return
-    after_hash, after_manifest = site_digest(SITE)
-    expect(after_hash == before_hash, f"rebuild: output is not byte-deterministic (before {before_hash[:12]}, after {after_hash[:12]})")
-    if before_manifest != after_manifest:
-        changed = sorted(set(before_manifest) ^ set(after_manifest))
-        changed += sorted(key for key in set(before_manifest) & set(after_manifest) if before_manifest[key] != after_manifest[key])
-        expect(False, f"rebuild: changed files after rebuild: {changed[:12]}")
+    tag = f"v{version}"
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    api_url = f"{RELEASE_API}/tags/{tag}"
+    try:
+        status, _, body = http_request(api_url, token=token, accept="application/vnd.github+json")
+    except HTTPError as error:
+        if error.code == 404:
+            expect(False, f"online: GitHub release {tag} not found; v{version} is not published as a stable release (unreleased versions must not be advertised)")
+        else:
+            detail = ""
+            try:
+                detail = error.read().decode("utf-8", "replace")[:200]
+            except Exception:
+                detail = ""
+            expect(False, f"online: GitHub API returned HTTP {error.code} for {tag}: {detail or error.reason}")
+        return
+    except (URLError, TimeoutError, OSError) as error:
+        expect(False, f"online: cannot reach GitHub API for {tag}: {error}")
+        return
+    if not expect(status == 200, f"online: GitHub API returned HTTP {status} for {tag}"):
+        return
+    try:
+        release = json.loads(body.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+        expect(False, f"online: invalid GitHub API response for {tag}: {error}")
+        return
+    expect(isinstance(release, dict), f"online: unexpected release payload for {tag}")
+    if not isinstance(release, dict):
+        return
+    expect(release.get("tag_name") == tag, f"online: release tag mismatch: {release.get('tag_name')!r} != {tag!r}")
+    expect(release.get("draft") is False, f"online: GitHub release {tag} is still a draft")
+    expect(release.get("prerelease") is False, f"online: GitHub release {tag} is marked prerelease, not stable")
+    expect(bool(release.get("published_at")), f"online: GitHub release {tag} has no published_at timestamp")
+
+    assets = release.get("assets") if isinstance(release.get("assets"), list) else []
+    assets_by_name = {asset.get("name"): asset for asset in assets if isinstance(asset, dict)}
+    for filename in expected_release_assets(version):
+        expected_url = f"{RELEASE_DOWNLOAD_BASE}/{tag}/{filename}"
+        asset = assets_by_name.get(filename)
+        if not expect(asset is not None, f"online: GitHub release {tag} is missing asset {filename}"):
+            continue
+        expect(asset.get("browser_download_url") == expected_url, f"online: asset {filename} has unexpected download URL {asset.get('browser_download_url')!r}")
+        try:
+            status, final_url, _ = http_request(expected_url, method="HEAD", accept="application/octet-stream")
+        except HTTPError as error:
+            expect(False, f"online: download {filename} returned HTTP {error.code}")
+            continue
+        except (URLError, TimeoutError, OSError) as error:
+            expect(False, f"online: cannot reach download {filename}: {error}")
+            continue
+        expect(status in (200, 206), f"online: download {filename} returned HTTP {status}")
+        expect(final_url.startswith("https://"), f"online: download {filename} redirected to non-HTTPS URL {final_url!r}")
+
+    latest_url = f"https://github.com/{GITHUB_REPO}/releases/latest"
+    try:
+        status, final_url, _ = http_request(latest_url, method="HEAD", accept="text/html")
+    except (HTTPError, URLError, TimeoutError, OSError) as error:
+        expect(False, f"online: cannot resolve latest GitHub release: {error}")
+    else:
+        expect(status == 200, f"online: latest release request returned HTTP {status}")
+        expect(
+            final_url.rstrip("/").endswith(f"/releases/tag/{tag}"),
+            f"online: GitHub latest release resolves to {final_url.rsplit('/', 1)[-1]!r}, expected {tag!r}; build from stable Nife main",
+        )
 
 
 def main(argv: list[str] | None = None) -> int:
+    global SITE
     parser = argparse.ArgumentParser(description="Validate the generated Nife website.")
     parser.add_argument("--nife-dir", default=str(DEFAULT_NIFE_DIR), help="Path to a Nife source checkout (default: ../nife).")
+    parser.add_argument("--site", default=str(SITE), help="Generated site directory to validate (default: site/).")
     parser.add_argument("--no-rebuild", action="store_true", help="Skip the deterministic rebuild check.")
     parser.add_argument("--require-source", action="store_true", help="Fail if the Nife source checkout is missing.")
+    parser.add_argument("--online", action="store_true", help="Validate the release tag, download assets and latest-release redirect on GitHub.")
     args = parser.parse_args(argv)
+    SITE = Path(args.site).expanduser().resolve()
     nife_dir = Path(args.nife_dir).expanduser().resolve()
     has_source = (nife_dir / "VERSION").is_file() and (nife_dir / "README.md").is_file() and (nife_dir / "lib" / "catalog.json").is_file()
 
@@ -672,11 +997,14 @@ def main(argv: list[str] | None = None) -> int:
     version = ""
     if "index.html" in scanned:
         version = check_landing(scanned)
-    check_docs_ux(scanned)
+    check_docs_ux(scanned, version)
     check_links(scanned)
     check_no_external_assets(scanned)
     check_search_index(scanned)
     check_workflow_and_repo()
+
+    if args.online:
+        check_release_online(version)
 
     if has_source:
         check_source_sections(nife_dir, version)
@@ -695,8 +1023,16 @@ def main(argv: list[str] | None = None) -> int:
         if len(errors) > 80:
             print(f"  ... and {len(errors) - 80} more")
         return 1
-    source_note = f"Nife {version} source coverage + deterministic rebuild" if has_source else "standalone site checks"
-    print(f"PASS: {passed} checks passed — {source_note}.")
+    summary_parts: list[str] = []
+    if has_source:
+        summary_parts.append(f"Nife {version} source coverage")
+        if not args.no_rebuild:
+            summary_parts.append("deterministic rebuild")
+    else:
+        summary_parts.append("standalone site checks")
+    if args.online:
+        summary_parts.append(f"GitHub release v{version} assets verified online")
+    print(f"PASS: {passed} checks passed — " + "; ".join(summary_parts) + ".")
     return 0
 
 
