@@ -14,6 +14,11 @@
   var siteHeader = document.querySelector(".site-header");
   var docsToc = document.querySelector(".docs-toc");
   var mobileToc = document.querySelector(".toc-mobile");
+  var docsLayout = document.querySelector(".docs-layout");
+  var docsFooter = document.querySelector(".docs-footer");
+  var docsMain = document.querySelector(".docs-main");
+  var docsShell = document.querySelector(".docs-shell");
+  var tocClearanceFrame = 0;
   var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".toc-link"));
   var tocTargets = [];
   var seenIds = {};
@@ -51,6 +56,29 @@
 
   function isDisplayed(element) {
     return !!element && window.getComputedStyle(element).display !== "none";
+  }
+
+  function updateTocClearance() {
+    tocClearanceFrame = 0;
+    if (!docsToc || !docsLayout || !docsFooter || !docsMain || !docsShell) {
+      return;
+    }
+    var layoutRect = docsLayout.getBoundingClientRect();
+    var footerRect = docsFooter.getBoundingClientRect();
+    var gap = footerRect.top - layoutRect.bottom;
+    var mainPadding = parseFloat(window.getComputedStyle(docsMain).paddingBottom) || 0;
+    var shellPadding = parseFloat(window.getComputedStyle(docsShell).paddingBottom) || 0;
+    var clearance = gap + footerRect.height + mainPadding + shellPadding;
+    if (!isFinite(clearance) || clearance < 0) {
+      clearance = 0;
+    }
+    document.documentElement.style.setProperty("--toc-footer-clearance", clearance.toFixed(2) + "px");
+  }
+
+  function requestTocClearanceUpdate() {
+    if (!tocClearanceFrame) {
+      tocClearanceFrame = window.requestAnimationFrame(updateTocClearance);
+    }
   }
 
   function tocRoot() {
@@ -188,10 +216,26 @@
   }
 
   window.addEventListener("scroll", requestScrollUpdate, { passive: true });
-  window.addEventListener("resize", requestScrollUpdate);
+  window.addEventListener("resize", function () {
+    requestScrollUpdate();
+    requestTocClearanceUpdate();
+  });
   window.addEventListener("hashchange", syncHashTarget);
-  window.addEventListener("load", requestScrollUpdate);
-  window.addEventListener("pageshow", requestScrollUpdate);
+  window.addEventListener("load", function () {
+    requestScrollUpdate();
+    requestTocClearanceUpdate();
+  });
+  window.addEventListener("pageshow", function () {
+    requestScrollUpdate();
+    requestTocClearanceUpdate();
+  });
+  if (typeof ResizeObserver === "function" && docsFooter) {
+    new ResizeObserver(requestTocClearanceUpdate).observe(docsFooter);
+  }
+  if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === "function") {
+    document.fonts.ready.then(requestTocClearanceUpdate);
+  }
+  updateTocClearance();
   syncHashTarget();
   landInitialHashTarget();
 

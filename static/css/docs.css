@@ -485,8 +485,8 @@
 .toc-sticky {
   position: sticky;
   top: calc(var(--header-space) + 22px);
-  /* Reserve the docs footer so a tall outline stays at its top offset at page end. */
-  max-height: calc(100vh - var(--header-space) - 185px);
+  /* docs.js measures the real footer band so tall outlines stay at their top offset. */
+  max-height: calc(100vh - var(--header-space) - 22px - var(--toc-footer-clearance, 164px));
   padding-left: 18px;
   overflow-y: auto;
   border-left: 1px solid var(--doc-line);
@@ -2114,15 +2114,8 @@
   line-height: 1;
 }
 
-/* Responsive */
-@media (min-width: 1181px) and (max-width: 1216px) {
-  .toc-sticky {
-    /* The docs footer wraps to two lines here, so reserve its taller band. */
-    max-height: calc(100vh - var(--header-space) - 207px);
-  }
-}
-
-@media (max-width: 1180px) {
+/* Responsive: narrow viewports and short desktop heights use the mobile outline. */
+@media (max-width: 1180px), (max-height: 520px) {
   .docs-layout {
     grid-template-columns: minmax(0, 1fr);
   }

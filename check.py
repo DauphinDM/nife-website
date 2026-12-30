@@ -923,19 +923,33 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
     expect(".doc-note" in docs_css and ".prose a.doc-index-row" in docs_css and ".prose .module-entry" in docs_css, "docs css: editorial docs components missing")
     expect("scroll-padding-top" in base_css, "docs css: global anchor scroll offset missing")
     expect("scroll-margin-top" not in docs_css, "docs css: docs targets duplicate the global anchor scroll offset")
-    expect(re.search(r"\.docs-toc\s*\{[^{}]*align-self:\s*stretch", docs_css) is not None, "docs css: desktop TOC grid column must stretch so the sticky outline can travel")
-    toc_sticky_rule = re.search(r"\.toc-sticky\s*\{([^{}]*)\}", docs_css)
+    docs_css_rules = re.sub(r"/\*[\s\S]*?\*/", "", docs_css)
+    docs_toc_rule = re.search(r"\.docs-toc\s*\{([^{}]*)\}", docs_css_rules)
+    docs_toc_css = docs_toc_rule.group(1) if docs_toc_rule else ""
+    expect(re.search(r"^[ \t]*align-self:\s*stretch\s*;", docs_toc_css, re.M) is not None, "docs css: desktop TOC grid column must stretch so the sticky outline can travel")
+    toc_sticky_rule = re.search(r"\.toc-sticky\s*\{([^{}]*)\}", docs_css_rules)
     toc_sticky_css = toc_sticky_rule.group(1) if toc_sticky_rule else ""
-    for token in ("position: sticky", "top:", "max-height:", "overflow-y: auto"):
-        expect(token in toc_sticky_css, f"docs css: sticky TOC rule missing {token}")
-    narrow_toc = re.search(r"@media\s*\(max-width:\s*1180px\)\s*\{([\s\S]*?)\n\}", docs_css)
-    expect(narrow_toc is not None, "docs css: 1180px desktop TOC breakpoint missing")
-    if narrow_toc is not None:
-        expect(re.search(r"\.docs-toc\s*\{[^{}]*display:\s*none", narrow_toc.group(1)) is not None, "docs css: desktop TOC must hide at 1180px")
-        expect(re.search(r"\.toc-mobile\s*\{[^{}]*display:\s*block", narrow_toc.group(1)) is not None, "docs css: mobile TOC must show at 1180px")
+    expect(re.search(r"^[ \t]*position:\s*sticky\s*;", toc_sticky_css, re.M) is not None, "docs css: sticky TOC position declaration missing")
+    expect(re.search(r"^[ \t]*top:\s*calc\(\s*var\(--header-space\)\s*\+\s*22px\s*\)\s*;", toc_sticky_css, re.M) is not None, "docs css: sticky TOC top offset must use --header-space + 22px")
+    max_height = re.search(r"^[ \t]*max-height:\s*([^;]+);", toc_sticky_css, re.M)
+    max_height_expr = max_height.group(1) if max_height else ""
+    expect("calc(" in max_height_expr and "100vh" in max_height_expr and "var(--header-space)" in max_height_expr and re.search(r"var\(--toc-footer-clearance\s*,\s*\d+px\)", max_height_expr) is not None, "docs css: sticky TOC max-height must subtract --header-space and a measured --toc-footer-clearance")
+    expect(re.search(r"^[ \t]*overflow-y:\s*auto\s*;", toc_sticky_css, re.M) is not None, "docs css: sticky TOC internal scroll declaration missing")
+    mobile_toc = re.search(r"@media\s*\(max-width:\s*1180px\)\s*,\s*\(max-height:\s*(\d+)px\)\s*\{([\s\S]*?)\n\}", docs_css_rules)
+    expect(mobile_toc is not None, "docs css: narrow/short-height mobile TOC media query missing")
+    if mobile_toc is not None:
+        toc_height_limit = int(mobile_toc.group(1))
+        mobile_toc_css = mobile_toc.group(2)
+        expect(toc_height_limit >= 300, f"docs css: short-height mobile TOC threshold must cover 300px viewports, found {toc_height_limit}px")
+        expect(re.search(r"\.docs-layout\s*\{[^{}]*grid-template-columns:\s*minmax\(0,\s*1fr\)", mobile_toc_css) is not None, "docs css: narrow/short layout must collapse to one column")
+        expect(re.search(r"\.docs-toc\s*\{[^{}]*display:\s*none", mobile_toc_css) is not None, "docs css: desktop TOC must hide at 1180px or short heights")
+        expect(re.search(r"\.toc-mobile\s*\{[^{}]*display:\s*block", mobile_toc_css) is not None, "docs css: mobile TOC must show at 1180px or short heights")
     expect(bool(docs_js), "docs js: missing docs.js")
     for token in ("scrollPaddingTop", "scrollHeight", "atScrollEnd", "aria-current", '"location"', "getClientRects", "defaultPrevented", "metaKey", "ctrlKey", "shiftKey", "altKey", "button !== 0"):
         expect(token in docs_js, f"docs js: TOC scrollspy missing {token}")
+    expect(re.search(r"function\s+updateTocClearance[\s\S]*?docsFooter\.getBoundingClientRect\(\)[\s\S]*?setProperty\(\s*\"--toc-footer-clearance\"", docs_js) is not None, "docs js: TOC footer clearance must be measured from .docs-footer and stored in --toc-footer-clearance")
+    for token in ("ResizeObserver", "document.fonts", "requestTocClearanceUpdate"):
+        expect(token in docs_js, f"docs js: TOC clearance refresh missing {token}")
     expect(re.search(r"filterCatalog\s*=\s*function[\s\S]*?requestScrollUpdate\(\);", docs_js) is not None, "docs js: catalog filter does not refresh scrollspy")
     for rel in REQUIRED_DOCS_PAGES:
         if not expect(rel in scanned, f"docs: missing page {rel}"):
