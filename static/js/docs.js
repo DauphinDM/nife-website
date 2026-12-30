@@ -305,7 +305,13 @@
   }
 
   function markInitialHashScrollbarScroll(event) {
-    if (initialHash && event.clientX >= document.documentElement.clientWidth) {
+    if (!initialHash) {
+      return;
+    }
+    var root = document.documentElement;
+    var scrollbarWidth = window.innerWidth - root.clientWidth;
+    var edgeWidth = scrollbarWidth > 0 ? scrollbarWidth : 16;
+    if (event.clientX >= window.innerWidth - edgeWidth) {
       initialHashUserScrolled = true;
     }
   }

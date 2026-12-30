@@ -3259,7 +3259,9 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
         and re.search(r"initialHashUserScrolled\s*=\s*true\b", key_scroll_body) is not None
         and all(token in key_scroll_body for token in ('"ArrowDown"', '"ArrowUp"', '"PageDown"', '"PageUp"', '"Home"', '"End"'))
         and re.search(r"initialHashUserScrolled\s*=\s*true\b", scrollbar_scroll_body) is not None
-        and re.search(r"clientX\s*>=\s*document\.documentElement\.clientWidth", scrollbar_scroll_body) is not None
+        and re.search(r"scrollbarWidth\s*=\s*window\.innerWidth\s*-\s*root\.clientWidth", scrollbar_scroll_body) is not None
+        and re.search(r"edgeWidth\s*=\s*scrollbarWidth\s*>\s*0\s*\?\s*scrollbarWidth\s*:\s*16", scrollbar_scroll_body) is not None
+        and re.search(r"event\.clientX\s*>=\s*window\.innerWidth\s*-\s*edgeWidth", scrollbar_scroll_body) is not None
         and re.search(r"addEventListener\(\s*\"wheel\"\s*,\s*markInitialHashUserScroll", docs_js) is not None
         and re.search(r"addEventListener\(\s*\"touchstart\"\s*,\s*markInitialHashUserScroll", docs_js) is not None
         and re.search(r"addEventListener\(\s*\"touchmove\"\s*,\s*markInitialHashUserScroll", docs_js) is not None
