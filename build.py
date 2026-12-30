@@ -15,6 +15,7 @@ import tempfile
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote
+from xml.sax.saxutils import escape as xml_escape
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_NIFE_DIR = ROOT.parent / "nife"
@@ -22,6 +23,9 @@ OUT_DIR = ROOT / "site"
 TEMPLATES_DIR = ROOT / "templates"
 STATIC_DIR = ROOT / "static"
 SITE_NAME = "Nife"
+SITE_BASE_URL = "https://dauphindm.github.io/nife-website/"
+SITE_SITEMAP_URL = SITE_BASE_URL + "sitemap.xml"
+SOCIAL_IMAGE_URL = SITE_BASE_URL + "assets/img/screenshots/landscape.png"
 GITHUB = "https://github.com/DauphinDM/nife"
 BRANCH = "development"
 INSTALL_MANAGER = "https://github.com/DauphinDM/nife-installation-manager"
@@ -1921,6 +1925,7 @@ def render_docs_pages() -> list[tuple[dict, str, str]]:
             "SIDEBAR": sidebar_html,
             "SOURCES_ANCHOR": esc_attr(root + "docs/index.html#sources"),
         }
+        values.update(metadata_values(page["path"], f"{page['title']} | Nife Docs", page["description"], "article"))
         html_text = fill_template(template, values)
         leftovers = sorted(set(re.findall(r"\{\{[A-Z0-9_]+\}\}", html_text)))
         if leftovers:
@@ -1934,6 +1939,44 @@ def fill_template(template: str, values: dict[str, str]) -> str:
     for key, value in values.items():
         result = result.replace("{{" + key + "}}", str(value))
     return result
+
+
+def site_page_url(site_path: str) -> str:
+    if site_path == "index.html":
+        return SITE_BASE_URL
+    return SITE_BASE_URL + site_path.lstrip("/")
+
+
+def metadata_values(site_path: str, title: str, description: str, og_type: str) -> dict[str, str]:
+    canonical = site_page_url(site_path)
+    return {
+        "CANONICAL_URL": esc_attr(canonical),
+        "OG_TITLE": esc_attr(title),
+        "OG_DESCRIPTION": esc_attr(description),
+        "OG_TYPE": esc_attr(og_type),
+        "OG_SITE_NAME": esc_attr(SITE_NAME),
+        "OG_URL": esc_attr(canonical),
+        "OG_IMAGE": esc_attr(SOCIAL_IMAGE_URL),
+        "TWITTER_CARD": "summary_large_image",
+        "TWITTER_TITLE": esc_attr(title),
+        "TWITTER_DESCRIPTION": esc_attr(description),
+        "TWITTER_IMAGE": esc_attr(SOCIAL_IMAGE_URL),
+    }
+
+
+def build_sitemap_xml(site_paths: list[str]) -> str:
+    lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ]
+    for url in sorted(site_page_url(path) for path in site_paths):
+        lines.extend(("  <url>", f"    <loc>{xml_escape(url)}</loc>", "  </url>"))
+    lines.append("</urlset>")
+    return "\n".join(lines) + "\n"
+
+
+def build_robots_txt() -> str:
+    return f"User-agent: *\nAllow: /\n\nSitemap: {SITE_SITEMAP_URL}\n"
 
 
 def build_search_index(rendered_pages: list[tuple[dict, str, str]]) -> list[dict]:
@@ -2022,6 +2065,7 @@ def build_marketing_pages_html(nife_dir: Path) -> dict[str, str]:
         page_values["PAGE_ID"] = page_id
         page_values["PAGE_TITLE"] = esc(title)
         page_values["PAGE_DESCRIPTION"] = esc_attr(description)
+        page_values.update(metadata_values(filename, title, description, "website"))
         body_html = fill_template(body_template, page_values)
         leftovers = sorted(set(re.findall(r"\{\{[A-Z0-9_]+\}\}", body_html)))
         if leftovers:
@@ -2140,6 +2184,9 @@ def build(nife_dir: Path, output_dir: Path | None = None) -> int:
         for page, html_text, _ in rendered:
             write_site_file(staging, page["path"], html_text)
         write_site_file(staging, "assets/search-index.json", json.dumps(search_index, ensure_ascii=False, separators=(",", ":")) + "\n")
+        public_paths = list(marketing_pages) + [page["path"] for page, _, _ in rendered]
+        write_site_file(staging, "sitemap.xml", build_sitemap_xml(public_paths))
+        write_site_file(staging, "robots.txt", build_robots_txt())
         replace_directory(staging, out_dir)
     except BaseException:
         if staging.exists():

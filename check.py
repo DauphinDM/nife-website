@@ -12,6 +12,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import xml.etree.ElementTree as ET
 from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
@@ -28,6 +29,10 @@ GITHUB_REPO = "DauphinDM/nife"
 RELEASE_API = f"https://api.github.com/repos/{GITHUB_REPO}/releases"
 RELEASE_TAG_BASE = f"https://github.com/{GITHUB_REPO}/releases/tag"
 RELEASE_DOWNLOAD_BASE = f"https://github.com/{GITHUB_REPO}/releases/download"
+SITE_BASE_URL = "https://dauphindm.github.io/nife-website/"
+SITEMAP_URL = SITE_BASE_URL + "sitemap.xml"
+SOCIAL_IMAGE_URL = SITE_BASE_URL + "assets/img/screenshots/landscape.png"
+SITEMAP_NAMESPACE = "http://www.sitemaps.org/schemas/sitemap/0.9"
 
 REQUIRED_DOCS_PAGES = [
     "docs/index.html",
@@ -352,6 +357,10 @@ class PageScanner(HTMLParser):
         self.links: list[tuple[str, str, str]] = []
         self.scripts: list[tuple[str | None, bool]] = []
         self.stylesheets: list[str] = []
+        self.canonical: list[str] = []
+        self.meta: dict[str, list[str]] = {}
+        self.title_parts: list[str] = []
+        self.in_title = False
         self.script_depth = 0
         self.inline_script = False
         self._current_script_src: str | None = None
@@ -360,7 +369,9 @@ class PageScanner(HTMLParser):
         attributes = {name.lower(): value or "" for name, value in attrs}
         if "id" in attributes:
             self.ids.append(attributes["id"])
-        if "href" in attributes:
+        if tag == "link" and attributes.get("rel", "").strip().lower() == "canonical":
+            self.canonical.append(attributes.get("href", ""))
+        elif "href" in attributes:
             self.links.append((tag, "href", attributes["href"]))
         if "src" in attributes:
             self.links.append((tag, "src", attributes["src"]))
@@ -369,6 +380,12 @@ class PageScanner(HTMLParser):
                 candidate = candidate.strip().split(" ")[0]
                 if candidate:
                     self.links.append((tag, "srcset", candidate))
+        if tag == "meta":
+            key = (attributes.get("property") or attributes.get("name") or "").lower()
+            if key:
+                self.meta.setdefault(key, []).append(attributes.get("content", ""))
+        if tag == "title":
+            self.in_title = True
         if tag == "script":
             self.script_depth += 1
             self._current_script_src = attributes.get("src") or None
@@ -384,10 +401,14 @@ class PageScanner(HTMLParser):
             self.script_depth = max(0, self.script_depth - 1)
 
     def handle_endtag(self, tag: str) -> None:
+        if tag == "title":
+            self.in_title = False
         if tag == "script":
             self.script_depth = max(0, self.script_depth - 1)
 
     def handle_data(self, data: str) -> None:
+        if self.in_title:
+            self.title_parts.append(data)
         if self.script_depth and not self._current_script_src and data.strip():
             self.inline_script = True
 
@@ -406,6 +427,9 @@ def scan_pages() -> dict[str, dict]:
             "links": scanner.links,
             "scripts": scanner.scripts,
             "stylesheets": scanner.stylesheets,
+            "canonical": scanner.canonical,
+            "meta": scanner.meta,
+            "title": "".join(scanner.title_parts).strip(),
             "inline_script": scanner.inline_script,
         }
     return scanned
@@ -508,6 +532,76 @@ MARKETING_PAGES = [
     "examples.html",
     "download.html",
 ]
+
+
+def canonical_site_url(rel: str) -> str:
+    return SITE_BASE_URL if rel == "index.html" else SITE_BASE_URL + rel
+
+
+def check_discovery_metadata(scanned: dict[str, dict]) -> None:
+    robots_path = SITE / "robots.txt"
+    if expect(robots_path.is_file(), "discovery: robots.txt missing"):
+        robots = robots_path.read_text(encoding="utf-8")
+        lines = [line.strip() for line in robots.splitlines() if line.strip()]
+        expect("User-agent: *" in lines, "discovery: robots.txt must allow all user agents")
+        expect("Allow: /" in lines, "discovery: robots.txt must allow crawling with Allow: /")
+        disallow = [line.split(":", 1)[1].strip() for line in lines if line.lower().startswith("disallow:")]
+        expect(all(rule == "" for rule in disallow), f"discovery: robots.txt blocks crawling: {disallow}")
+        expect(f"Sitemap: {SITEMAP_URL}" in lines, f"discovery: robots.txt missing Sitemap: {SITEMAP_URL}")
+
+    sitemap_path = SITE / "sitemap.xml"
+    if expect(sitemap_path.is_file(), "discovery: sitemap.xml missing"):
+        try:
+            root = ET.parse(sitemap_path).getroot()
+        except (ET.ParseError, OSError) as error:
+            expect(False, f"discovery: sitemap.xml is not valid XML: {error}")
+        else:
+            ns = f"{{{SITEMAP_NAMESPACE}}}"
+            expect(root.tag == ns + "urlset", f"discovery: sitemap root must be urlset, found {root.tag}")
+            expect(all(child.tag == ns + "url" for child in list(root)), "discovery: sitemap.xml contains unexpected elements")
+            urls: list[str] = []
+            for entry in root.findall(ns + "url"):
+                loc = entry.find(ns + "loc")
+                if expect(loc is not None and bool(loc.text and loc.text.strip()), "discovery: sitemap url entry missing loc"):
+                    urls.append(loc.text.strip())
+            expected_urls = sorted(canonical_site_url(rel) for rel in MARKETING_PAGES + REQUIRED_DOCS_PAGES)
+            expect(len(urls) == 29, f"discovery: sitemap must list exactly 29 page URLs, found {len(urls)}")
+            expect(urls == sorted(urls), "discovery: sitemap URLs are not sorted deterministically")
+            expect(len(urls) == len(set(urls)), "discovery: sitemap contains duplicate URLs")
+            expect(all(url.startswith(SITE_BASE_URL) for url in urls), f"discovery: sitemap URLs must start with {SITE_BASE_URL}")
+            missing = sorted(set(expected_urls) - set(urls))
+            extra = sorted(set(urls) - set(expected_urls))
+            expect(not missing, f"discovery: sitemap missing page URLs: {missing}")
+            expect(not extra, f"discovery: sitemap has unexpected page URLs: {extra}")
+            expect(urls == expected_urls, "discovery: sitemap URLs do not match the sorted public page list")
+
+    share_image_path = SITE / SOCIAL_IMAGE_URL.removeprefix(SITE_BASE_URL)
+    expect(
+        SOCIAL_IMAGE_URL.startswith(SITE_BASE_URL) and share_image_path.is_file() and share_image_path.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"),
+        f"discovery: share image missing or invalid at {SOCIAL_IMAGE_URL}",
+    )
+    for rel in MARKETING_PAGES + REQUIRED_DOCS_PAGES:
+        if not expect(rel in scanned, f"discovery: missing page {rel}"):
+            continue
+        page = scanned[rel]
+        meta = page["meta"]
+        canonical = canonical_site_url(rel)
+        og_type = "website" if rel in MARKETING_PAGES else "article"
+        expect(page["canonical"] == [canonical], f"{rel}: canonical link must be {canonical}")
+        expect(bool(page["title"]), f"{rel}: title missing for sharing metadata")
+        descriptions = meta.get("description", [])
+        description = descriptions[0] if len(descriptions) == 1 else ""
+        expect(len(descriptions) == 1 and bool(description), f"{rel}: single meta description missing")
+        expect(meta.get("og:title") == [page["title"]], f"{rel}: og:title does not match title")
+        expect(meta.get("og:description") == [description], f"{rel}: og:description does not match description")
+        expect(meta.get("og:type") == [og_type], f"{rel}: og:type must be {og_type}")
+        expect(meta.get("og:site_name") == ["Nife"], f"{rel}: og:site_name must be Nife")
+        expect(meta.get("og:url") == [canonical], f"{rel}: og:url must match canonical {canonical}")
+        expect(meta.get("og:image") == [SOCIAL_IMAGE_URL], f"{rel}: og:image must be {SOCIAL_IMAGE_URL}")
+        expect(meta.get("twitter:card") == ["summary_large_image"], f"{rel}: twitter:card must be summary_large_image")
+        expect(meta.get("twitter:title") == [page["title"]], f"{rel}: twitter:title does not match title")
+        expect(meta.get("twitter:description") == [description], f"{rel}: twitter:description does not match description")
+        expect(meta.get("twitter:image") == [SOCIAL_IMAGE_URL], f"{rel}: twitter:image must be {SOCIAL_IMAGE_URL}")
 
 
 def check_marketing_pages(scanned: dict[str, dict]) -> str:
@@ -1175,6 +1269,7 @@ def main(argv: list[str] | None = None) -> int:
     if "index.html" in scanned:
         version = check_marketing_pages(scanned)
     check_docs_ux(scanned, version)
+    check_discovery_metadata(scanned)
     check_links(scanned)
     check_no_external_assets(scanned)
     check_search_index(scanned)

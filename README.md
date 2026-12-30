@@ -14,7 +14,7 @@ python3 -m http.server -d site 8000
 
 Open `http://localhost:8000/` for the short home page, `/download.html` for platform-aware downloads, `/language.html`, `/libraries.html`, `/performance.html`, `/examples.html` for the split overview pages, and `/docs/` for the docs home.
 
-No external CDN, fonts, scripts or services are used. Familjen Grotesk and IBM Plex Mono ship as local WOFF2 files with their OFL licenses under `static/fonts/` (copied to `site/assets/fonts/`). The site uses the real Nife logo cropped from the repository lockups (`static/img/nife-logo-{dark,light}.png`) and an icon cropped from the blue mark (`static/favicon.png`). Search runs client-side against `site/assets/search-index.json`.
+No external CDN, fonts, scripts or services are used. Familjen Grotesk and IBM Plex Mono ship as local WOFF2 files with their OFL licenses under `static/fonts/` (copied to `site/assets/fonts/`). The site uses the real Nife logo cropped from the repository lockups (`static/img/nife-logo-{dark,light}.png`) and an icon cropped from the blue mark (`static/favicon.png`). Search runs client-side against `site/assets/search-index.json`. Every page carries canonical, Open Graph and Twitter Card metadata, and `/sitemap.xml` plus `/robots.txt` publish all 29 public pages for crawlers.
 
 ## Rebuild
 
@@ -42,6 +42,8 @@ python3 build.py --nife-dir /path/to/nife --output /tmp/nife-site
 
 It builds into a hidden temporary sibling directory and atomically replaces the output directory only after every file has been copied and generated successfully. If any fallible step fails (missing Nife checkout, missing asset, template error), the existing `site/` output is preserved. If `--nife-dir` does not exist or is missing required files, it exits with a clear error before touching `site/`; the committed `site/` output remains usable on its own. Builds contain no timestamps or random values.
 
+The same staging pass writes deterministic `sitemap.xml` (all 29 public pages as sorted absolute URLs, with `index.html` canonicalized to the site root) and `robots.txt` (allows crawling and points to the absolute sitemap URL). Marketing and docs templates receive `CANONICAL_URL`, `OG_*` and `TWITTER_*` values from `build.py`, with HTML-attribute-escaped titles/descriptions and the self-contained `assets/img/screenshots/landscape.png` share image.
+
 The generated site targets the version read from `<nife-dir>/VERSION`; release links and download filenames follow that value, and every generated page records it in `data-nife-version` and `<meta name="nife-version">` (the build log prints the exact `VERSION` path). The committed `site/` was regenerated from a clean stable Nife `main` archive (`0.9.0`). The GitHub Pages workflow checks out stable Nife `main`, so it only deploys a published stable release; after Nife publishes a release, update `main` and rebuild from that stable checkout.
 
 ## Validate
@@ -56,13 +58,15 @@ python3 check.py
 - download page platform detection (`data-platform-panel` linux/windows/other plus manual `data-platform-select`), all seven exact release links concentrated there, every Linux package, portable Windows ZIP, source archive, Installation Manager promotion, signed repository fingerprint, package-manager commands and Windows/Wine caveats
 - shared `syntax.js` Nife/shell tokenizer applied to every `pre code[class*="language-"]` on marketing pages and docs, with light/dark token palettes
 - version provenance (`data-nife-version`/meta/banner), release tag consistency across marketing pages, bold Nife snippets, screenshots, library groups and performance/parity numbers
+- `robots.txt` allows crawling and names the absolute sitemap URL; `sitemap.xml` parses with stdlib `xml.etree`, lists exactly the 29 sorted canonical page URLs under `https://dauphindm.github.io/nife-website/`, and has no missing, extra or duplicate entries
+- canonical, Open Graph and Twitter Card metadata on every marketing and docs page: absolute canonical/`og:url`, matching `og:title`/`og:description`/`twitter:title`/`twitter:description`, `og:type` (`website` for marketing, `article` for docs), `og:site_name`, `summary_large_image` card and absolute `og:image`/`twitter:image` pointing at the self-contained share screenshot
 - all 23 docs pages, real header logo/favicon, links to split marketing pages and manager, required UX elements (ink capsule header/sidebar, bone reading room, light default theme with docs-only dark toggle), breadcrumb/sidebar/TOC/prev-next state, search combobox/listbox ARIA attributes, mobile drawer inert/focus markers and absence of back-to-top/eyebrow/source-badge chrome
 - every internal `href`/`src` and fragment, unique IDs, no root-absolute URLs
 - full source coverage: every heading, paragraph/list block, table cell, fenced code block and image alt text from the README files, `lib/README.md`, examples, engine, packaging, tests, compiler, changelog, Neat and shader docs must appear in the rendered page text; visible unconsumed Markdown reference definitions/link syntax are rejected
 - all 10 library groups and 48 modules in the catalog, catalog cards and Libraries page; all 5 verified code samples across marketing pages
 - search index JSON shape, fragments, page coverage and script wiring
-- no external scripts/styles/images/CDNs, no inline scripts, no remote CSS URLs/imports, local WOFF2 font bundle and OFL licenses present, logo/favicon PNG signatures checked
-- deterministic rebuild: builds to a temporary `--output` directory, compares file hashes against committed `site/`, and never mutates the committed site
+- no external scripts/styles/images/CDNs, no inline scripts, no remote CSS URLs/imports, local WOFF2 font bundle and OFL licenses present, logo/favicon PNG signatures checked; canonical/OG/Twitter metadata links are allowed while external loaded resources are still rejected
+- deterministic rebuild: builds to a temporary `--output` directory, compares file hashes against committed `site/` (including `sitemap.xml` and `robots.txt`), and never mutates the committed site
 
 Options:
 
@@ -83,10 +87,10 @@ Without a sibling Nife checkout, the structural/link/search/landing checks still
 ```text
 build.py                  stdlib-only static site generator
 check.py                  validation and deterministic rebuild check
-templates/site_shell.html shared marketing head, real-logo capsule header, footer and Nife wordmark
+templates/site_shell.html shared marketing head with canonical/OG/Twitter metadata, real-logo capsule header, footer and Nife wordmark
 templates/landing.html    home body: hero, brief, Installation Manager promo, explore directory
 templates/pages/          split marketing bodies: language, libraries, performance, examples, download
-templates/docs_page.html  docs page shell: header, logo, sidebar, TOC, search, pagination
+templates/docs_page.html  docs page shell with canonical/OG/Twitter metadata: header, logo, sidebar, TOC, search, pagination
 templates/icons.html      inline SVG icon sprite (real logo is served as PNG, no fabricated mark)
 static/css/base.css       Cobalt Night tokens, shared docs buttons/code blocks/focus states
 static/css/landing.css    shared marketing rooms, hero specimens, responsive layout and motion
@@ -100,7 +104,7 @@ static/js/theme.js        docs early light/dark restore before first paint (ligh
 static/js/site.js         docs theme toggle, mobile nav, copy-code buttons
 static/js/docs.js         docs search, scrollspy, catalog filter (syntax moved to syntax.js)
 static/favicon.png        favicon cropped from the real blue Nife mark
-site/                     committed deployable output
+site/                     committed deployable output, including sitemap.xml and robots.txt
 .github/workflows/pages.yml  GitHub Pages build + deploy workflow
 plans/website.md          implementation plan and evidence
 ```
@@ -113,7 +117,8 @@ plans/website.md          implementation plan and evidence
 - **Reference and catalog**: `lib/catalog.json` drives a filterable library catalog with group anchors and `using` directives, plus the 10 editorial library rows on the Libraries page.
 - **Marketing pages and platform-aware downloads**: `site_shell.html` plus five focused body templates render six top-level pages from one shared shell. `landing.js` detects Windows/Linux/other from the browser, exposes hidden platform panels and manual selector buttons, and keeps all seven download assets on `download.html`. The Installation Manager is promoted on the home hero, home promo band, download hero, all platform panels and the install section.
 - **Search index**: each docs page is split at `h2`/`h3`/`h4` boundaries into `site/assets/search-index.json` entries with page, section, title, headings, URL and full text.
-- **Atomic output**: generation and asset copying happen in a staging directory beside the target; the target is replaced only after the complete build succeeds, and `--output` supports temp-directory verification.
+- **Discovery and sharing metadata**: every marketing and docs head gets canonical, Open Graph and Twitter Card tags from `build.py` using absolute `https://dauphindm.github.io/nife-website/` URLs, escaped titles/descriptions, `og:type` of `website` or `article`, and the self-contained `assets/img/screenshots/landscape.png` share image. `sitemap.xml` lists all 29 public pages in sorted order (`index.html` as the site root URL) and `robots.txt` allows crawling and references the sitemap, with no timestamps or random values.
+- **Atomic output**: generation and asset copying happen in a staging directory beside the target; the target is replaced only after the complete build succeeds, and `--output` supports temp-directory verification. `sitemap.xml` and `robots.txt` are written in the same staging pass.
 - **Verified code**: landing Nife snippets are extracted from the README and `lib/README.md` at build time rather than typed by hand.
 
 ### Content sources
