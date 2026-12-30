@@ -62,7 +62,7 @@
   --shadow-md: 0 18px 42px rgba(0, 0, 0, 0.2);
   --shadow-lg: var(--shadow-dialog);
 
-  /* Page defaults: warm bone daylight */
+  /* Shared defaults: docs.css pins the fixed Cobalt Night ink palette. */
   color-scheme: light;
   --bg: var(--bone);
   --bg-alt: var(--bone-deep);
@@ -98,33 +98,6 @@
   --tok-type: var(--blue-light);
   --tok-op: rgba(244, 240, 230, 0.76);
   --header-bg: rgba(14, 14, 17, 0.86);
-}
-
-html[data-theme="light"] {
-  color-scheme: light;
-}
-
-html[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: var(--ink);
-  --bg-alt: var(--ink-soft);
-  --surface: var(--ink-soft);
-  --surface-2: rgba(244, 240, 230, 0.06);
-  --surface-3: rgba(244, 240, 230, 0.1);
-  --border: var(--line-dark);
-  --border-strong: rgba(244, 240, 230, 0.32);
-  --text: var(--bone);
-  --text-soft: rgba(244, 240, 230, 0.88);
-  --muted: var(--muted-dark);
-  --faint: rgba(244, 240, 230, 0.46);
-  --accent: var(--blue-light);
-  --accent-bright: var(--blue-light);
-  --accent-deep: var(--bone);
-  --accent-soft: rgba(139, 155, 255, 0.14);
-  --accent-softer: rgba(40, 69, 255, 0.12);
-  --focus-ring: var(--lime);
-  --inline-code-bg: rgba(244, 240, 230, 0.1);
-  --inline-code-text: var(--bone);
 }
 
 *,
@@ -300,23 +273,6 @@ samp {
 
 .skip-link:focus-visible {
   outline-color: var(--ink);
-}
-
-/* Theme icons: light is the docs default, dark switches to Cobalt Night. */
-.theme-icon-sun {
-  display: none;
-}
-
-.theme-icon-moon {
-  display: block;
-}
-
-html[data-theme="dark"] .theme-icon-sun {
-  display: block;
-}
-
-html[data-theme="dark"] .theme-icon-moon {
-  display: none;
 }
 
 /* Capsule header */

@@ -56,14 +56,14 @@ python3 check.py
 
 - six marketing pages (short home with hero, brief, Installation Manager promo and explore directory; focused Language, Libraries, Performance, Examples and Download pages), Cobalt Night ink/bone/cobalt/tangerine/lime rooms, real logo artwork in every header/footer, compile-target switch, specimen parallax/reduced-motion hooks, local fonts and no legacy eyebrow/badge/theme-toggle markup
 - download page platform detection (`data-platform-panel` linux/windows/other plus manual `data-platform-select`), all seven exact release links concentrated there, every Linux package, portable Windows ZIP, source archive, Installation Manager promotion, signed repository fingerprint, package-manager commands and Windows/Wine caveats
-- shared `syntax.js` Nife/shell tokenizer applied to every `pre code[class*="language-"]` on marketing pages and docs, with light/dark token palettes
+- shared `syntax.js` Nife/shell tokenizer applied to every `pre code[class*="language-"]` on marketing pages and docs, with light paper and dark sheet token palettes
 - version provenance (`data-nife-version`/meta/banner), release tag consistency across marketing pages, bold Nife snippets, screenshots, library groups and performance/parity numbers
 - `robots.txt` allows crawling and names the absolute sitemap URL; `sitemap.xml` parses with stdlib `xml.etree`, lists exactly the 29 sorted canonical page URLs under `https://dauphindm.github.io/nife-website/`, and has no missing, extra or duplicate entries
 - canonical, Open Graph and Twitter Card metadata on every marketing and docs page: absolute canonical/`og:url`, matching `og:title`/`og:description`/`twitter:title`/`twitter:description`, `og:type` (`website` for marketing, `article` for docs), `og:site_name`, `summary_large_image` card and absolute `og:image`/`twitter:image` pointing at the self-contained share screenshot
-- all 23 docs pages, real header logo/favicon, links to split marketing pages and manager, required UX elements (ink capsule header/sidebar, bone reading room, light default theme with docs-only dark toggle), breadcrumb/sidebar/TOC/prev-next state, search combobox/listbox ARIA attributes, mobile drawer inert/focus markers and absence of back-to-top/eyebrow/source-badge chrome
+- all 23 docs pages, real header logo/favicon, links to split marketing pages and manager, fixed Cobalt Night ink night reading room (ink capsule header, ink-soft sticky sidebar rail with lime active state, bone prose, light-blue links, tangerine editorial accents), paper code sheets with light-sheet token colors, quiet hairline callouts/notes, editorial docs-home (`docs-home`, `docs-home-meta`, `doc-index`, `source-list`), catalog (`catalog-intro`, `catalog-jump`, `module-list`/`module-entry`, plain mono metadata) and performance (`fact-list`) markup, breadcrumb/sidebar/TOC/prev-next state, search combobox/listbox ARIA attributes, mobile dark ink drawer with inert/focus markers and absence of theme toggle/`theme.js`/back-to-top/eyebrow/source-badge/badge-chip-card chrome
 - every internal `href`/`src` and fragment, unique IDs, no root-absolute URLs
 - full source coverage: every heading, paragraph/list block, table cell, fenced code block and image alt text from the README files, `lib/README.md`, examples, engine, packaging, tests, compiler, changelog, Neat and shader docs must appear in the rendered page text; visible unconsumed Markdown reference definitions/link syntax are rejected
-- all 10 library groups and 48 modules in the catalog, catalog cards and Libraries page; all 5 verified code samples across marketing pages
+- all 10 library groups and 48 modules in the catalog, editorial module entries and Libraries page; all 5 verified code samples across marketing pages
 - search index JSON shape, fragments, page coverage and script wiring
 - no external scripts/styles/images/CDNs, no inline scripts, no remote CSS URLs/imports, local WOFF2 font bundle and OFL licenses present, logo/favicon PNG signatures checked; canonical/OG/Twitter metadata links are allowed while external loaded resources are still rejected
 - deterministic rebuild: builds to a temporary `--output` directory, compares file hashes against committed `site/` (including `sitemap.xml` and `robots.txt`), and never mutates the committed site
@@ -90,18 +90,17 @@ check.py                  validation and deterministic rebuild check
 templates/site_shell.html shared marketing head with canonical/OG/Twitter metadata, real-logo capsule header, footer and Nife wordmark
 templates/landing.html    home body: hero, brief, Installation Manager promo, explore directory
 templates/pages/          split marketing bodies: language, libraries, performance, examples, download
-templates/docs_page.html  docs page shell with canonical/OG/Twitter metadata: header, logo, sidebar, TOC, search, pagination
+templates/docs_page.html  fixed Cobalt Night docs shell with canonical/OG/Twitter metadata: ink capsule header, logo, sidebar rail, TOC, search dialog, pagination
 templates/icons.html      inline SVG icon sprite (real logo is served as PNG, no fabricated mark)
-static/css/base.css       Cobalt Night tokens, shared docs buttons/code blocks/focus states
+static/css/base.css       local Cobalt Night tokens, shared docs buttons/code blocks/focus states
 static/css/landing.css    shared marketing rooms, hero specimens, responsive layout and motion
 static/css/pages.css      real-logo sizing, page heads, brief/explore, platform panel, manager promo, landing token colors
-static/css/docs.css       docs shell (ink header/sidebar, bone reading room), catalog, search dialog
+static/css/docs.css       fixed Cobalt Night ink reading room: ink header/rail, bone prose, paper code sheets, editorial docs-home/catalog/fact-list, search dialog
 static/fonts/             self-hosted Familjen Grotesk and IBM Plex Mono WOFF2 + OFL licenses
 static/img/               cropped official Nife logo PNGs (dark/light) derived from repository lockups
 static/js/syntax.js       shared Nife/other syntax tokenizer and highlighter for marketing + docs
 static/js/landing.js      marketing nav, copy buttons, target switch, pointer parallax, platform detection
-static/js/theme.js        docs early light/dark restore before first paint (light default)
-static/js/site.js         docs theme toggle, mobile nav, copy-code buttons
+static/js/site.js         docs mobile nav focus/inert/Escape handling and copy-code buttons
 static/js/docs.js         docs search, scrollspy, catalog filter (syntax moved to syntax.js)
 static/favicon.png        favicon cropped from the real blue Nife mark
 site/                     committed deployable output, including sitemap.xml and robots.txt
@@ -114,7 +113,7 @@ plans/website.md          implementation plan and evidence
 - **Markdown converter**: headings with clean unique IDs and permalinks, fenced code blocks with copy buttons, inline code, inline/reference links/images, bold/italic/strikethrough, nested ordered/unordered lists (including code spans wrapped across lines), blockquotes, tables with alignment and safe code-span pipe handling, horizontal rules and allow-listed HTML passthrough. Reference definitions such as `[Unreleased]: https://…` are parsed, resolved for `[text][label]` links and never rendered as visible text.
 - **Link rewriting**: repo-relative links and images resolve to docs pages or copied assets; anchors route to the page that owns the section; unmapped repo files link to GitHub on the `development` branch; unsafe URL schemes are dropped. Unknown anchors are dropped with a build warning rather than emitting broken internal links.
 - **Docs split**: `lib/README.md` is preserved in full across four pages: Built-ins, Language Rules, Libraries & API and Shared Libraries/ABI/Output. Every language rule bullet becomes an anchored section. The full README is also rendered unmodified (minus the README's HTML logo/badge/screenshot header).
-- **Reference and catalog**: `lib/catalog.json` drives a filterable library catalog with group anchors and `using` directives, plus the 10 editorial library rows on the Libraries page.
+- **Reference and catalog**: `lib/catalog.json` drives a filterable library catalog with group anchors, editorial `.module-entry` rows, plain mono dependency/source metadata and `using` directives, plus the 10 editorial library rows on the Libraries page. The docs home emits `.docs-home` lead/facts, `.doc-index` rows and `.source-list`; the performance page emits `.fact-list` rows.
 - **Marketing pages and platform-aware downloads**: `site_shell.html` plus five focused body templates render six top-level pages from one shared shell. `landing.js` detects Windows/Linux/other from the browser, exposes hidden platform panels and manual selector buttons, and keeps all seven download assets on `download.html`. The Installation Manager is promoted on the home hero, home promo band, download hero, all platform panels and the install section.
 - **Search index**: each docs page is split at `h2`/`h3`/`h4` boundaries into `site/assets/search-index.json` entries with page, section, title, headings, URL and full text.
 - **Discovery and sharing metadata**: every marketing and docs head gets canonical, Open Graph and Twitter Card tags from `build.py` using absolute `https://dauphindm.github.io/nife-website/` URLs, escaped titles/descriptions, `og:type` of `website` or `article`, and the self-contained `assets/img/screenshots/landscape.png` share image. `sitemap.xml` lists all 29 public pages in sorted order (`index.html` as the site root URL) and `robots.txt` allows crawling and references the sitemap, with no timestamps or random values.
@@ -144,8 +143,8 @@ plans/website.md          implementation plan and evidence
 - Breadcrumbs, page header, in-page TOC with scrollspy (collapsible `<details>` TOC on narrower screens), previous/next links; no back-to-top control.
 - Header search button plus `/` and `Ctrl/Cmd+K` shortcuts; search dialog uses a valid combobox/listbox pattern (`aria-expanded`, `aria-activedescendant`, `aria-selected` options), full keyboard selection (`↑`/`↓`, starting from the last result on `↑`, `Enter`), clickable options, highlighted snippets and graceful failure when opened without HTTP.
 - Mobile prose lists use a `minmax(0, 1fr)` grid column and long inline content/URLs wrap, so code blocks and tables scroll internally without page-level horizontal overflow at 390px.
-- Shared `syntax.js` tokenizer for Nife (plus shell/Batch, C/C#/GLSL, JS, JSON, Python and PowerShell) runs on every marketing page and docs page; copy buttons remain on every code block.
-- The marketing site is split across six Cobalt Night pages with a shared floating capsule header, real logo and giant footer wordmark; the Download page auto-detects the platform and always lists Linux, Windows, source and Installation Manager options. Docs default to the bone reading room with a docs-only dark toggle persisted in `localStorage` via `theme.js` before stylesheet paint.
+- Shared `syntax.js` tokenizer for Nife (plus shell/Batch, C/C#/GLSL, JS, JSON, Python and PowerShell) runs on every marketing page and docs page; copy buttons remain on every code block. Docs code blocks are bone-light paper sheets with ink text, a bone-deep header bar and light-sheet token colors.
+- The marketing site is split across six Cobalt Night pages with a shared floating capsule header, real logo and giant footer wordmark; the Download page auto-detects the platform and always lists Linux, Windows, source and Installation Manager options. Docs are a fixed Cobalt Night ink night reading room with dot-grid/aurora backdrop, giant regular Familjen titles, lime active navigation, light-cobalt underlined links, tangerine editorial notes/quotes, paper code sheets and a bone search dialog over a blurred ink backdrop. The docs light/dark toggle and `static/js/theme.js` are removed; `meta name="theme-color"` is fixed to `#0e0e11`.
 - Catalog filter across module names, groups, descriptions and dependencies; search dialog closes on Escape and restores focus.
 
 ## GitHub Pages
