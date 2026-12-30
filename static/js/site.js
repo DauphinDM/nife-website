@@ -168,7 +168,12 @@
     desktopQuery.addListener(handleDesktopChange);
   }
 
-  function fallbackCopy(text, trigger) {
+  var copyOperation = 0;
+
+  function fallbackCopy(text, trigger, operationId) {
+    if (operationId !== copyOperation) {
+      return false;
+    }
     var active = document.activeElement;
     var selection = typeof window.getSelection === "function" ? window.getSelection() : null;
     var ranges = [];
@@ -191,12 +196,17 @@
       area.focus();
       area.select();
       area.setSelectionRange(0, area.value.length);
-      ok = document.execCommand("copy");
+      if (operationId === copyOperation) {
+        ok = document.execCommand("copy");
+      }
     } catch (error) {
       ok = false;
     }
     if (area.parentNode) {
       area.parentNode.removeChild(area);
+    }
+    if (operationId !== copyOperation) {
+      return false;
     }
     var restoreTarget = trigger && typeof trigger.focus === "function" && document.contains(trigger) ? trigger : active;
     if (restoreTarget && typeof restoreTarget.focus === "function" && document.contains(restoreTarget)) {
@@ -219,7 +229,7 @@
     return ok;
   }
 
-  function copyText(text, trigger) {
+  function copyText(text, trigger, operationId) {
     return new Promise(function (resolve) {
       var finished = false;
       function finish(ok) {
@@ -228,18 +238,25 @@
           resolve(ok);
         }
       }
+      function runFallback() {
+        if (operationId !== copyOperation) {
+          finish(false);
+          return;
+        }
+        finish(fallbackCopy(text, trigger, operationId));
+      }
       if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
         try {
           navigator.clipboard.writeText(text).then(function () {
             finish(true);
           }, function () {
-            finish(fallbackCopy(text, trigger));
+            runFallback();
           });
         } catch (error) {
-          finish(fallbackCopy(text, trigger));
+          runFallback();
         }
       } else {
-        finish(fallbackCopy(text, trigger));
+        runFallback();
       }
     });
   }
@@ -299,9 +316,10 @@
       label.setAttribute("data-original-label", originalLabel);
     }
     var timer = null;
-    var clickId = 0;
+    var stateId = 0;
 
     function applyState(state) {
+      stateId += 1;
       button.classList.remove(copyStates.copied.className, copyStates.error.className);
       if (state) {
         button.classList.add(copyStates[state].className);
@@ -322,23 +340,24 @@
         return;
       }
       var text = target.textContent || "";
-      clickId += 1;
-      var currentId = clickId;
+      copyOperation += 1;
+      var operationId = copyOperation;
       if (timer) {
         window.clearTimeout(timer);
         timer = null;
       }
       applyState(null);
-      copyText(text, button).then(function (ok) {
-        if (currentId !== clickId) {
+      copyText(text, button, operationId).then(function (ok) {
+        if (operationId !== copyOperation) {
           return;
         }
         var state = ok ? "copied" : "error";
         applyState(state);
+        var appliedStateId = stateId;
         announceCopy(copyMessage(originalName, state));
         timer = window.setTimeout(function () {
           timer = null;
-          if (currentId !== clickId) {
+          if (appliedStateId !== stateId) {
             return;
           }
           applyState(null);

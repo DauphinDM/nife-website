@@ -1029,6 +1029,8 @@ def check_copy_feedback(scanned: dict[str, dict]) -> None:
             expect(token in js, f"copy feedback: {name} missing {token}")
         expect(not re.search(r"classList\.(?:add|toggle)\(\s*[\"']is-copied", js), f"copy feedback: {name} adds success class directly outside the state mapping")
         expect("data-copy-state" in js, f"copy feedback: {name} missing accessible copy state marker")
+        expect(re.search(r"copyOperation\s*\+=\s*1", js) is not None, f"copy feedback: {name} missing page-wide copy operation token increment")
+        expect(len(re.findall(r"operationId\s*!==\s*copyOperation", js)) >= 2, f"copy feedback: {name} missing page-wide stale-operation guard")
 
     for rel in MARKETING_PAGES + REQUIRED_DOCS_PAGES:
         if rel not in scanned:
