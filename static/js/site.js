@@ -13,6 +13,7 @@
   var navFocusableSelector = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
   var lastNavTrigger = null;
   var navOpenGeneration = 0;
+  var navDrawerTabindexAdded = false;
 
   function visibleFocusable(container) {
     if (!container) {
@@ -41,6 +42,36 @@
       return closeButton;
     }
     return drawerElements[0] || navToggle;
+  }
+
+  function fallbackNavFocus() {
+    var drawerTarget = initialNavFocus();
+    if (drawerTarget && drawerTarget !== navToggle) {
+      return drawerTarget;
+    }
+    if (
+      navDrawer
+      && navDrawer.getClientRects().length > 0
+      && window.getComputedStyle(navDrawer).visibility !== "hidden"
+      && !navDrawer.hasAttribute("inert")
+      && !navDrawer.closest("[inert]")
+    ) {
+      if (!navDrawer.hasAttribute("tabindex")) {
+        navDrawer.setAttribute("tabindex", "-1");
+        navDrawerTabindexAdded = true;
+      }
+      return navDrawer;
+    }
+    if (
+      navToggle
+      && navToggle.getClientRects().length > 0
+      && window.getComputedStyle(navToggle).visibility !== "hidden"
+      && !navToggle.hasAttribute("inert")
+      && !navToggle.closest("[inert]")
+    ) {
+      return navToggle;
+    }
+    return null;
   }
 
   function scheduleInitialNavFocus() {
@@ -87,8 +118,9 @@
         }
         return;
       }
-      if (target && !target.hasAttribute("inert") && target.getClientRects().length > 0) {
-        focusTarget(target);
+      var fallbackTarget = fallbackNavFocus();
+      if (fallbackTarget) {
+        focusTarget(fallbackTarget);
       }
     }
 
@@ -125,6 +157,10 @@
         if ("inert" in navToggle) {
           navToggle.inert = false;
         }
+      }
+      if (navDrawerTabindexAdded && navDrawer) {
+        navDrawer.removeAttribute("tabindex");
+        navDrawerTabindexAdded = false;
       }
     }
     navToggles.forEach(function (button) {

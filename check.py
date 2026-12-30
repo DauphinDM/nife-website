@@ -3419,12 +3419,16 @@ def check_nav_focus_contract() -> None:
     expect(bool(site_js), "nav focus: assets/js/site.js missing")
     visible_body = js_function_body(site_js, "visibleFocusable")
     initial_body = js_function_body(site_js, "initialNavFocus")
+    fallback_body = js_function_body(site_js, "fallbackNavFocus")
     schedule_body = js_function_body(site_js, "scheduleInitialNavFocus")
     set_nav_body = js_function_body(site_js, "setNav")
+    clear_retry_body = js_function_body(site_js, "clearRetry")
     expect(bool(visible_body), "nav focus: visibleFocusable function missing")
     expect(bool(initial_body), "nav focus: initialNavFocus function missing")
+    expect(bool(fallback_body), "nav focus: fallbackNavFocus function missing")
     expect(bool(schedule_body), "nav focus: scheduleInitialNavFocus function missing")
     expect(bool(set_nav_body), "nav focus: setNav function missing")
+    expect(bool(clear_retry_body), "nav focus: clearRetry function missing")
     expect(
         re.search(r"getComputedStyle\(\s*element\s*\)\.visibility\s*!==\s*\"hidden\"", visible_body) is not None,
         "nav focus: visibleFocusable must reject computed visibility:hidden elements",
@@ -3454,8 +3458,33 @@ def check_nav_focus_contract() -> None:
         "nav focus: initial focus retries must focus close/first drawer element while visible and bound retries before fallback",
     )
     expect(
-        re.search(r"if\s*\(\s*target\s*&&\s*!target\.hasAttribute\(\s*\"inert\"\s*\)\s*&&\s*target\.getClientRects\(\)\.length\s*>\s*0\s*\)", schedule_body) is not None,
-        "nav focus: fallback focus must only target a non-inert rendered element after retries while the drawer is still open",
+        re.search(r"\bvar\s+fallbackTarget\s*=\s*fallbackNavFocus\(\s*\)\s*;", schedule_body) is not None
+        and re.search(r"if\s*\(\s*fallbackTarget\s*\)\s*\{\s*focusTarget\(\s*fallbackTarget\s*\)\s*;\s*\}", schedule_body) is not None,
+        "nav focus: retry budget exhaustion must use fallbackNavFocus and focus only its safe result",
+    )
+    expect(
+        re.search(r"function\s+attempt\s*\(\s*\)\s*\{\s*clearRetry\(\s*\)\s*;", schedule_body) is not None
+        and "cancelAnimationFrame" in clear_retry_body
+        and "clearTimeout" in clear_retry_body,
+        "nav focus: initial focus attempt and cleanup must cancel pending frame and timeout handles",
+    )
+    expect(
+        re.search(r"\bvar\s+drawerTarget\s*=\s*initialNavFocus\(\s*\)\s*;", fallback_body) is not None
+        and re.search(r"if\s*\(\s*drawerTarget\s*&&\s*drawerTarget\s*!==\s*navToggle\s*\)", fallback_body) is not None
+        and "navDrawer.getClientRects().length > 0" in fallback_body
+        and 'window.getComputedStyle(navDrawer).visibility !== "hidden"' in fallback_body
+        and '!navDrawer.hasAttribute("inert")' in fallback_body
+        and '!navDrawer.closest("[inert]")' in fallback_body
+        and re.search(r'navDrawer\.setAttribute\(\s*"tabindex"\s*,\s*"-1"\s*\)', fallback_body) is not None
+        and re.search(r"\bnavDrawerTabindexAdded\s*=\s*true\s*;", fallback_body) is not None,
+        "nav focus: fallback must re-check visible drawer targets and make a rendered non-inert drawer container focusable",
+    )
+    expect(
+        "navToggle.getClientRects().length > 0" in fallback_body
+        and 'window.getComputedStyle(navToggle).visibility !== "hidden"' in fallback_body
+        and '!navToggle.hasAttribute("inert")' in fallback_body
+        and '!navToggle.closest("[inert]")' in fallback_body,
+        "nav focus: toggle fallback must require a rendered visible non-inert toggle",
     )
     expect(
         "target.focus()" in schedule_body,
@@ -3465,6 +3494,10 @@ def check_nav_focus_contract() -> None:
         re.search(r"\bnavOpenGeneration\s*\+=\s*1\s*;", set_nav_body) is not None
         and re.search(r"\bscheduleInitialNavFocus\(\s*\)\s*;", set_nav_body) is not None,
         "nav focus: setNav must invalidate stale focus retries and schedule initial focus on open",
+    )
+    expect(
+        re.search(r"if\s*\(\s*navDrawerTabindexAdded\s*&&\s*navDrawer\s*\)\s*\{\s*navDrawer\.removeAttribute\(\s*\"tabindex\"\s*\)\s*;\s*navDrawerTabindexAdded\s*=\s*false\s*;\s*\}", set_nav_body) is not None,
+        "nav focus: closing the drawer must remove the fallback tabindex",
     )
     expect(
         re.search(r"event\.key\s*===\s*\"Escape\"[\s\S]*?setNav\(\s*false\s*,\s*true\s*\)", site_js) is not None,
