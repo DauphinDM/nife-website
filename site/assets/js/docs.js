@@ -97,22 +97,38 @@
     });
   }
 
+  function hasLayout(element) {
+    return element.getClientRects().length > 0;
+  }
+
   function updateScrollState() {
     ticking = false;
     if (!tocTargets.length) {
       return;
     }
     var offset = scrollOffset() + 2;
-    var current = tocTargets[0].id;
+    var current = "";
     for (var i = 0; i < tocTargets.length; i += 1) {
-      if (tocTargets[i].element.getBoundingClientRect().top <= offset) {
-        current = tocTargets[i].id;
+      var target = tocTargets[i];
+      if (!hasLayout(target.element)) {
+        continue;
+      }
+      if (!current) {
+        current = target.id;
+      }
+      if (target.element.getBoundingClientRect().top <= offset) {
+        current = target.id;
       } else {
         break;
       }
     }
     if (atScrollEnd()) {
-      current = tocTargets[tocTargets.length - 1].id;
+      for (var j = tocTargets.length - 1; j >= 0; j -= 1) {
+        if (hasLayout(tocTargets[j].element)) {
+          current = tocTargets[j].id;
+          break;
+        }
+      }
     }
     applyActive(current);
   }
@@ -125,7 +141,10 @@
   }
 
   tocLinks.forEach(function (link) {
-    link.addEventListener("click", function () {
+    link.addEventListener("click", function (event) {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        return;
+      }
       var id = linkTargetId(link);
       if (seenIds[id]) {
         applyActive(id);
@@ -208,6 +227,7 @@
       if (catalogEmpty) {
         catalogEmpty.classList.toggle("is-visible", visible === 0);
       }
+      requestScrollUpdate();
     };
 
     catalogSearch.addEventListener("input", filterCatalog);

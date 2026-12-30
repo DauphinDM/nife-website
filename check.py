@@ -924,8 +924,9 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
     expect("scroll-padding-top" in base_css, "docs css: global anchor scroll offset missing")
     expect("scroll-margin-top" not in docs_css, "docs css: docs targets duplicate the global anchor scroll offset")
     expect(bool(docs_js), "docs js: missing docs.js")
-    for token in ("scrollPaddingTop", "scrollHeight", "atScrollEnd", "aria-current", '"location"'):
+    for token in ("scrollPaddingTop", "scrollHeight", "atScrollEnd", "aria-current", '"location"', "getClientRects", "defaultPrevented", "metaKey", "ctrlKey", "shiftKey", "altKey", "button !== 0"):
         expect(token in docs_js, f"docs js: TOC scrollspy missing {token}")
+    expect(re.search(r"filterCatalog\s*=\s*function[\s\S]*?requestScrollUpdate\(\);", docs_js) is not None, "docs js: catalog filter does not refresh scrollspy")
     for rel in REQUIRED_DOCS_PAGES:
         if not expect(rel in scanned, f"docs: missing page {rel}"):
             continue
