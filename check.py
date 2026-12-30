@@ -72,6 +72,45 @@ LANDING_DOC_LINKS = [
     "docs/changelog.html",
 ]
 
+HOME_DOC_INDEX_HREFS = [
+    "docs/getting-started.html",
+    "docs/language/index.html",
+    "docs/reference/libraries.html",
+    "docs/reference/catalog.html",
+    "docs/language/rules.html",
+    "docs/language/built-ins.html",
+    "docs/examples.html",
+    "docs/engine.html",
+    "docs/cli.html",
+    "docs/packaging.html",
+    "docs/performance.html",
+    "docs/compiler.html",
+    "docs/testing.html",
+    "docs/changelog.html",
+    "docs/reference/limits.html",
+    "docs/neat.html",
+    "docs/shaders.html",
+]
+
+HOME_SOURCE_FILES = [
+    "README.md",
+    "lib/README.md",
+    "lib/catalog.json",
+    "examples/README.md",
+    "engine/README.md",
+    "packaging/README.md",
+    "packaging/linux/README.md",
+    "packaging/windows/README.md",
+    "RELEASE_GUIDE.md",
+    "tests/README.md",
+    "src/README.md",
+    "CHANGELOG.md",
+    "tools/neat/README.md",
+    "shaders/README.md",
+]
+
+HTML_VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
+
 EXPECTED_GROUPS = ["Core", "Math", "Geometry", "Text & paths", "Binary", "Collections", "Containers", "Data formats", "Media", "Graphics"]
 
 SINGLE_SOURCE_PAGES = [
@@ -364,6 +403,8 @@ class PageScanner(HTMLParser):
         self.script_depth = 0
         self.inline_script = False
         self._current_script_src: str | None = None
+        self.tag_stack: list[tuple[str, int]] = []
+        self.tag_errors: list[str] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attributes = {name.lower(): value or "" for name, value in attrs}
@@ -394,17 +435,36 @@ class PageScanner(HTMLParser):
                 self.inline_script = True
         if tag == "link" and "stylesheet" in attributes.get("rel", "").split():
             self.stylesheets.append(attributes.get("href", ""))
+        if tag not in HTML_VOID_TAGS:
+            self.tag_stack.append((tag, self.getpos()[0]))
 
     def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         self.handle_starttag(tag, attrs)
         if tag == "script":
             self.script_depth = max(0, self.script_depth - 1)
+        elif tag not in HTML_VOID_TAGS and self.tag_stack and self.tag_stack[-1][0] == tag:
+            self.tag_stack.pop()
 
     def handle_endtag(self, tag: str) -> None:
         if tag == "title":
             self.in_title = False
         if tag == "script":
             self.script_depth = max(0, self.script_depth - 1)
+        if tag in HTML_VOID_TAGS:
+            return
+        line = self.getpos()[0]
+        if not self.tag_stack:
+            self.tag_errors.append(f"stray </{tag}> at line {line}")
+            return
+        open_tag, open_line = self.tag_stack[-1]
+        if open_tag == tag:
+            self.tag_stack.pop()
+            return
+        self.tag_errors.append(f"<{open_tag}> opened at line {open_line} closed by </{tag}> at line {line}")
+        for index in range(len(self.tag_stack) - 1, -1, -1):
+            if self.tag_stack[index][0] == tag:
+                del self.tag_stack[index:]
+                break
 
     def handle_data(self, data: str) -> None:
         if self.in_title:
@@ -420,6 +480,9 @@ def scan_pages() -> dict[str, dict]:
         scanner = PageScanner()
         scanner.feed(raw)
         scanner.close()
+        tag_errors = list(scanner.tag_errors)
+        for tag, line in scanner.tag_stack:
+            tag_errors.append(f"<{tag}> opened at line {line} is never closed")
         rel = path.relative_to(SITE).as_posix()
         scanned[rel] = {
             "raw": raw,
@@ -431,8 +494,14 @@ def scan_pages() -> dict[str, dict]:
             "meta": scanner.meta,
             "title": "".join(scanner.title_parts).strip(),
             "inline_script": scanner.inline_script,
+            "tag_errors": tag_errors,
         }
     return scanned
+
+def check_html_balance(scanned: dict[str, dict]) -> None:
+    for rel in sorted(scanned):
+        errors_for_page = scanned[rel]["tag_errors"]
+        expect(not errors_for_page, f"{rel}: unbalanced HTML tags: {'; '.join(errors_for_page[:3])}")
 
 
 def check_no_external_assets(scanned: dict[str, dict]) -> None:
@@ -641,7 +710,8 @@ def check_marketing_pages(scanned: dict[str, dict]) -> str:
         visible = strip_html_text(raw)
         hrefs = hrefs_by_page[rel]
         expect('data-page="landing"' in raw, f"{rel}: missing data-page=landing")
-        expect('<html lang="en" data-theme="dark" data-nife-version="' in raw, f"{rel}: dark theme or version attribute not set")
+        expect('<html lang="en" data-nife-version="' in raw, f"{rel}: lang or version attribute not set")
+        expect('data-theme=' not in raw, f"{rel}: dead data-theme attribute remains")
         expect('data-page-id="' in raw, f"{rel}: missing data-page-id")
         expect("<title>" in raw and "Nife" in raw.split("<title>", 1)[1].split("</title>", 1)[0], f"{rel}: title missing Nife")
         expect('name="description"' in raw, f"{rel}: meta description missing")
@@ -859,11 +929,17 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
             for token in ('class="docs-home"', 'class="docs-home-lead"', 'class="docs-home-meta"', 'class="doc-index"', 'class="doc-index-row"', 'class="source-list"'):
                 expect(token in raw, f"{rel}: editorial docs-home markup missing: {token}")
             expect(raw.count('class="doc-index-row"') == 17, f"{rel}: expected 17 doc-index rows, found {raw.count('class="doc-index-row"')}")
+            row_hrefs = set(re.findall(r'<a class="doc-index-row" href="([^"]+)"', raw))
+            expected_row_hrefs = {depth_prefix + target for target in HOME_DOC_INDEX_HREFS}
+            expect(row_hrefs == expected_row_hrefs, f"{rel}: doc-index row links mismatch: missing {sorted(expected_row_hrefs - row_hrefs)}, extra {sorted(row_hrefs - expected_row_hrefs)}")
             expect('class="callout' not in raw and 'doc-stats' not in raw and 'doc-card' not in raw, f"{rel}: legacy callout/stat/card markup remains")
             expect('id="start-here"' in raw and 'id="go-deeper"' in raw, f"{rel}: home section anchors missing")
             home_hrefs = {value for tag, attr, value in page["links"] if tag == "a" and attr == "href"}
             for target in LANDING_DOC_LINKS + ["docs/reference/catalog.html", "docs/language/built-ins.html", "docs/language/rules.html", "docs/reference/abi.html", "docs/reference/limits.html", "docs/reference/readme.html"]:
                 expect(depth_prefix + target in home_hrefs, f"{rel}: docs link missing {target}")
+            expect(raw.count('class="source-repo"') == len(HOME_SOURCE_FILES), f"{rel}: expected {len(HOME_SOURCE_FILES)} GitHub source links, found {raw.count('class="source-repo"')}")
+            for source in HOME_SOURCE_FILES:
+                expect(f'href="{site_build.github_blob(source)}"' in raw, f"{rel}: repository source link missing {source}")
             expect("modules in" in raw and "11" in raw and "Linux ELF64" in raw and "Windows PE32+" in raw, f"{rel}: docs-home facts missing")
         elif rel == "docs/reference/catalog.html":
             for token in ('class="catalog-intro"', 'class="catalog-jump"', 'class="catalog-jump-link"', 'class="module-list"', 'class="module-entry"', 'class="module-using"', 'data-module-card', 'data-catalog-group', 'data-catalog-search', 'data-catalog-status', 'data-catalog-empty'):
@@ -1131,6 +1207,7 @@ def check_workflow_and_repo() -> None:
         expect("class=\"badge" not in template, f"repo: badge class found in {rel}")
         expect("data-back-to-top" not in template and "toc-top" not in template, f"repo: back-to-top control found in {rel}")
         expect("data-theme-toggle" not in template and "assets/js/theme.js" not in template, f"repo: theme toggle or theme.js found in {rel}")
+        expect("data-theme=" not in template, f"repo: dead data-theme attribute found in {rel}")
     landing_template = ROOT / "templates" / "landing.html"
     if landing_template.is_file():
         landing_text = landing_template.read_text(encoding="utf-8")
@@ -1296,6 +1373,7 @@ def main(argv: list[str] | None = None) -> int:
         expect(False, f"Nife source checkout required but missing at {nife_dir}")
 
     scanned = scan_pages()
+    check_html_balance(scanned)
     expect("index.html" in scanned, "landing: site/index.html missing")
     version = ""
     if "index.html" in scanned:

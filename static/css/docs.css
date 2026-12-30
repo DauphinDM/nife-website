@@ -264,7 +264,7 @@
   display: block;
   margin: 0 0 6px;
   padding: 0 10px;
-  color: var(--doc-faint);
+  color: var(--doc-muted);
   font-family: var(--font-mono);
   font-size: 0.62rem;
   font-weight: var(--label-weight);
@@ -923,7 +923,7 @@
 }
 
 .prose .code-block .tok-com {
-  color: rgba(14, 14, 17, 0.52);
+  color: rgba(14, 14, 17, 0.68);
   font-style: normal;
 }
 
@@ -1244,6 +1244,11 @@
 }
 
 .prose .source-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 14px;
   padding: 10px 0;
   border-bottom: 1px solid var(--doc-line);
   list-style: none;
@@ -1264,6 +1269,26 @@
 .prose .source-list a:not(.heading-anchor):hover {
   color: var(--lime);
   text-decoration: underline;
+}
+
+.prose .source-list .source-repo {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--doc-blue);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.02em;
+}
+
+.prose .source-list .source-repo:hover {
+  color: var(--lime);
+  text-decoration: underline;
+}
+
+.prose .source-list .source-repo .icon {
+  width: 12px;
+  height: 12px;
 }
 
 /* Performance fact rows */
@@ -1503,7 +1528,7 @@
   color: var(--lime);
 }
 
-.prose .module-entry > p {
+.prose .module-entry > p:not(.module-meta) {
   max-width: 72ch;
   margin: 0;
   color: var(--doc-muted);

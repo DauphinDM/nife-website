@@ -1331,7 +1331,7 @@ def build_catalog_html(root: str) -> str:
             f'<section class="catalog-group" data-catalog-group data-group="{esc_attr(group["raw"])}">\n'
             f'  <div class="catalog-group-head"><h2 id="{heading_id}">{esc(group["name"])}</h2>'
             f'<span class="catalog-group-count">{len(group["modules"])} modules</span>'
-            f'<p>{esc(GROUP_DESCRIPTIONS.get(group["raw"], ""))}</p></aside>\n'
+            f'<p>{esc(GROUP_DESCRIPTIONS.get(group["raw"], ""))}</p></div>\n'
             f'  <div class="module-list">\n' + "\n".join(entries) + "\n  </div>\n"
             "</section>"
         )
@@ -1401,7 +1401,10 @@ def build_docs_home_html(root: str, total_modules: int, total_groups: int) -> st
         ("shaders/README.md", "docs/shaders.html"),
     ]
     sources_list = "".join(
-        f'<li><a href="{page_url(root, target)}">{esc(source)}</a></li>' for source, target in source_links
+        f'<li><a href="{page_url(root, target)}">{esc(source)}</a>'
+        f'<a class="source-repo" href="{github_blob(source)}" target="_blank" rel="noopener noreferrer" '
+        f'aria-label="Open {esc_attr(source)} in the Nife repository">GitHub source {icon("external")}</a></li>'
+        for source, target in source_links
     )
     return (
         '<div class="docs-home">\n'
