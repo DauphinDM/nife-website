@@ -425,16 +425,36 @@ def check_no_external_assets(scanned: dict[str, dict]) -> None:
             expect(bool(script_src), f"{rel}: script tag without local src")
             if script_src:
                 expect(not script_src.startswith(("http://", "https://", "//")), f"{rel}: external script {script_src}")
-    for css_path in sorted((SITE / "assets" / "css").glob("*.css")):
+    for css_path in sorted((SITE / "assets").rglob("*.css")):
         css = css_path.read_text(encoding="utf-8")
-        expect("@import" not in css, f"{css_path.name}: @import found")
-        expect(not re.search(r"url\(\s*['\"]?(?:https?:)?//", css), f"{css_path.name}: remote CSS url() found")
-        for url_match in re.finditer(r"url\(\s*['\"]?([^'\")]+)['\"]?\s*\)", css):
-            value = url_match.group(1).strip()
+        rel_css = css_path.relative_to(SITE).as_posix()
+        expect("@import" not in css, f"{rel_css}: @import found")
+        expect(not re.search(r"url\(\s*['\"]?(?:https?:)?//", css), f"{rel_css}: remote CSS url() found")
+        for url_match in re.finditer(r"""url\(\s*(?:"([^"]*)"|'([^']*)'|([^)\s]*))\s*\)""", css):
+            value = next((group for group in url_match.groups() if group is not None), "").strip()
             if value.startswith("data:"):
                 continue
             target = (css_path.parent / value).resolve()
-            expect(target.exists() and str(target).startswith(str(SITE.resolve())), f"{css_path.name}: missing CSS url({value})")
+            expect(target.exists() and str(target).startswith(str(SITE.resolve())), f"{rel_css}: missing CSS url({value})")
+    font_files = (
+        "assets/fonts/familjen-grotesk/font.css",
+        "assets/fonts/familjen-grotesk/latin.woff2",
+        "assets/fonts/familjen-grotesk/OFL.txt",
+        "assets/fonts/ibm-plex-mono/font.css",
+        "assets/fonts/ibm-plex-mono/plex-mono-400.woff2",
+        "assets/fonts/ibm-plex-mono/plex-mono-500.woff2",
+        "assets/fonts/ibm-plex-mono/OFL.txt",
+    )
+    for rel_font in font_files:
+        font_path = SITE / rel_font
+        if not expect(font_path.is_file(), f"fonts: missing {rel_font}"):
+            continue
+        data = font_path.read_bytes()
+        if rel_font.endswith(".woff2"):
+            expect(data.startswith(b"wOF2"), f"fonts: {rel_font} is not a WOFF2 file")
+        elif rel_font.endswith("OFL.txt"):
+            text = data.decode("utf-8", "replace")
+            expect("SIL Open Font License" in text and "1.1" in text, f"fonts: {rel_font} is not the OFL 1.1 license")
     for js_path in sorted((SITE / "assets" / "js").glob("*.js")):
         js = js_path.read_text(encoding="utf-8")
         expect(not re.search(r"fetch\(\s*['\"]https?://", js), f"{js_path.name}: remote fetch found")
@@ -488,21 +508,33 @@ def check_landing(scanned: dict[str, dict]) -> str:
     expect('data-nav-breakpoint="981"' in raw, "landing: nav breakpoint must be 981")
     expect('data-label-close="Close navigation"' in raw, "landing: mobile nav close label missing")
     expect(raw.count("data-nav-inert") >= 6, "landing: background inert markers missing")
-    expect('class="docs-search-hint" href="docs/index.html"' in raw, "landing: docs search hint must link to docs home")
+    expect("docs/index.html" in hrefs, "landing: docs home link missing")
     expect("<kbd>/</kbd>" not in raw, "landing: dead '/' search shortcut must not be advertised")
     for section_id in ("documentation", "download", "why", "language", "libraries", "screenshots", "performance", "examples"):
         expect(f'id="{section_id}"' in raw, f"landing: missing section #{section_id}")
-    expect("data-theme-toggle" in raw, "landing: missing theme toggle")
     expect("data-nav-toggle" in raw, "landing: missing mobile nav toggle")
-    expect("assets/js/theme.js" in raw and "assets/js/site.js" in raw and "assets/js/docs.js" in raw, "landing: missing local JS")
-    expect("assets/css/base.css" in raw and "assets/css/landing.css" in raw, "landing: missing local CSS")
-    docs_cards = re.findall(r'<a class="docs-card[^"]*" href="([^"]+)"', raw)
-    expect(len(docs_cards) == 9, f"landing: expected 9 docs cards, found {len(docs_cards)}")
+    expect("assets/js/landing.js" in raw, "landing: missing local landing JS")
+    expect("assets/js/theme.js" not in raw and "assets/js/docs.js" not in raw, "landing: landing must not depend on docs/theme JS")
+    expect("assets/css/landing.css" in raw, "landing: missing local landing CSS")
+    expect("assets/fonts/familjen-grotesk/font.css" in raw and "assets/fonts/ibm-plex-mono/font.css" in raw, "landing: local font CSS links missing")
+    docs_rows = re.findall(r'<a class="docs-row[^"]*" href="([^"]+)"', raw)
+    expect(len(docs_rows) == 9, f"landing: expected 9 docs rows, found {len(docs_rows)}")
     for target in LANDING_DOC_LINKS:
-        expect(target in docs_cards, f"landing: docs card missing {target}")
+        expect(target in docs_rows, f"landing: docs row missing {target}")
     expect(any(href.startswith("docs/reference/catalog.html") for href in hrefs), "landing: library catalog link missing")
     expect("<h1" in raw and "hero-title" in raw, "landing: hero h1 missing")
-    expect("nife-lockup-dark.png" in raw and "nife-lockup-light.png" in raw, "landing: brand lockups missing")
+    expect("data-target=\"linux\"" in raw and "data-target=\"windows\"" in raw and "aria-pressed=" in raw, "landing: compile target switch missing")
+    expect("data-specimen" in raw and "data-depth=" in raw, "landing: hero specimen parallax markers missing")
+    landing_css = (SITE / "assets" / "css" / "landing.css").read_text(encoding="utf-8") if (SITE / "assets" / "css" / "landing.css").is_file() else ""
+    landing_js = (SITE / "assets" / "js" / "landing.js").read_text(encoding="utf-8") if (SITE / "assets" / "js" / "landing.js").is_file() else ""
+    expect("prefers-reduced-motion" in landing_css and "prefers-reduced-motion" in landing_js, "landing: reduced-motion guard missing")
+    expect("pointer: fine" in landing_js, "landing: fine-pointer parallax guard missing")
+    for legacy in ("class=\"eyebrow", "class=\"badge", "data-back-to-top", "data-theme-toggle", "pill-dot", "hero-chip", "proof-strip", "docs-card", "class=\"pill"):
+        expect(legacy not in raw, f"landing: legacy or prohibited markup remains: {legacy}")
+    expect("\u2014" not in raw, "landing: em dash found in landing source")
+    for heading in re.findall(r"<h[1-6]\b[^>]*>(.*?)</h[1-6]>", raw, re.S):
+        plain_heading = re.sub(r"<br\s*/?>", "", heading, flags=re.I)
+        expect("<" not in plain_heading, f"landing: heading contains nested markup: {heading[:80]!r}")
     for name in ("landscape.png", "orbit.png", "prism.png", "vulkan.png"):
         expect(f"assets/img/screenshots/{name}" in raw, f"landing: screenshot {name} not referenced")
     versions = re.findall(r"Nife\s*<strong>([^<]+)</strong>\s*is out", raw)
@@ -545,7 +577,7 @@ def check_landing(scanned: dict[str, dict]) -> str:
         expect(command in visible, f"landing: package-manager command missing: {command}")
     expect("not code-signed" in visible.lower(), "landing: Windows code-signing caveat missing")
     expect("wine" in visible.lower(), "landing: Wine verification caveat missing")
-    expect("native Windows execution is unverified" in visible.lower() or "native windows execution remains unverified" in visible.lower(), "landing: native Windows caveat missing")
+    expect("native windows execution is unverified" in visible.lower() or "native windows execution remains unverified" in visible.lower(), "landing: native Windows caveat missing")
     group_names = [html.unescape(name) for name in re.findall(r'data-library-group="([^"]+)"', raw)]
     expect(len(group_names) == 10, f"landing: expected 10 library groups, found {len(group_names)}")
     expect(sorted(group_names) == sorted(EXPECTED_GROUPS), f"landing: library groups mismatch {group_names}")
@@ -577,6 +609,7 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
         raw = page["raw"]
         depth_prefix = "../" * (len(rel.split("/")) - 1)
         expect('data-page="docs"' in raw, f"{rel}: missing data-page=docs")
+        expect('data-theme="light"' in raw, f"{rel}: docs default light theme missing")
         expect(f'data-root="{depth_prefix}"' in raw, f"{rel}: data-root should be {depth_prefix!r}")
         expect(f'data-nife-version="{version}"' in raw, f"{rel}: data-nife-version does not match {version}")
         expect(f'<meta name="nife-version" content="{version}">' in raw, f"{rel}: nife-version meta missing")
@@ -594,9 +627,11 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
         expect('data-search-empty' in raw, f"{rel}: search empty-state element missing")
         expect("data-theme-toggle" in raw, f"{rel}: theme toggle missing")
         expect("data-nav-toggle" in raw and 'data-label-close="Close documentation navigation"' in raw, f"{rel}: mobile nav toggle labels missing")
-        expect("data-back-to-top" in raw, f"{rel}: back-to-top button missing")
+        expect("data-back-to-top" not in raw and "toc-top" not in raw, f"{rel}: back-to-top control remains")
+        expect("class=\"eyebrow" not in raw and "class=\"source-badge" not in raw, f"{rel}: legacy eyebrow or source badge remains")
         expect("assets/js/theme.js" in raw and "assets/js/site.js" in raw and "assets/js/docs.js" in raw, f"{rel}: missing local JS")
         expect("assets/css/base.css" in raw and "assets/css/docs.css" in raw, f"{rel}: missing local CSS")
+        expect("assets/fonts/familjen-grotesk/font.css" in raw and "assets/fonts/ibm-plex-mono/font.css" in raw, f"{rel}: missing local font CSS links")
         expect("{}" not in raw and "{{" not in raw, f"{rel}: unresolved template placeholder")
         expect(not re.search(r"\bTODO\b|\bTBD\b|Lorem ipsum", raw), f"{rel}: placeholder marker found")
         expect(len(re.findall(r'class="toc-link ', raw)) >= 2, f"{rel}: in-page TOC missing or empty")
@@ -661,6 +696,7 @@ def check_search_index(scanned: dict[str, dict]) -> None:
     expect("moveSelection" in js and "selectedIndex === -1" in js, "search: keyboard selection logic missing")
     expect('link.setAttribute("aria-selected"' not in js, "search: stale aria-selected on nested link remains")
     expect('resultEntries.length - 1' in js, "search: ArrowUp wrap-to-last logic missing")
+    expect('event.key === "Escape"' in js and "closeSearch()" in js, "search: Escape close handling missing")
 
 
 def check_source_sections(nife_dir: Path, landing_version: str) -> None:
@@ -837,8 +873,31 @@ def check_source_sections(nife_dir: Path, landing_version: str) -> None:
 
 
 def check_workflow_and_repo() -> None:
-    for rel in ("build.py", "check.py", "README.md", "templates/landing.html", "templates/docs_page.html", "templates/icons.html", "static/css/base.css", "static/css/landing.css", "static/css/docs.css", "static/js/theme.js", "static/js/site.js", "static/js/docs.js", "static/favicon.svg"):
+    for rel in (
+        "build.py", "check.py", "README.md",
+        "templates/landing.html", "templates/docs_page.html", "templates/icons.html",
+        "static/css/base.css", "static/css/landing.css", "static/css/docs.css",
+        "static/js/landing.js", "static/js/theme.js", "static/js/site.js", "static/js/docs.js",
+        "static/favicon.svg",
+        "static/fonts/familjen-grotesk/font.css", "static/fonts/familjen-grotesk/latin.woff2",
+        "static/fonts/familjen-grotesk/OFL.txt", "static/fonts/ibm-plex-mono/font.css",
+        "static/fonts/ibm-plex-mono/plex-mono-400.woff2", "static/fonts/ibm-plex-mono/plex-mono-500.woff2",
+        "static/fonts/ibm-plex-mono/OFL.txt",
+    ):
         expect((ROOT / rel).is_file(), f"repo: missing {rel}")
+    for rel in ("templates/landing.html", "templates/docs_page.html"):
+        template_path = ROOT / rel
+        if not template_path.is_file():
+            continue
+        template = template_path.read_text(encoding="utf-8")
+        expect("\u2014" not in template, f"repo: em dash found in {rel}")
+        expect("class=\"eyebrow" not in template, f"repo: eyebrow class found in {rel}")
+        expect("data-back-to-top" not in template and "toc-top" not in template, f"repo: back-to-top control found in {rel}")
+    landing_template = ROOT / "templates" / "landing.html"
+    if landing_template.is_file():
+        landing_text = landing_template.read_text(encoding="utf-8")
+        expect("data-theme-toggle" not in landing_text, "repo: landing template must not include a theme toggle")
+        expect("assets/js/theme.js" not in landing_text and "assets/js/docs.js" not in landing_text, "repo: landing template must not load docs/theme JS")
     workflow_path = ROOT / ".github" / "workflows" / "pages.yml"
     if expect(workflow_path.is_file(), "workflow: .github/workflows/pages.yml missing"):
         workflow = workflow_path.read_text(encoding="utf-8")

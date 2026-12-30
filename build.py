@@ -1399,7 +1399,7 @@ def build_docs_home_html(root: str, total_modules: int, total_groups: int) -> st
     )
     return (
         '<div class="callout">' + icon("book") +
-        '<p><strong>Everything about Nife, in one place.</strong> Start with Getting Started, go deep in the language and library references, then use the search button in the header — or press <kbd>/</kbd> on any docs page — to search titles, headings and full text across all pages.</p></div>\n'
+        '<p><strong>Everything about Nife, in one place.</strong> Start with Getting Started, go deep in the language and library references, then use the search button in the header, or press <kbd>/</kbd> on any docs page, to search titles, headings and full text across all pages.</p></div>\n'
         '<div class="doc-stats">'
         f'<div class="doc-stat"><strong>{esc(VERSION)}</strong><span>Current stable release</span></div>'
         f'<div class="doc-stat"><strong>{total_modules}</strong><span>Libraries in {total_groups} groups</span></div>'
