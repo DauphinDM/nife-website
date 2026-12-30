@@ -163,6 +163,22 @@ def normalize(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def vh_fallbacks_before_dvh(css: str) -> bool:
+    ready = {}
+    found = False
+    for line in css.splitlines():
+        match = re.match(r"^[ \t]*(height|max-height)\s*:\s*([^;]+);", line)
+        if not match:
+            continue
+        prop, value = match.group(1), match.group(2)
+        if "100dvh" in value:
+            found = True
+            if not ready.get(prop):
+                return False
+        ready[prop] = "100vh" in value
+    return found
+
+
 def js_function_body(source: str, name: str) -> str:
     match = re.search(rf"function\s+{re.escape(name)}\s*\([^)]*\)\s*\{{", source)
     if not match:
@@ -971,8 +987,12 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
     expect(re.search(r"^[ \t]*min-height:\s*0\s*;", search_box_css, re.M) is not None, "docs css: search box must shrink inside the dialog")
     search_results = re.search(r"\.search-results\s*\{([^{}]*)\}", docs_css_rules)
     search_results_css = search_results.group(1) if search_results else ""
+    expect(re.search(r"^[ \t]*position:\s*relative\s*;", search_results_css, re.M) is not None, "docs css: search results must be the offset parent for option reveal")
     expect(re.search(r"^[ \t]*min-height:\s*0\s*;", search_results_css, re.M) is not None, "docs css: search results min-height must shrink at short heights")
+    expect(re.search(r"^[ \t]*align-content:\s*start\s*;", search_results_css, re.M) is not None, "docs css: search results grid must pack rows at the start")
+    expect(re.search(r"^[ \t]*grid-auto-rows:\s*max-content\s*;", search_results_css, re.M) is not None, "docs css: search result rows must keep natural content height")
     expect(re.search(r"^[ \t]*overflow-y:\s*auto\s*;", search_results_css, re.M) is not None, "docs css: search results must scroll in their own area")
+    expect(vh_fallbacks_before_dvh(search_dialog_css), "docs css: base search dialog height/max-height must declare a vh fallback before 100dvh")
     for search_part in (".search-head", ".search-form", ".search-status", ".search-empty", ".search-footer"):
         part_rule = re.search(re.escape(search_part) + r"\s*\{([^{}]*)\}", docs_css_rules)
         part_css = part_rule.group(1) if part_rule else ""
@@ -983,11 +1003,17 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
         expect(int(short_search.group(1)) >= 320, f"docs css: short-height search media query must cover 320px viewports, found {short_search.group(1)}px")
         short_search_css = short_search.group(2)
         expect(re.search(r"\.search-dialog\s*\{[^{}]*height:\s*[^;]*100dvh", short_search_css) is not None, "docs css: short-height search dialog must fit the viewport height")
+        short_dialog = re.search(r"\.search-dialog\s*\{([^{}]*)\}", short_search_css)
+        short_dialog_css = short_dialog.group(1) if short_dialog else ""
+        expect(vh_fallbacks_before_dvh(short_dialog_css), "docs css: short-height search dialog height/max-height must declare a vh fallback before 100dvh")
         expect(re.search(r"\.search-head\s*\{[^{}]*padding", short_search_css) is not None, "docs css: short-height search header must compact padding")
         expect(re.search(r"\.search-footer\s*\{[^{}]*padding", short_search_css) is not None, "docs css: short-height search footer must compact padding")
     mobile_search = re.search(r"@media\s*\(max-width:\s*480px\)\s*\{([\s\S]*?)\n\}", docs_css_rules)
     if mobile_search is not None:
         expect(re.search(r"\.search-dialog\s*\{[^{}]*height:\s*[^;]*100dvh", mobile_search.group(1)) is not None, "docs css: mobile search dialog height must account for its top margin")
+        mobile_dialog = re.search(r"\.search-dialog\s*\{([^{}]*)\}", mobile_search.group(1))
+        mobile_dialog_css = mobile_dialog.group(1) if mobile_dialog else ""
+        expect(vh_fallbacks_before_dvh(mobile_dialog_css), "docs css: mobile search dialog height/max-height must declare a vh fallback before 100dvh")
     expect(bool(docs_js), "docs js: missing docs.js")
     for token in ("scrollPaddingTop", "scrollHeight", "atScrollEnd", "aria-current", '"location"', "getClientRects", "defaultPrevented", "metaKey", "ctrlKey", "shiftKey", "altKey", "button !== 0"):
         expect(token in docs_js, f"docs js: TOC scrollspy missing {token}")
@@ -1196,9 +1222,14 @@ def check_search_index(scanned: dict[str, dict]) -> None:
     expect('event.key === "Escape"' in js and "closeSearch()" in js, "search: Escape close handling missing")
     reveal_search_body = js_function_body(js, "revealSearchOption")
     update_selection_body = js_function_body(js, "updateSelectionDom")
+    render_results_body = js_function_body(js, "renderResults")
+    run_search_body = js_function_body(js, "runSearch")
     expect(re.search(r"\bsearchResults\.scrollTop\s*(?:[+\-]?=)", reveal_search_body) is not None, "search: revealSearchOption must adjust only searchResults.scrollTop")
     expect(re.search(r"\brevealSearchOption\s*\(", update_selection_body) is not None, "search: selection must reveal options through revealSearchOption")
     expect("scrollIntoView" not in reveal_search_body and "scrollIntoView" not in update_selection_body, "search: keyboard selection must not call scrollIntoView on dialog ancestors")
+    expect("getBoundingClientRect" not in reveal_search_body and "offsetTop" in reveal_search_body and "offsetHeight" in reveal_search_body and "clientHeight" in reveal_search_body, "search: revealSearchOption must use untransformed offset/scroll metrics")
+    expect(re.search(r"searchResults\.innerHTML\s*=\s*\"\";\s*searchResults\.scrollTop\s*=\s*0\s*;", render_results_body) is not None, "search: renderResults must reset results scrollTop")
+    expect(re.search(r"searchResults\.innerHTML\s*=\s*\"\";\s*searchResults\.scrollTop\s*=\s*0\s*;", run_search_body) is not None, "search: clearing results must reset results scrollTop")
 
 
 def check_source_sections(nife_dir: Path, landing_version: str) -> None:

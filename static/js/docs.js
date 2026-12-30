@@ -447,13 +447,23 @@
     }
 
     function revealSearchOption(item) {
-      var listRect = searchResults.getBoundingClientRect();
-      var itemRect = item.getBoundingClientRect();
+      var top = 0;
+      var node = item;
+      while (node && node !== searchResults) {
+        top += node.offsetTop;
+        node = node.offsetParent;
+      }
+      if (node !== searchResults) {
+        return;
+      }
+      var bottom = top + item.offsetHeight;
       var margin = 8;
-      if (itemRect.top < listRect.top + margin) {
-        searchResults.scrollTop -= listRect.top + margin - itemRect.top;
-      } else if (itemRect.bottom > listRect.bottom - margin) {
-        searchResults.scrollTop += itemRect.bottom - (listRect.bottom - margin);
+      var viewTop = searchResults.scrollTop;
+      var viewBottom = viewTop + searchResults.clientHeight;
+      if (top < viewTop + margin) {
+        searchResults.scrollTop = Math.max(0, top - margin);
+      } else if (bottom > viewBottom - margin) {
+        searchResults.scrollTop = bottom + margin - searchResults.clientHeight;
       }
     }
 
@@ -517,6 +527,7 @@
       resultEntries = entries;
       selectedIndex = -1;
       searchResults.innerHTML = "";
+      searchResults.scrollTop = 0;
       searchInput.removeAttribute("aria-activedescendant");
       if (!entries.length) {
         searchInput.setAttribute("aria-expanded", "false");
@@ -556,6 +567,7 @@
         resultEntries = [];
         selectedIndex = -1;
         searchResults.innerHTML = "";
+        searchResults.scrollTop = 0;
         searchInput.removeAttribute("aria-activedescendant");
         searchInput.setAttribute("aria-expanded", "false");
         if (searchEmpty) {

@@ -1811,7 +1811,9 @@
   --focus-ring: var(--blue);
   width: min(720px, calc(100vw - 32px));
   max-width: none;
+  height: min(720px, calc(100vh - 8vh - 20px));
   height: min(720px, calc(100dvh - 8vh - 20px));
+  max-height: calc(100vh - 16px);
   max-height: calc(100dvh - 16px);
   margin: 8vh auto auto;
   padding: 0;
@@ -1970,8 +1972,11 @@
 }
 
 .search-results {
+  position: relative;
   display: grid;
   flex: 1 1 0;
+  align-content: start;
+  grid-auto-rows: max-content;
   gap: 2px;
   min-height: 0;
   padding: 10px 12px 12px;
@@ -2359,7 +2364,9 @@
 
   .search-dialog {
     width: calc(100vw - 16px);
+    height: min(720px, calc(100vh - 4vh - 12px));
     height: min(720px, calc(100dvh - 4vh - 12px));
+    max-height: calc(100vh - 16px);
     max-height: calc(100dvh - 16px);
     margin-top: 4vh;
   }
@@ -2414,7 +2421,9 @@
 
 @media (max-height: 520px) {
   .search-dialog {
+    height: calc(100vh - 16px);
     height: calc(100dvh - 16px);
+    max-height: calc(100vh - 16px);
     max-height: calc(100dvh - 16px);
     margin-top: 8px;
   }
