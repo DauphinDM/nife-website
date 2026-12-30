@@ -3217,32 +3217,56 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
     reland_hash_body = js_function_body(docs_js, "relandInitialHashTarget")
     instant_scroll_body = js_function_body(docs_js, "scrollToTargetInstantly")
     clear_hash_body = js_function_body(docs_js, "clearInitialHashLanding")
+    user_scroll_body = js_function_body(docs_js, "markInitialHashUserScroll")
+    key_scroll_body = js_function_body(docs_js, "markInitialHashKeyScroll")
+    scrollbar_scroll_body = js_function_body(docs_js, "markInitialHashScrollbarScroll")
     fonts_ready_handler = re.search(r"document\.fonts\.ready\.then\s*\(\s*function\s*\(\)\s*\{([\s\S]*?)\n\s*\}\);", docs_js)
     pageshow_handler = re.search(r"window\.addEventListener\(\s*\"pageshow\"\s*,\s*function\s*\(\)\s*\{([\s\S]*?)\n  \}\);", docs_js)
     expect(
         re.search(r"\binitialHash\s*=", land_hash_body) is not None
         and re.search(r"\binitialHashTarget\s*=\s*target\b", land_hash_body) is not None
         and re.search(r"\binitialHashLandedY\s*=", land_hash_body) is not None
+        and re.search(r"\binitialHashBottomClamped\s*=\s*desired\s*>=\s*maxScroll\s*-\s*1\b", land_hash_body) is not None
+        and re.search(r"\binitialHashUserScrolled\s*=\s*false\b", land_hash_body) is not None
         and re.search(r"scrollToTargetInstantly\s*\(\s*target\s*\)", land_hash_body) is not None,
-        "docs js: initial hash landing must record the hash, target and landed scroll position",
+        "docs js: initial hash landing must record the hash, target, landed scroll position, bottom-clamped state and reset user-scroll state",
     )
     expect(
-        re.search(r"scrollBehavior\s*=\s*\"auto\"", instant_scroll_body) is not None
-        and re.search(r"scrollIntoView\s*\(\s*\{\s*block:\s*\"start\"\s*\}\s*\)", instant_scroll_body) is not None,
-        "docs js: deep-link landing must force instant block:start scrolling",
+        re.search(r"previousBehavior\s*=\s*root\.style\.scrollBehavior", instant_scroll_body) is not None
+        and re.search(r"scrollBehavior\s*=\s*\"auto\"", instant_scroll_body) is not None
+        and re.search(r"try\s*\{[\s\S]*?target\.scrollIntoView\s*\(\s*\{\s*block:\s*\"start\"\s*\}\s*\)[\s\S]*?\}\s*finally\s*\{[\s\S]*?root\.style\.scrollBehavior\s*=\s*previousBehavior\s*;", instant_scroll_body) is not None,
+        "docs js: deep-link landing must force instant block:start scrolling and restore scrollBehavior in finally",
     )
     expect(
         re.search(r"window\.location\.hash[\s\S]*?!==\s*initialHash", reland_hash_body) is not None
+        and re.search(r"if\s*\(\s*initialHashUserScrolled\s*\)\s*\{\s*return\s*;\s*\}", reland_hash_body) is not None
         and re.search(r"hasLayout\s*\(\s*target\s*\)", reland_hash_body) is not None
         and re.search(r"Math\.abs\s*\(\s*scrollTop\s*-\s*initialHashLandedY\s*\)", reland_hash_body) is not None
         and re.search(r"Math\.abs\s*\(\s*scrollTop\s*-\s*expected\s*\)", reland_hash_body) is not None
+        and re.search(r"var\s+tolerance\s*=\s*initialHashBottomClamped\s*\|\|\s*desired\s*>=\s*maxScroll\s*-\s*1\s*\?\s*32\s*:\s*2\s*;", reland_hash_body) is not None
         and re.search(r"maxScroll\s*<=\s*1", reland_hash_body) is not None
         and re.search(r"scrollToTargetInstantly\s*\(\s*target\s*\)[\s\S]*?requestScrollUpdate\s*\(", reland_hash_body) is not None,
-        "docs js: font-settled hash re-landing must guard hash, layout, non-scrollable pages and user scroll before updating",
+        "docs js: font-settled hash re-landing must guard hash, layout, non-scrollable pages, user scroll input and anchor-lag tolerance before updating",
     )
     expect(
-        re.search(r"initialHash\s*=\s*\"\"", clear_hash_body) is not None and re.search(r"clearInitialHashLanding\s*\(\s*\)", sync_hash_body) is not None,
-        "docs js: hash changes must cancel pending initial-hash re-landing",
+        re.search(r"initialHash\s*=\s*\"\"", clear_hash_body) is not None
+        and re.search(r"initialHashUserScrolled\s*=\s*false\b", clear_hash_body) is not None
+        and re.search(r"clearInitialHashLanding\s*\(\s*\)", sync_hash_body) is not None,
+        "docs js: hash changes must cancel pending initial-hash re-landing and clear user-scroll state",
+    )
+    expect(
+        re.search(r"initialHashUserScrolled\s*=\s*true\b", user_scroll_body) is not None
+        and re.search(r"initialHashUserScrolled\s*=\s*true\b", key_scroll_body) is not None
+        and all(token in key_scroll_body for token in ('"ArrowDown"', '"ArrowUp"', '"PageDown"', '"PageUp"', '"Home"', '"End"'))
+        and re.search(r"initialHashUserScrolled\s*=\s*true\b", scrollbar_scroll_body) is not None
+        and re.search(r"clientX\s*>=\s*document\.documentElement\.clientWidth", scrollbar_scroll_body) is not None
+        and re.search(r"addEventListener\(\s*\"wheel\"\s*,\s*markInitialHashUserScroll", docs_js) is not None
+        and re.search(r"addEventListener\(\s*\"touchstart\"\s*,\s*markInitialHashUserScroll", docs_js) is not None
+        and re.search(r"addEventListener\(\s*\"touchmove\"\s*,\s*markInitialHashUserScroll", docs_js) is not None
+        and re.search(r"addEventListener\(\s*\"keydown\"\s*,\s*markInitialHashKeyScroll", docs_js) is not None
+        and re.search(r"addEventListener\(\s*\"pointerdown\"\s*,\s*markInitialHashScrollbarScroll", docs_js) is not None
+        and re.search(r"addEventListener\(\s*\"mousedown\"\s*,\s*markInitialHashScrollbarScroll", docs_js) is not None,
+        "docs js: initial hash re-land must track wheel, touch, scroll-key and scrollbar-drag user scroll input",
     )
     expect(
         fonts_ready_handler is not None

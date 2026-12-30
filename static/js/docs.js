@@ -31,6 +31,7 @@
   var initialHashTarget = null;
   var initialHashLandedY = 0;
   var initialHashBottomClamped = false;
+  var initialHashUserScrolled = false;
 
   function decodeFragment(value) {
     try {
@@ -269,14 +270,44 @@
     initialHashTarget = null;
     initialHashLandedY = 0;
     initialHashBottomClamped = false;
+    initialHashUserScrolled = false;
   }
 
   function scrollToTargetInstantly(target) {
     var root = document.documentElement;
     var previousBehavior = root.style.scrollBehavior;
     root.style.scrollBehavior = "auto";
-    target.scrollIntoView({ block: "start" });
-    root.style.scrollBehavior = previousBehavior;
+    try {
+      target.scrollIntoView({ block: "start" });
+    } finally {
+      root.style.scrollBehavior = previousBehavior;
+    }
+  }
+
+  function markInitialHashUserScroll() {
+    if (initialHash) {
+      initialHashUserScrolled = true;
+    }
+  }
+
+  function markInitialHashKeyScroll(event) {
+    if (!initialHash) {
+      return;
+    }
+    var target = event.target;
+    if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable)) {
+      return;
+    }
+    var key = event.key;
+    if (key === "ArrowDown" || key === "ArrowUp" || key === "PageDown" || key === "PageUp" || key === "Home" || key === "End" || key === " " || key === "Spacebar") {
+      initialHashUserScrolled = true;
+    }
+  }
+
+  function markInitialHashScrollbarScroll(event) {
+    if (initialHash && event.clientX >= document.documentElement.clientWidth) {
+      initialHashUserScrolled = true;
+    }
   }
 
   function landInitialHashTarget() {
@@ -293,6 +324,7 @@
     var scrollTop = window.scrollY || root.scrollTop || 0;
     var maxScroll = root.scrollHeight - window.innerHeight;
     var desired = target.getBoundingClientRect().top + scrollTop - scrollOffset();
+    initialHashUserScrolled = false;
     scrollToTargetInstantly(target);
     initialHash = hash;
     initialHashTarget = target;
@@ -306,6 +338,9 @@
     }
     if ((window.location.hash || "") !== initialHash) {
       clearInitialHashLanding();
+      return;
+    }
+    if (initialHashUserScrolled) {
       return;
     }
     var target = initialHashTarget;
@@ -332,6 +367,12 @@
   }
 
   window.addEventListener("scroll", requestScrollUpdate, { passive: true });
+  window.addEventListener("wheel", markInitialHashUserScroll, { passive: true });
+  window.addEventListener("touchstart", markInitialHashUserScroll, { passive: true });
+  window.addEventListener("touchmove", markInitialHashUserScroll, { passive: true });
+  window.addEventListener("keydown", markInitialHashKeyScroll);
+  window.addEventListener("pointerdown", markInitialHashScrollbarScroll, { passive: true });
+  window.addEventListener("mousedown", markInitialHashScrollbarScroll, { passive: true });
   window.addEventListener("resize", function () {
     requestScrollUpdate();
     requestTocClearanceUpdate();
