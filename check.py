@@ -605,7 +605,10 @@ def _context_label(context: tuple[str, ...]) -> str:
 
 def _selector_specificity(compounds: list[dict[str, object]]) -> tuple[int, int, int]:
     ids = sum(len(compound["ids"]) for compound in compounds)
-    classes = sum(len(compound["classes"]) + len(compound["states"]) for compound in compounds)
+    classes = sum(
+        len(compound["classes"]) + len(compound["states"]) + len(compound["attributes"])
+        for compound in compounds
+    )
     tags = sum((1 if compound["tag"] else 0) + (1 if compound["pseudo_element"] else 0) for compound in compounds)
     return (ids, classes, tags)
 
@@ -710,6 +713,15 @@ def _parse_outline_color(winners: dict[str, tuple[str, tuple[int, ...]]], variab
     return None
 
 
+def _parse_css_opacity(value: str, variables: dict[str, str]) -> float:
+    resolved = _resolve_css_value(value, variables).strip().lower()
+    if resolved.endswith("%"):
+        opacity = float(resolved[:-1]) / 100.0
+    else:
+        opacity = float(resolved)
+    return max(0.0, min(1.0, opacity))
+
+
 def _resolve_element_chain(
     rules: list[_CssRule],
     context: tuple[str, ...],
@@ -747,6 +759,7 @@ def _resolve_element_chain(
             background = _composite_css_color(_parse_background_color(background_value[1], node_variables), parent_background)
         else:
             background = parent_background
+        opacity = _parse_css_opacity(winners["opacity"][0], node_variables) if "opacity" in winners else 1.0
         entries.append(
             {
                 "element": node,
@@ -754,6 +767,7 @@ def _resolve_element_chain(
                 "variables": node_variables,
                 "color": color,
                 "background": background,
+                "opacity": opacity,
             }
         )
         parent_color = color
@@ -2498,7 +2512,14 @@ def _evaluate_docs_search_contrast(docs_css: str, base_css: str = "") -> dict[st
     for name, target in _docs_search_contrast_targets().items():
         try:
             entries = _resolve_element_chain(rules, (), target)
-            evaluation["results"][name] = _contrast_ratio(entries[-1]["color"], entries[-1]["background"])
+            color = entries[-1]["color"]
+            if name == "placeholder" and "color" not in entries[-1]["winners"]:
+                color = _parse_css_color("#757575", {})
+            opacity = 1.0
+            for entry in entries:
+                opacity *= entry.get("opacity", 1.0)
+            color = (color[0], color[1], color[2], color[3] * opacity)
+            evaluation["results"][name] = _contrast_ratio(color, entries[-1]["background"])
         except (KeyError, ValueError) as error:
             evaluation["errors"].append(f"{name} contrast could not be resolved: {error}")
     return evaluation
@@ -2545,6 +2566,35 @@ def _check_docs_search_contrast_self_tests() -> None:
     base_eval = _evaluate_docs_search_contrast(base)
     expect(_docs_search_evaluation_passes(base_eval), "docs search contrast self-test: baseline fixture must pass")
 
+    attribute_selector = _parse_css_selector('.search-result[aria-selected="true"]')
+    class_selector = _parse_css_selector(".search-result.is-selected")
+    hover_selector = _parse_css_selector(".search-result:hover")
+    expect(
+        attribute_selector is not None
+        and class_selector is not None
+        and hover_selector is not None
+        and _selector_specificity(attribute_selector[0]) == (0, 2, 0)
+        and _selector_specificity(attribute_selector[0]) == _selector_specificity(class_selector[0])
+        and _selector_specificity(attribute_selector[0]) == _selector_specificity(hover_selector[0]),
+        "docs search contrast self-test: attribute selectors must rank as class-level specificity against classes and :hover",
+    )
+    attribute_only_selected = base.replace(
+        '.search-result.is-selected, .search-result[aria-selected="true"] { background: var(--blue); color: var(--bone); }',
+        '.search-result[aria-selected="true"] { background: var(--blue); color: var(--bone); }',
+    )
+    expect(
+        attribute_only_selected != base,
+        "docs search contrast self-test: attribute-only selected mutation must apply",
+    )
+    attribute_only_eval = _evaluate_docs_search_contrast(attribute_only_selected)
+    attribute_only_selected_hover = attribute_only_eval["results"].get("selected hover snippet")
+    expect(
+        _docs_search_evaluation_passes(attribute_only_eval)
+        and attribute_only_selected_hover is not None
+        and abs(attribute_only_selected_hover - 4.9838) < 0.01,
+        "docs search contrast self-test: attribute-only selected rule must beat :hover and pass near 4.98:1",
+    )
+
     old_placeholder = base.replace(
         ".search-form input::placeholder { color: var(--muted-light); opacity: 1; }",
         ".search-form input::placeholder { color: rgba(14, 14, 17, 0.5); opacity: 1; }",
@@ -2557,6 +2607,37 @@ def _check_docs_search_contrast_self_tests() -> None:
         and abs(placeholder_ratio - 3.5648) < 0.01
         and not _docs_search_evaluation_passes(placeholder_eval),
         "docs search contrast self-test: old placeholder must fail near 3.57:1",
+    )
+
+    deleted_placeholder = base.replace(
+        ".search-form input::placeholder { color: var(--muted-light); opacity: 1; }",
+        "",
+    )
+    expect(
+        deleted_placeholder != base,
+        "docs search contrast self-test: placeholder deletion mutation must apply",
+    )
+    deleted_eval = _evaluate_docs_search_contrast(deleted_placeholder)
+    deleted_ratio = deleted_eval["results"].get("placeholder")
+    expect(
+        deleted_ratio is not None
+        and abs(deleted_ratio - 4.3388) < 0.01
+        and not _docs_search_evaluation_passes(deleted_eval),
+        "docs search contrast self-test: deleted placeholder rule must model UA #757575 and fail near 4.34:1",
+    )
+
+    faded_placeholder = base.replace(
+        ".search-form input::placeholder { color: var(--muted-light); opacity: 1; }",
+        ".search-form input::placeholder { color: var(--muted-light); opacity: 0.5; }",
+    )
+    expect(faded_placeholder != base, "docs search contrast self-test: placeholder opacity mutation must apply")
+    faded_eval = _evaluate_docs_search_contrast(faded_placeholder)
+    faded_ratio = faded_eval["results"].get("placeholder")
+    expect(
+        faded_ratio is not None
+        and abs(faded_ratio - 2.1086) < 0.01
+        and not _docs_search_evaluation_passes(faded_eval),
+        "docs search contrast self-test: placeholder opacity must composite into foreground alpha and fail near 2.11:1",
     )
 
     old_mark = base.replace(
