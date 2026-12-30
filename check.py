@@ -3420,6 +3420,12 @@ def _sidebar_reveal_contract_problems(js: str) -> list[str]:
             "revealSidebarOnOpen",
             "markSidebarUserScroll",
             "sidebarScrolledExternally",
+            "resetSidebarAutoScroll",
+            "clearSidebarInputPending",
+            "armSidebarScrollInput",
+            "sidebarScrollbarPointer",
+            "handleSidebarPointerInput",
+            "handleSidebarKeyInput",
         )
     )
     if "scrollIntoView" in no_scroll_helpers:
@@ -3437,11 +3443,58 @@ def _sidebar_reveal_contract_problems(js: str) -> list[str]:
         problems.append("sidebar reveal must skip a hidden/unlaid-out sidebar")
     if "sidebarHead" not in reveal or "sticky" not in reveal or "fixed" not in reveal or re.search(r"\.bottom\b", reveal) is None or "position" not in reveal:
         problems.append("sidebar reveal must account for the sticky .sidebar-head bottom inset")
+    reset_body = js_function_body(js, "resetSidebarAutoScroll")
+    if (
+        not reset_body
+        or re.search(r"\bsidebarHasAutoScroll\s*=\s*false\b", reset_body) is None
+        or "sidebarAutoScrollTop" not in reset_body
+        or "sidebarAutoMaxScroll" not in reset_body
+    ):
+        problems.append("resetSidebarAutoScroll must clear and refresh the auto-scroll baseline")
+    hidden_reset = False
+    for match in re.finditer(r"if\s*\(([^{}]*)\)\s*\{([^{}]*)\}", reveal):
+        condition, body = match.group(1), match.group(2)
+        if re.search(r"!\s*(?:visible\b|sidebarIsVisible\b)", condition) and "resetSidebarAutoScroll" in body:
+            hidden_reset = True
+            break
+    if not hidden_reset:
+        problems.append("sidebar reveal must reset the auto-scroll baseline when hidden or non-overflowing")
+    if re.search(r"if\s*\(\s*maxScroll\s*!==\s*sidebarAutoMaxScroll\s*\)\s*\{\s*resetSidebarAutoScroll\s*\(\s*\)\s*;\s*\}", reveal) is None:
+        problems.append("sidebar reveal must reset the auto-scroll baseline when maxScroll changes")
     if re.search(r"if\s*\([^{}]*sidebarUserScrolled[^{}]*\)\s*\{\s*return\s*;", reveal) is None:
         problems.append("sidebar reveal must respect manual sidebar scroll state")
     mark = js_function_body(js, "markSidebarUserScroll")
     if re.search(r"\bsidebarUserScrolled\s*=\s*true\b", mark) is None:
         problems.append("sidebar reveal must track manual sidebar scroll input")
+    arm = js_function_body(js, "armSidebarScrollInput")
+    if not arm or re.search(r"sidebarMaxScroll\s*\(\s*\)\s*<=\s*0", arm) is None:
+        problems.append("sidebar input must be gated on scrollable sidebar (maxScroll > 0)")
+    if not arm or "sidebarInputPending" not in arm or "sidebarInputBaseTop" not in arm or re.search(r"sidebarUserScrolled\s*=\s*true", arm) is not None:
+        problems.append("sidebar input must arm pending user scroll instead of latching manual state")
+    pointer_helper = js_function_body(js, "sidebarScrollbarPointer")
+    if (
+        not pointer_helper
+        or re.search(r"event\.target\s*!==\s*docsSidebar", pointer_helper) is None
+        or "sidebarMaxScroll()" not in pointer_helper
+        or "clientX" not in pointer_helper
+        or "rect.right" not in pointer_helper
+        or "offsetWidth" not in pointer_helper
+        or "clientWidth" not in pointer_helper
+    ):
+        problems.append("sidebar pointer input must be limited to the scrollbar edge")
+    pointer_handler = js_function_body(js, "handleSidebarPointerInput")
+    if "armSidebarScrollInput" not in pointer_handler or "markSidebarUserScroll" in pointer_handler:
+        problems.append("sidebar pointer input must arm pending scroll instead of latching manual state")
+    key_handler = js_function_body(js, "handleSidebarKeyInput")
+    if (
+        not key_handler
+        or "docsSidebar.contains(document.activeElement)" not in key_handler
+        or "sidebarMaxScroll() <= 0" not in key_handler
+        or "isSidebarScrollKey" not in key_handler
+        or "armSidebarScrollInput" not in key_handler
+        or "markSidebarUserScroll" in key_handler
+    ):
+        problems.append("sidebar keyboard input must require focus and scrollability and arm pending scroll")
     listener_groups = (
         ("wheel", (r'docsSidebar\.addEventListener\(\s*["\']wheel["\']',)),
         ("touch", (r'docsSidebar\.addEventListener\(\s*["\']touchstart["\']', r'docsSidebar\.addEventListener\(\s*["\']touchmove["\']')),
@@ -3452,10 +3505,30 @@ def _sidebar_reveal_contract_problems(js: str) -> list[str]:
     for label, patterns in listener_groups:
         if not any(re.search(pattern, js) for pattern in patterns):
             problems.append(f"sidebar reveal must track manual {label} input on the sidebar")
+    for event_name in ("wheel", "touchstart", "touchmove"):
+        if re.search(rf'docsSidebar\.addEventListener\(\s*["\']{event_name}["\']\s*,\s*armSidebarScrollInput\b', js) is None:
+            problems.append(f"sidebar {event_name} input must arm pending user scroll")
+    if re.search(r'docsSidebar\.addEventListener\(\s*["\'](?:wheel|touchstart|touchmove|pointerdown|mousedown|keydown)["\']\s*,\s*markSidebarUserScroll\b', js) is not None:
+        problems.append("sidebar input listeners must not latch manual scroll without actual movement")
     if "isSidebarScrollKey" not in js:
         problems.append("sidebar reveal must track scroll keys on the sidebar")
-    setup_match = re.search(r"if\s*\(\s*docsSidebar\s*\)\s*\{", js)
-    if setup_match is None or "revealActiveSidebarLink()" not in _js_brace_body(js, setup_match.end() - 1):
+    scroll_listener = re.search(r'docsSidebar\.addEventListener\(\s*["\']scroll["\']\s*,\s*function\s*\([^)]*\)\s*\{', js)
+    scroll_body = _js_brace_body(js, scroll_listener.end() - 1) if scroll_listener else ""
+    if scroll_listener is None:
+        problems.append("sidebar scroll listener missing")
+    else:
+        if "armSidebarScrollInput" in scroll_body or re.search(r"sidebarUserScrolled\s*=\s*true\b", scroll_body) is not None:
+            problems.append("sidebar scroll listener must confirm pending input through markSidebarUserScroll")
+        if re.search(r"sidebarInputPending[\s\S]*?scrollTop[\s\S]*?sidebarInputBaseTop", scroll_body) is None or "markSidebarUserScroll" not in scroll_body:
+            problems.append("sidebar scroll listener must confirm pending user input only when scrollTop moves")
+        if "requestSidebarReveal" not in scroll_body:
+            problems.append("sidebar scroll listener must queue auto reveal when no manual movement occurred")
+    setup_match = None
+    for match in re.finditer(r"if\s*\(\s*docsSidebar\s*\)\s*\{", js):
+        if "revealActiveSidebarLink()" in _js_brace_body(js, match.end() - 1):
+            setup_match = match
+            break
+    if setup_match is None:
         problems.append("sidebar reveal must run on init")
     fonts_handler = re.search(r"document\.fonts\.ready\.then\s*\(\s*function\s*\(\)\s*\{([\s\S]*?)\n\s*\}\);", js)
     if fonts_handler is None or re.search(r"(?:requestSidebarReveal|revealActiveSidebarLink)\s*\(", fonts_handler.group(1)) is None:
@@ -3495,8 +3568,43 @@ def _check_sidebar_reveal_self_tests(js: str) -> None:
         1,
     )
     no_margin = js.replace("var margin = 8;", "var margin = 0;", 1)
-    no_hidden_guard = js.replace("if (!docsSidebar || sidebarUserScrolled || !sidebarIsVisible()) {", "if (!docsSidebar || sidebarUserScrolled) {", 1)
-    no_manual_guard = js.replace("sidebarUserScrolled || !sidebarIsVisible()", "!sidebarIsVisible()", 1)
+    no_hidden_guard = js.replace("if (!visible || maxScroll <= 0) {", "if (maxScroll <= 0) {", 1)
+    no_manual_guard = js.replace("if (!docsSidebar || sidebarUserScrolled) {", "if (!docsSidebar) {", 1)
+    no_hidden_reset = js.replace(
+        "if (!visible || maxScroll <= 0) {\n      resetSidebarAutoScroll();\n      clearSidebarInputPending();\n      return;\n    }",
+        "if (!visible || maxScroll <= 0) {\n      return;\n    }",
+        1,
+    )
+    no_max_scroll_reset = js.replace(
+        "if (maxScroll !== sidebarAutoMaxScroll) {\n      resetSidebarAutoScroll();\n    }",
+        "",
+        1,
+    )
+    no_scrollability_gate = js.replace(
+        "if (!docsSidebar || sidebarUserScrolled || sidebarMaxScroll() <= 0) {",
+        "if (!docsSidebar || sidebarUserScrolled) {",
+        1,
+    )
+    no_pending_latch = js.replace(
+        "    if (!sidebarInputPending) {\n      sidebarInputPending = true;\n      sidebarInputBaseTop = docsSidebar.scrollTop;\n    }",
+        "    sidebarUserScrolled = true;",
+        1,
+    )
+    no_pointer_restriction = js.replace(
+        "if (!docsSidebar || event.target !== docsSidebar || sidebarMaxScroll() <= 0) {",
+        "if (false) {",
+        1,
+    )
+    direct_wheel_latch = js.replace(
+        'docsSidebar.addEventListener("wheel", armSidebarScrollInput',
+        'docsSidebar.addEventListener("wheel", markSidebarUserScroll',
+        1,
+    )
+    no_scroll_pending_confirm = js.replace(
+        "if (sidebarInputPending && Math.abs(docsSidebar.scrollTop - sidebarInputBaseTop) > 0.5) {",
+        "if (false) {",
+        2,
+    )
     no_sticky_head = js.replace('headStyle.position === "sticky" || headStyle.position === "fixed"', "false", 1)
     no_resize_observer = js.replace("new ResizeObserver(requestSidebarReveal)", "new ResizeObserver(function () {})", 1)
     no_fonts_hook = re.sub(
@@ -3510,8 +3618,15 @@ def _check_sidebar_reveal_self_tests(js: str) -> None:
         ("missing scrollTop assignment", no_scroll, "must assign docsSidebar.scrollTop"),
         ("scrollIntoView call", with_scroll_into_view, "must not use scrollIntoView"),
         ("missing 8px margin", no_margin, "8px margin"),
-        ("missing hidden guard", no_hidden_guard, "must skip a hidden/unlaid-out sidebar"),
+        ("missing hidden guard", no_hidden_guard, "must reset the auto-scroll baseline when hidden or non-overflowing"),
         ("missing manual scroll guard", no_manual_guard, "must respect manual sidebar scroll state"),
+        ("missing hidden/non-overflow baseline reset", no_hidden_reset, "must reset the auto-scroll baseline when hidden or non-overflowing"),
+        ("missing max-scroll baseline reset", no_max_scroll_reset, "must reset the auto-scroll baseline when maxScroll changes"),
+        ("missing scrollability gate", no_scrollability_gate, "gated on scrollable sidebar"),
+        ("missing pending input latch", no_pending_latch, "arm pending user scroll instead of latching manual state"),
+        ("missing pointer edge restriction", no_pointer_restriction, "limited to the scrollbar edge"),
+        ("direct wheel manual latch", direct_wheel_latch, "must not latch manual scroll without actual movement"),
+        ("missing scroll input confirmation", no_scroll_pending_confirm, "must confirm pending user input only when scrollTop moves"),
         ("missing sticky head inset", no_sticky_head, "sticky .sidebar-head bottom inset"),
         ("missing ResizeObserver", no_resize_observer, "ResizeObserver must trigger sidebar reveal"),
         ("missing fonts hook", no_fonts_hook, "document.fonts.ready must trigger sidebar reveal"),
