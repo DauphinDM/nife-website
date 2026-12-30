@@ -1,0 +1,145 @@
+    <section class="page-head section-ink" aria-labelledby="page-title">
+      <div class="container">
+        <h1 id="page-title">Download Nife {{VERSION}}</h1>
+        <p class="page-lede">Current stable release for Linux x64 and Windows x64. Pick the build for your system; every release includes the compiler, all 48 libraries, examples and the engine plugin host.</p>
+        <div class="page-actions">
+          <a class="btn btn-lime" href="{{INSTALL_MANAGER}}/releases/latest">Get the Installation Manager <svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg></a>
+          <a class="btn btn-bone" href="{{GITHUB}}/releases/latest">Latest release on GitHub</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="platform section-lime" id="platform" aria-labelledby="platform-title">
+      <div class="container">
+        <div class="platform-head">
+          <h2 id="platform-title">Get the build for this device.</h2>
+          <p data-platform-status aria-live="polite">Choose a platform below, or let this page detect it.</p>
+        </div>
+        <div class="platform-switch" role="group" aria-label="Choose platform">
+          <button type="button" data-platform-select="linux" aria-pressed="true">Linux x64</button>
+          <button type="button" data-platform-select="windows" aria-pressed="false">Windows x64</button>
+          <button type="button" data-platform-select="other" aria-pressed="false">Other / macOS</button>
+        </div>
+        <div class="platform-panel" data-platform-panel="linux">
+          <h3>Linux x64</h3>
+          <p>Static, syscall-only binaries when there are no native imports. The tarball is the simplest complete install.</p>
+          <div class="platform-actions">
+            <a class="btn btn-ink" href="{{DL_LINUX_TARBALL}}">Download <code>nife-{{VERSION}}-linux-x64.tar.gz</code> <svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg></a>
+            <a class="btn btn-outline" href="{{INSTALL_MANAGER}}/releases/latest">Get Installation Manager <svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg></a>
+          </div>
+          <ul class="platform-links" aria-label="Other Linux packages">
+            <li><a href="{{DL_LINUX_APPIMAGE}}">AppImage <code>Nife-{{VERSION}}-x86_64.AppImage</code></a></li>
+            <li><a href="{{DL_LINUX_DEB}}">Debian/Ubuntu <code>nife_{{VERSION}}-1_amd64.deb</code></a></li>
+            <li><a href="{{DL_LINUX_RPM}}">Fedora/RPM <code>nife-{{VERSION}}-1.x86_64.rpm</code></a></li>
+            <li><a href="{{DL_LINUX_ARCH}}">Arch <code>nife-{{VERSION}}-1-x86_64.pkg.tar.zst</code></a></li>
+          </ul>
+        </div>
+        <div class="platform-panel" data-platform-panel="windows" hidden>
+          <h3>Windows x64</h3>
+          <p>Portable ZIP with the compiler, 48 libraries, examples and engine host. Windows binaries are not code-signed; CI runs them through Wine and native Windows execution is unverified.</p>
+          <div class="platform-actions">
+            <a class="btn btn-ink" href="{{DL_WINDOWS_ZIP}}">Download <code>nife-{{VERSION}}-windows-x64.zip</code> <svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg></a>
+            <a class="btn btn-outline" href="{{INSTALL_MANAGER}}/releases/latest">Nife Installation Manager <svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg></a>
+          </div>
+        </div>
+        <div class="platform-panel" data-platform-panel="other" hidden>
+          <h3>Linux x64 and Windows x64</h3>
+          <p>Nife currently publishes Linux x64 and Windows x64 builds only. On macOS or ARM, use a Linux x64 container or VM, use the Installation Manager on a supported host, or build from source with CMake 3.20+ and a C++20 compiler.</p>
+          <div class="platform-actions">
+            <a class="btn btn-ink" href="{{DL_LINUX_TARBALL}}">Linux x64 <code>.tar.gz</code> <svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg></a>
+            <a class="btn btn-ink" href="{{DL_WINDOWS_ZIP}}">Windows x64 <code>.zip</code> <svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg></a>
+            <a class="btn btn-outline" href="{{INSTALL_MANAGER}}/releases/latest">Installation Manager <svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg></a>
+            <a class="btn btn-outline" href="{{DL_SOURCE}}">Source tarball <svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="download section-bone" id="downloads" aria-labelledby="download-title">
+      <div class="container">
+        <div class="download-head">
+          <h2 id="download-title">All downloads</h2>
+          <p>The current stable release for Linux x64 and Windows x64. Full installs include all 48 <code>.nife</code> libraries, examples and the C# engine plugin host.</p>
+        </div>
+        <div class="download-columns download-columns-three">
+          <div class="download-group" data-download-group="linux">
+            <h3>Linux x64</h3>
+            <ul class="download-list">
+              <li><a href="{{DL_LINUX_TARBALL}}"><span>Tarball</span><code>nife-{{VERSION}}-linux-x64.tar.gz</code><svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg></a></li>
+              <li><a href="{{DL_LINUX_APPIMAGE}}"><span>AppImage</span><code>Nife-{{VERSION}}-x86_64.AppImage</code><svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg></a></li>
+              <li><a href="{{DL_LINUX_DEB}}"><span>Debian and Ubuntu</span><code>nife_{{VERSION}}-1_amd64.deb</code><svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg></a></li>
+              <li><a href="{{DL_LINUX_RPM}}"><span>Fedora and RPM</span><code>nife-{{VERSION}}-1.x86_64.rpm</code><svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg></a></li>
+              <li><a href="{{DL_LINUX_ARCH}}"><span>Arch package</span><code>nife-{{VERSION}}-1-x86_64.pkg.tar.zst</code><svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg></a></li>
+            </ul>
+          </div>
+          <div class="download-group" data-download-group="windows">
+            <h3>Windows x64</h3>
+            <ul class="download-list">
+              <li><a href="{{DL_WINDOWS_ZIP}}"><span>Portable ZIP</span><code>nife-{{VERSION}}-windows-x64.zip</code><svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg></a></li>
+            </ul>
+            <p class="download-caveat">Windows binaries are not code-signed. CI compiles both targets and runs binaries through Wine; native Windows execution is unverified.</p>
+          </div>
+          <div class="download-group" data-download-group="source">
+            <h3>Source</h3>
+            <ul class="download-list">
+              <li><a href="{{DL_SOURCE}}"><span>Source tarball</span><code>nife-{{VERSION}}.tar.gz</code><svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg></a></li>
+            </ul>
+            <p class="download-caveat">Build with CMake 3.20+ and a C++20 compiler. SDL2, OpenGL and Vulkan are runtime requirements for graphical examples; the engine host needs the .NET 10 SDK.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="download-extra section-bone-light" id="install" aria-labelledby="install-title">
+      <div class="container">
+        <div class="manager-feature">
+          <div class="manager-feature-copy">
+            <h2 id="install-title">Install, update, repair and remove with the Nife Installation Manager.</h2>
+            <p>A small native desktop app for Linux x64 and Windows x64, built with Nife's Neat toolkit. It reads live releases and component catalogs from GitHub, verifies downloads against SHA-256 digests, and keeps installs transactional. No Nife builds are bundled.</p>
+          </div>
+          <div class="manager-feature-actions">
+            <a class="btn btn-ink" href="{{INSTALL_MANAGER}}/releases/latest">Download Installation Manager <svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg></a>
+            <a class="btn btn-outline" href="{{INSTALL_MANAGER}}">Source and docs <svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></a>
+          </div>
+        </div>
+        <div class="install-grid">
+          <div class="install-block">
+            <h3>Signed repositories</h3>
+            <p>APT, DNF and pacman repositories with a published signing key.</p>
+            <a class="text-link external" href="{{PACKAGES}}">Open nife-packages <svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg></a>
+            <p class="fingerprint"><span>Key fingerprint</span><code>6956B753A5C1751DA32C42AB6CB270459AF64E01</code></p>
+          </div>
+          <div class="install-block install-block-commands">
+            <h3>Homebrew, Scoop and Nix</h3>
+            <div class="command-list">
+              <div class="command-row" data-copy-scope>
+                <code>brew tap DauphinDM/nife &amp;&amp; brew trust --formula dauphindm/nife/nife &amp;&amp; brew install nife</code>
+                <button class="copy-btn" type="button" data-copy aria-label="Copy Homebrew command">
+                  <svg class="icon icon-copy" aria-hidden="true"><use href="#icon-copy"/></svg>
+                  <svg class="icon icon-check" aria-hidden="true"><use href="#icon-check"/></svg>
+                  <span class="copy-label">Copy</span>
+                </button>
+              </div>
+              <div class="command-row" data-copy-scope>
+                <code>scoop bucket add nife https://github.com/DauphinDM/scoop-nife &amp;&amp; scoop install nife</code>
+                <button class="copy-btn" type="button" data-copy aria-label="Copy Scoop command">
+                  <svg class="icon icon-copy" aria-hidden="true"><use href="#icon-copy"/></svg>
+                  <svg class="icon icon-check" aria-hidden="true"><use href="#icon-check"/></svg>
+                  <span class="copy-label">Copy</span>
+                </button>
+              </div>
+              <div class="command-row" data-copy-scope>
+                <code>nix build github:DauphinDM/nife#nife</code>
+                <button class="copy-btn" type="button" data-copy aria-label="Copy Nix command">
+                  <svg class="icon icon-copy" aria-hidden="true"><use href="#icon-copy"/></svg>
+                  <svg class="icon icon-check" aria-hidden="true"><use href="#icon-check"/></svg>
+                  <span class="copy-label">Copy</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="download-releases">Releases: <a href="{{RELEASE_LATEST}}">latest</a> <span aria-hidden="true">|</span> <a href="{{RELEASE_PAGE}}">v{{VERSION}}</a> <span aria-hidden="true">|</span> <a href="{{GITHUB}}/releases">all releases on GitHub</a> <span aria-hidden="true">|</span> <a href="docs/getting-started.html">quick start</a></p>
+        <p class="download-caveat">Windows binaries are not code-signed. Native Windows execution is unverified. The repository has no <code>LICENSE</code> file; <code>LicenseRef-Nife</code> is metadata, not a license grant. <a href="docs/reference/limits.html">Read limits and status</a>.</p>
+      </div>
+    </section>

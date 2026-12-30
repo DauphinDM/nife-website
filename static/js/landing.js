@@ -353,4 +353,64 @@
       });
     }
   }
+
+  /* Platform-aware download recommendation (download.html, progressive). */
+  var platformButtons = Array.prototype.slice.call(document.querySelectorAll("[data-platform-select]"));
+  var platformPanels = Array.prototype.slice.call(document.querySelectorAll("[data-platform-panel]"));
+  var platformStatus = document.querySelector("[data-platform-status]");
+  if (platformPanels.length) {
+    var setPlatform = function (platform, detected) {
+      var valid = platform === "linux" || platform === "windows" || platform === "other";
+      var selected = valid ? platform : "other";
+      platformPanels.forEach(function (panel) {
+        panel.hidden = panel.getAttribute("data-platform-panel") !== selected;
+      });
+      platformButtons.forEach(function (button) {
+        button.setAttribute("aria-pressed", button.getAttribute("data-platform-select") === selected ? "true" : "false");
+      });
+      if (platformStatus) {
+        var prefix = detected ? "Detected " : "Showing ";
+        if (selected === "linux") {
+          platformStatus.textContent = prefix + "Linux x64. Recommended Linux build first; all Linux packages, Windows and source builds are below.";
+        } else if (selected === "windows") {
+          platformStatus.textContent = prefix + "Windows x64. Portable ZIP and Installation Manager first; Linux and source builds are below.";
+        } else {
+          platformStatus.textContent = prefix + "other platform. Nife publishes Linux x64 and Windows x64 builds; all downloads are below.";
+        }
+      }
+    };
+    var detectDownloadPlatform = function () {
+      var userAgent = navigator.userAgent || "";
+      var platformText = navigator.platform || "";
+      if (/Android|iPhone|iPad|iPod|CrOS/i.test(userAgent)) {
+        return "other";
+      }
+      if (/Windows|Win32|Win64/i.test(userAgent)) {
+        return "windows";
+      }
+      if (/Macintosh|Mac OS X|Darwin/i.test(userAgent)) {
+        return "other";
+      }
+      if (/Linux|X11|Ubuntu|Fedora|Debian|Arch/i.test(userAgent)) {
+        return "linux";
+      }
+      if (/Win/i.test(platformText)) {
+        return "windows";
+      }
+      if (/Mac/i.test(platformText)) {
+        return "other";
+      }
+      if (/Linux|X11/i.test(platformText)) {
+        return "linux";
+      }
+      return "other";
+    };
+    platformButtons.forEach(function (button) {
+      button.addEventListener("click", function () {
+        setPlatform(button.getAttribute("data-platform-select"), false);
+      });
+    });
+    setPlatform(detectDownloadPlatform(), true);
+  }
+
 })();

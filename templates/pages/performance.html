@@ -1,0 +1,57 @@
+    <section class="page-head section-ink" aria-labelledby="page-title">
+      <div class="container">
+        <h1 id="page-title">Performance</h1>
+        <p class="page-lede">Measured on x86-64 Linux Release builds. Every number below comes with the command used to reproduce it.</p>
+        <div class="page-actions"><a class="btn btn-lime" href="docs/performance.html">Performance notes <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></div>
+      </div>
+    </section>
+    <section class="performance section-ink" id="performance" aria-labelledby="performance-title">
+      <div class="container">
+        <div class="perf-head">
+          <h2 id="performance-title">Direct codegen, measured against the baseline and against Rust.</h2>
+          <div class="perf-head-side">
+            <p><code>nifec</code> emits compact x86-64 with bounded inlining, loop register placement, SSE2 vector paths and branch relaxation. These are development x86-64 Linux Release medians; lower is better and results depend on hardware and version.</p>
+          </div>
+        </div>
+        <div class="perf-layout">
+          <div class="perf-table-wrap">
+            <table class="perf-table">
+              <caption class="sr-only">Benchmark medians, baseline and current in milliseconds</caption>
+              <thead>
+                <tr><th scope="col">Benchmark</th><th scope="col">Baseline</th><th scope="col">Current</th><th scope="col">Change</th></tr>
+              </thead>
+              <tbody>
+                <tr><td data-label="Benchmark">20M integer loop</td><td data-label="Baseline">39.16 ms</td><td data-label="Current"><strong>15.16 ms</strong></td><td data-label="Change" class="change">-61%</td></tr>
+                <tr><td data-label="Benchmark">4M byte writes and reads</td><td data-label="Baseline">19.57 ms</td><td data-label="Current"><strong>10.27 ms</strong></td><td data-label="Change" class="change">-48%</td></tr>
+                <tr><td data-label="Benchmark">JSON array validation</td><td data-label="Baseline">199.57 ms</td><td data-label="Current"><strong>11.87 ms</strong></td><td data-label="Change" class="change">-94.1%</td></tr>
+                <tr><td data-label="Benchmark">Base64 encode and 3 decodes</td><td data-label="Baseline">359.59 ms</td><td data-label="Current"><strong>14.04 ms</strong></td><td data-label="Change" class="change">-96.1%</td></tr>
+                <tr><td data-label="Benchmark">100k 240-byte case-insensitive compares</td><td data-label="Baseline">1364.44 ms</td><td data-label="Current"><strong>3.87 ms</strong></td><td data-label="Change" class="change">-99.7%</td></tr>
+                <tr><td data-label="Benchmark">Landscape example</td><td data-label="Baseline">29.75 ms</td><td data-label="Current"><strong>6.87 ms</strong></td><td data-label="Change" class="change">-77%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <aside class="parity" aria-label="Rust parity summary">
+            <h3>Pass 73 | Rust parity</h3>
+            <p>Head-to-head with 15 Rust equivalents over 7 runs and 2 warmups. Rust/Nife geometric mean: compile <strong>71.38x</strong>, runtime <strong>1.05x</strong> in Nife's favor, binary size <strong>203.81x</strong>, stripped <strong>154.85x</strong>.</p>
+            <div class="tally" aria-label="Nife wins 7, Rust wins 4, ties 4">
+              <span><strong>7</strong> Nife wins</span>
+              <span><strong>4</strong> Rust wins</span>
+              <span><strong>4</strong> Ties</span>
+            </div>
+            <a class="text-link" href="docs/performance.html">Benchmark method and full notes <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+          </aside>
+        </div>
+        <div class="code-sheet perf-command" data-copy-scope>
+          <div class="code-head">
+            <span class="code-lang">Shell | reproduce</span>
+            <button class="copy-btn" type="button" data-copy aria-label="Copy benchmark commands">
+              <svg class="icon icon-copy" aria-hidden="true"><use href="#icon-copy"/></svg>
+              <svg class="icon icon-check" aria-hidden="true"><use href="#icon-check"/></svg>
+              <span class="copy-label">Copy</span>
+            </button>
+          </div>
+          <pre tabindex="0"><code class="language-sh">python3 tests/bench.py --nifec build/nifec --runs 5 --warmup 1 --json build/bench/results.json
+python3 tests/rust_parity.py --nifec build/nifec --runs 11 --warmup 2</code></pre>
+        </div>
+      </div>
+    </section>

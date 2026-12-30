@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-nife-version="0.9.0">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Examples | Nife</title>
+  <meta name="description" content="Nife examples: a software rasterizer, SDL2 window, OpenGL crystal, Vulkan scene, BMP tools, WAV synth, plus the .NET 10 engine plugin host and screenshots.">
+  <meta name="nife-version" content="0.9.0">
+  <meta name="theme-color" content="#0e0e11">
+  <link rel="icon" href="assets/favicon.png" type="image/png">
+  <link rel="stylesheet" href="assets/fonts/familjen-grotesk/font.css">
+  <link rel="stylesheet" href="assets/fonts/ibm-plex-mono/font.css">
+  <link rel="stylesheet" href="assets/css/landing.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+  <script src="assets/js/syntax.js" defer></script>
+  <script src="assets/js/landing.js" defer></script>
+</head>
+<body class="landing" data-page="landing" data-page-id="examples" data-nav-breakpoint="981">
+  <a class="skip-link" href="#main-content" data-nav-inert>Skip to content</a>
+
+  <svg class="svg-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="icon-github" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.3-4.3-2.2-6-2.6m12 5v-3.6c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 3.1 5.6 3.4 5.6 3.4a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.8c0 4.5 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
+    <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="icon-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="header-capsule">
+      <a class="brand" href="index.html" aria-label="Nife home" data-nav-inert>
+        <img class="brand-logo" src="assets/img/nife-logo-dark.png" alt="Nife" width="112" height="43">
+      </a>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="language.html">Language</a>
+        <a href="libraries.html">Libraries</a>
+        <a href="performance.html">Performance</a>
+        <a href="examples.html">Examples</a>
+        <a href="docs/index.html">Docs</a>
+        <a class="nav-panel-link" href="download.html">Download</a>
+      </nav>
+      <div class="header-spacer"></div>
+      <div class="header-actions">
+        <a class="header-github" href="https://github.com/DauphinDM/nife" aria-label="Nife on GitHub" data-nav-inert>
+          <svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg>
+        </a>
+        <a class="btn btn-lime header-cta" href="download.html" data-nav-inert>Download</a>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-controls="site-nav" aria-expanded="false" aria-label="Open navigation" data-label-open="Open navigation" data-label-close="Close navigation">
+          <span data-nav-label>Menu</span>
+          <svg class="icon nav-icon-open" aria-hidden="true"><use href="#icon-menu"/></svg>
+          <svg class="icon nav-icon-close" aria-hidden="true"><use href="#icon-close"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <div class="nav-backdrop" data-nav-close aria-hidden="true" hidden></div>
+
+  <main id="main-content" data-nav-inert>
+    <section class="page-head section-ink" aria-labelledby="page-title">
+      <div class="container">
+        <h1 id="page-title">Examples</h1>
+        <p class="page-lede">Eleven complete Nife programs, real rendered output and a C# engine host that loads a Nife gameplay library.</p>
+        <div class="page-actions"><a class="btn btn-lime" href="docs/examples.html">Examples guide <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a class="btn btn-bone" href="docs/engine.html">Engine plugin ABI</a></div>
+      </div>
+    </section>
+    <section class="shots section-bone-light" id="screenshots" aria-labelledby="screenshots-title">
+      <div class="container">
+        <div class="shots-head">
+          <h2 id="screenshots-title">Pixels, windows and shaders from Nife source.</h2>
+          <div class="shots-head-side">
+            <p>No engine is required for the first one: a sunset-lake rasterizer runs without a graphics driver and writes a 32-bit BMP. The rest open real SDL2, OpenGL and Vulkan surfaces.</p>
+            <a class="text-link" href="docs/examples.html">Build and run notes <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+          </div>
+        </div>
+        <div class="shots-gallery">
+          <a class="shot shot-landscape" href="docs/examples.html#landscape">
+            <figure>
+              <div class="shot-frame"><img src="assets/img/screenshots/landscape.png" alt="Sunset lake landscape rendered by landscape.nife" width="800" height="450" loading="lazy"></div>
+              <figcaption>
+                <h3>Sunset lake, no GPU needed</h3>
+                <p><code>landscape.nife</code> draws into an owned pixel buffer and writes a top-down 32-bit BMP.</p>
+                <span class="shot-meta">Software rasterizer | 800 x 450</span>
+              </figcaption>
+            </figure>
+          </a>
+          <a class="shot shot-orbit" href="docs/examples.html#preview">
+            <figure>
+              <div class="shot-frame"><img src="assets/img/screenshots/orbit.png" alt="Orbit animation in an SDL2 window" width="640" height="360" loading="lazy"></div>
+              <figcaption>
+                <h3>An orbiting planet in real time</h3>
+                <p><code>preview.nife</code> software-renders each frame, uploads a streaming texture and verifies RGB readback with <code>--test</code>.</p>
+                <span class="shot-meta">SDL2 window | 640 x 360</span>
+              </figcaption>
+            </figure>
+          </a>
+          <a class="shot shot-prism" href="docs/examples.html#crystal">
+            <figure>
+              <div class="shot-frame"><img src="assets/img/screenshots/prism.png" alt="Prism, a rotating faceted crystal drawn with OpenGL" width="800" height="500" loading="lazy"></div>
+              <figcaption>
+                <h3>A faceted crystal, orbit rings and stars</h3>
+                <p><code>crystal.nife</code> uses SDL2 and compatibility-profile OpenGL through <code>lib/OpenGL.nife</code>.</p>
+                <span class="shot-meta">OpenGL | 800 x 500</span>
+              </figcaption>
+            </figure>
+          </a>
+          <a class="shot shot-vulkan" href="docs/examples.html#vulkan">
+            <figure>
+              <div class="shot-frame"><img src="assets/img/screenshots/vulkan.png" alt="A faceted crystal and orbiting shards rendered with Vulkan" width="800" height="600" loading="lazy"></div>
+              <figcaption>
+                <h3>Warm crystal and shards on Vulkan</h3>
+                <p><code>vulkan_scene.nife</code> embeds SPIR-V shaders, renders with depth buffering and verifies three offscreen frames.</p>
+                <span class="shot-meta">Vulkan 1.0 | 800 x 600 | offscreen test</span>
+              </figcaption>
+            </figure>
+          </a>
+        </div>
+      </div>
+    </section>
+    <section class="examples section-bone" id="examples" aria-labelledby="examples-title">
+      <div class="container">
+        <div class="examples-head">
+          <h2 id="examples-title">From command-line tools to a native plugin host.</h2>
+          <p>Every example builds from a single Nife source file with the same compiler. The engine demo goes one step further: a .NET 10 host loads Nife gameplay as a C-ABI shared library.</p>
+        </div>
+        <div class="examples-layout">
+          <div class="engine">
+            <h3>C# host. Nife gameplay. A C ABI between them.</h3>
+            <p>The .NET 10 C# host loads <code>libgameplay.so</code> or <code>gameplay.dll</code> with <code>NativeLibrary</code>, calls 8 exports every frame and draws 12 entities on three rings in a 960 x 600 SDL2 and OpenGL window. No NuGet packages are used.</p>
+            <p class="export-list"><span>Exported functions</span> <code>EntityCount</code>, <code>EntityKind</code>, <code>EntityX</code>, <code>EntityY</code>, <code>EntityZ</code>, <code>EntityScale</code>, <code>EntitySpin</code>, <code>EntityColor</code>. The headless check verifies 120 simulated frames.</p>
+            <div class="code-sheet" data-copy-scope>
+              <div class="code-head">
+                <span class="code-lang">Shell | headless check</span>
+                <button class="copy-btn" type="button" data-copy aria-label="Copy engine check command">
+                  <svg class="icon icon-copy" aria-hidden="true"><use href="#icon-copy"/></svg>
+                  <svg class="icon icon-check" aria-hidden="true"><use href="#icon-check"/></svg>
+                  <span class="copy-label">Copy</span>
+                </button>
+              </div>
+              <pre tabindex="0"><code class="language-sh">cmake --build build --target engine_plugin
+./build/engine/host/NifeEngine --plugin ./build/engine/linux-x64/libgameplay.so --test
+# NifeEngine: loaded plugin with 12 entities; verified 120 simulated frames</code></pre>
+            </div>
+            <a class="text-link" href="docs/engine.html">Engine and plugin ABI <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+          </div>
+          <div class="example-index-wrap">
+            <h3>11 examples, real output</h3>
+            <p>Build all targets with <code>cmake --build build --target examples</code> for Linux and Windows.</p>
+            <ul class="example-index">
+              <li><a href="docs/examples.html#landscape"><code>landscape</code><span>Software rasterizer to BMP</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></li>
+              <li><a href="docs/examples.html#preview"><code>preview</code><span>SDL2 window, orbiting planet</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></li>
+              <li><a href="docs/examples.html#crystal"><code>crystal</code><span>OpenGL crystal, rings, starfield</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></li>
+              <li><a href="docs/examples.html#vulkan"><code>vulkan_scene</code><span>Vulkan 1.0 crystal and shards</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></li>
+              <li><a href="docs/examples.html#bmp"><code>bmp</code><span>Grayscale, invert, rotate BMPs</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></li>
+              <li><a href="docs/examples.html#wc"><code>wc</code><span>Streaming stdin word count</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></li>
+              <li><a href="docs/examples.html#codec"><code>codec</code><span>Base64, hex, CRC-32</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></li>
+              <li><a href="docs/examples.html#stats"><code>stats</code><span>Count, min, median, max</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></li>
+              <li><a href="docs/examples.html#terrain"><code>terrain</code><span>Procedural PPM island map</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></li>
+              <li><a href="docs/examples.html#tone"><code>tone</code><span>1.5 s mono PCM WAV synth</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></li>
+              <li><a href="docs/examples.html#generics"><code>generics</code><span>Generic structs, functions, methods</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></li>
+            </ul>
+            <a class="text-link" href="docs/examples.html">Examples guide <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer" data-nav-inert>
+    <div class="container footer-top">
+      <div class="footer-columns">
+        <div class="footer-brand">
+          <a class="brand" href="index.html" aria-label="Nife home">
+            <img class="brand-logo" src="assets/img/nife-logo-dark.png" alt="Nife" width="112" height="43">
+          </a>
+          <p>A systems programming language and native x86-64 compiler for Linux ELF64 and Windows PE32+.</p>
+        </div>
+        <div class="footer-col">
+          <h2>Product</h2>
+          <ul>
+            <li><a href="docs/index.html">Documentation</a></li>
+            <li><a href="download.html">Download</a></li>
+            <li><a href="language.html">Language</a></li>
+            <li><a href="docs/language/index.html">Language guide</a></li>
+            <li><a href="libraries.html">Libraries</a></li>
+            <li><a href="docs/reference/libraries.html">Library reference</a></li>
+            <li><a href="examples.html">Examples</a></li>
+            <li><a href="docs/examples.html">Examples guide</a></li>
+            <li><a href="performance.html">Performance</a></li>
+            <li><a href="docs/performance.html">Performance notes</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>Ecosystem</h2>
+          <ul>
+            <li><a href="https://github.com/DauphinDM/nife">GitHub repository</a></li>
+            <li><a href="https://github.com/DauphinDM/arc-nife">Arc Nife plugin</a></li>
+            <li><a href="https://github.com/DauphinDM/nife-installation-manager">Installation Manager</a></li>
+            <li><a href="https://dauphindm.github.io/nife-packages/">nife-packages repositories</a></li>
+            <li><a href="https://github.com/DauphinDM/homebrew-nife">Homebrew tap</a></li>
+            <li><a href="https://github.com/DauphinDM/scoop-nife">Scoop bucket</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>Resources</h2>
+          <ul>
+            <li><a href="docs/getting-started.html">Getting started</a></li>
+            <li><a href="docs/reference/catalog.html">Standard library catalog</a></li>
+            <li><a href="docs/reference/abi.html">ABI and output formats</a></li>
+            <li><a href="docs/compiler.html">Compiler source</a></li>
+            <li><a href="docs/testing.html">Testing and benchmarks</a></li>
+            <li><a href="docs/changelog.html">Changelog</a></li>
+            <li><a href="docs/reference/limits.html">Limits and status</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-wordmark" aria-hidden="true"><span>N</span><span>I</span><span>F</span><span>E</span></div>
+    <div class="container footer-bottom">
+      <p class="footer-meta">Nife 0.9.0 | Linux x64 and Windows x64 | <a href="https://github.com/DauphinDM/nife/blob/development/README.md">README source</a> | <a href="https://github.com/DauphinDM/nife/releases/tag/v0.9.0">release v0.9.0</a></p>
+      <p class="footer-caveat">Windows binaries are not code-signed. Native Windows execution is unverified. The repository has no <code>LICENSE</code> file; <code>LicenseRef-Nife</code> is metadata, not a license grant. <a href="docs/reference/limits.html">Read limits and status</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>

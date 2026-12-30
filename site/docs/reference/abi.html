@@ -7,7 +7,7 @@
   <meta name="description" content="Nife&#x27;s C-ABI exports, shared library layout, native extern calls, numeric-only struct rules and exact ELF64 / PE32+ output formats.">
   <meta name="nife-version" content="0.9.0">
   <meta name="theme-color" content="#f4f0e6">
-  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../assets/favicon.png" type="image/png">
   <script src="../../assets/js/theme.js"></script>
   <link rel="stylesheet" href="../../assets/fonts/familjen-grotesk/font.css">
   <link rel="stylesheet" href="../../assets/fonts/ibm-plex-mono/font.css">
@@ -17,11 +17,6 @@
 <body class="docs-page" id="top" data-page="docs" data-page-id="abi" data-root="../../" data-nav-breakpoint="1041">
   <a class="skip-link" href="#main-content" data-nav-inert>Skip to content</a>
   <svg class="icon-sprite" aria-hidden="true" focusable="false" width="0" height="0">
-  <symbol id="i-logo" viewBox="0 0 36 36">
-    <circle cx="18" cy="18" r="16" fill="#2845ff"/>
-    <circle cx="18" cy="18" r="14.5" fill="none" stroke="#f4f0e6" stroke-opacity="0.28" stroke-width="1"/>
-    <circle cx="27.5" cy="8.5" r="4.5" fill="#dfff57"/>
-  </symbol>
   <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5H6.5A2.5 2.5 0 0 0 4 21Z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></symbol>
@@ -61,8 +56,7 @@
         <svg class="icon nav-icon-close" aria-hidden="true"><use href="#i-close"/></svg>
       </button>
       <a class="brand" href="../../index.html" aria-label="Nife home" data-nav-inert>
-        <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><use href="#i-logo"/></svg>
-        <span class="brand-word">nife</span>
+        <img class="brand-logo" src="../../assets/img/nife-logo-dark.png" alt="Nife" width="104" height="40">
       </a>
       <a class="docs-header-title" href="../../docs/index.html" data-nav-inert>
         <span class="docs-title-label">Docs</span>
@@ -71,8 +65,9 @@
       <div class="header-spacer"></div>
       <nav class="docs-top-nav" aria-label="Site" data-nav-inert>
         <a href="../../index.html">Home</a>
-        <a href="../../index.html#download">Download</a>
-        <a href="../../index.html#libraries">Libraries</a>
+        <a href="../../download.html">Download</a>
+        <a href="https://github.com/DauphinDM/nife-installation-manager/releases/latest">Manager</a>
+        <a href="../../libraries.html">Libraries</a>
         <a href="https://github.com/DauphinDM/nife">GitHub</a>
       </nav>
       <button class="docs-search-trigger" type="button" data-search-open aria-label="Search documentation" aria-haspopup="dialog" data-nav-inert>
@@ -134,7 +129,8 @@
       </nav>
       <div class="sidebar-foot">
         <a href="https://github.com/DauphinDM/nife"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg> GitHub repository</a>
-        <a href="../../index.html#download"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Download v0.9.0</a>
+        <a href="../../download.html"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Download v0.9.0</a>
+        <a href="https://github.com/DauphinDM/nife-installation-manager/releases/latest"><svg class="icon" aria-hidden="true"><use href="#i-external"/></svg> Installation Manager</a>
       </div>
     </aside>
 
@@ -273,6 +269,7 @@ extern("libpair.so", "pair.dll") Pair c_add(Pair a, Pair b);</code></pre>
     </div>
   </dialog>
 
+  <script src="../../assets/js/syntax.js" defer></script>
   <script src="../../assets/js/site.js" defer></script>
   <script src="../../assets/js/docs.js" defer></script>
 </body>

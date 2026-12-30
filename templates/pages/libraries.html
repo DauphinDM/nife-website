@@ -1,0 +1,43 @@
+    <section class="page-head section-ink" aria-labelledby="page-title">
+      <div class="container">
+        <h1 id="page-title">Libraries</h1>
+        <p class="page-lede">Forty-eight reusable modules in ten groups, from collections and math to JSON, graphics, WebFrame, OpenGL and Vulkan.</p>
+        <div class="page-actions"><a class="btn btn-lime" href="docs/reference/catalog.html">Open the catalog <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a class="btn btn-bone" href="docs/reference/libraries.html">API reference</a></div>
+      </div>
+    </section>
+    <section class="libraries section-bone" id="libraries" aria-labelledby="libraries-title">
+      <div class="container">
+        <div class="lib-head">
+          <h2 id="libraries-title">48 libraries.<br>10 groups.<br>Written in Nife.</h2>
+          <div class="lib-head-copy">
+            <p>Add <code>using Base64;</code> and <code>nifec</code> loads that module and its dependencies from the toolchain. Selective imports and aliases work too: <code>using Json.IsValid;</code> and <code>using Math as M;</code>.</p>
+            <p>Dependencies stay shallow. <code>Window</code>, <code>Image</code> and <code>Ppm</code> use <code>Graphics</code>; <code>Json</code> uses <code>Utf8</code>; <code>Vector</code> and <code>Quaternion</code> use <code>Math</code>. <code>WebFrame</code> and <code>Neat</code> each load their own native helper.</p>
+            <div class="lib-actions">
+              <a class="btn btn-ink" href="docs/reference/libraries.html">Library reference <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+              <a class="text-link" href="docs/reference/catalog.html">Browse the catalog <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+            </div>
+          </div>
+        </div>
+        <div class="lib-layout">
+          <div class="lib-directory">
+            <div class="group-list" role="group" aria-label="Library catalog groups">
+              {{LIB_GROUPS}}
+            </div>
+          </div>
+          <aside class="lib-aside" aria-label="Library example">
+            <div class="code-sheet" data-copy-scope>
+              <div class="code-head">
+                <span class="code-lang">Nife | inspect.nife</span>
+                <button class="copy-btn" type="button" data-copy aria-label="Copy library example">
+                  <svg class="icon icon-copy" aria-hidden="true"><use href="#icon-copy"/></svg>
+                  <svg class="icon icon-check" aria-hidden="true"><use href="#icon-check"/></svg>
+                  <span class="copy-label">Copy</span>
+                </button>
+              </div>
+              <pre tabindex="0"><code class="language-nife">{{LIB_SAMPLE_CODE}}</code></pre>
+            </div>
+            <p class="lib-aside-note">48 modules across 10 groups ship with the toolchain. <code>using</code> resolves dependencies automatically.</p>
+          </aside>
+        </div>
+      </div>
+    </section>

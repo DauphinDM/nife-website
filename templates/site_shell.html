@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-nife-version="{{VERSION}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{PAGE_TITLE}}</title>
+  <meta name="description" content="{{PAGE_DESCRIPTION}}">
+  <meta name="nife-version" content="{{VERSION}}">
+  <meta name="theme-color" content="#0e0e11">
+  <link rel="icon" href="assets/favicon.png" type="image/png">
+  <link rel="stylesheet" href="assets/fonts/familjen-grotesk/font.css">
+  <link rel="stylesheet" href="assets/fonts/ibm-plex-mono/font.css">
+  <link rel="stylesheet" href="assets/css/landing.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+  <script src="assets/js/syntax.js" defer></script>
+  <script src="assets/js/landing.js" defer></script>
+</head>
+<body class="landing" data-page="landing" data-page-id="{{PAGE_ID}}" data-nav-breakpoint="981">
+  <a class="skip-link" href="#main-content" data-nav-inert>Skip to content</a>
+
+  <svg class="svg-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="icon-github" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.3-4.3-2.2-6-2.6m12 5v-3.6c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 3.1 5.6 3.4 5.6 3.4a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.8c0 4.5 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
+    <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="icon-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="header-capsule">
+      <a class="brand" href="index.html" aria-label="Nife home" data-nav-inert>
+        <img class="brand-logo" src="assets/img/nife-logo-dark.png" alt="Nife" width="112" height="43">
+      </a>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="language.html">Language</a>
+        <a href="libraries.html">Libraries</a>
+        <a href="performance.html">Performance</a>
+        <a href="examples.html">Examples</a>
+        <a href="docs/index.html">Docs</a>
+        <a class="nav-panel-link" href="download.html">Download</a>
+      </nav>
+      <div class="header-spacer"></div>
+      <div class="header-actions">
+        <a class="header-github" href="{{GITHUB}}" aria-label="Nife on GitHub" data-nav-inert>
+          <svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg>
+        </a>
+        <a class="btn btn-lime header-cta" href="download.html" data-nav-inert>Download</a>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-controls="site-nav" aria-expanded="false" aria-label="Open navigation" data-label-open="Open navigation" data-label-close="Close navigation">
+          <span data-nav-label>Menu</span>
+          <svg class="icon nav-icon-open" aria-hidden="true"><use href="#icon-menu"/></svg>
+          <svg class="icon nav-icon-close" aria-hidden="true"><use href="#icon-close"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <div class="nav-backdrop" data-nav-close aria-hidden="true" hidden></div>
+
+  <main id="main-content" data-nav-inert>
+{{PAGE_BODY}}
+  </main>
+
+  <footer class="site-footer" data-nav-inert>
+    <div class="container footer-top">
+      <div class="footer-columns">
+        <div class="footer-brand">
+          <a class="brand" href="index.html" aria-label="Nife home">
+            <img class="brand-logo" src="assets/img/nife-logo-dark.png" alt="Nife" width="112" height="43">
+          </a>
+          <p>A systems programming language and native x86-64 compiler for Linux ELF64 and Windows PE32+.</p>
+        </div>
+        <div class="footer-col">
+          <h2>Product</h2>
+          <ul>
+            <li><a href="docs/index.html">Documentation</a></li>
+            <li><a href="download.html">Download</a></li>
+            <li><a href="language.html">Language</a></li>
+            <li><a href="docs/language/index.html">Language guide</a></li>
+            <li><a href="libraries.html">Libraries</a></li>
+            <li><a href="docs/reference/libraries.html">Library reference</a></li>
+            <li><a href="examples.html">Examples</a></li>
+            <li><a href="docs/examples.html">Examples guide</a></li>
+            <li><a href="performance.html">Performance</a></li>
+            <li><a href="docs/performance.html">Performance notes</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>Ecosystem</h2>
+          <ul>
+            <li><a href="{{GITHUB}}">GitHub repository</a></li>
+            <li><a href="{{ARC_NIFE}}">Arc Nife plugin</a></li>
+            <li><a href="{{INSTALL_MANAGER}}">Installation Manager</a></li>
+            <li><a href="{{PACKAGES}}">nife-packages repositories</a></li>
+            <li><a href="{{HOMEBREW}}">Homebrew tap</a></li>
+            <li><a href="{{SCOOP}}">Scoop bucket</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>Resources</h2>
+          <ul>
+            <li><a href="docs/getting-started.html">Getting started</a></li>
+            <li><a href="docs/reference/catalog.html">Standard library catalog</a></li>
+            <li><a href="docs/reference/abi.html">ABI and output formats</a></li>
+            <li><a href="docs/compiler.html">Compiler source</a></li>
+            <li><a href="docs/testing.html">Testing and benchmarks</a></li>
+            <li><a href="docs/changelog.html">Changelog</a></li>
+            <li><a href="docs/reference/limits.html">Limits and status</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-wordmark" aria-hidden="true"><span>N</span><span>I</span><span>F</span><span>E</span></div>
+    <div class="container footer-bottom">
+      <p class="footer-meta">Nife {{VERSION}} | Linux x64 and Windows x64 | <a href="{{GITHUB}}/blob/development/README.md">README source</a> | <a href="{{RELEASE_PAGE}}">release v{{VERSION}}</a></p>
+      <p class="footer-caveat">Windows binaries are not code-signed. Native Windows execution is unverified. The repository has no <code>LICENSE</code> file; <code>LicenseRef-Nife</code> is metadata, not a license grant. <a href="docs/reference/limits.html">Read limits and status</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>

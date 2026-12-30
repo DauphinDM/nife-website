@@ -455,6 +455,10 @@ def check_no_external_assets(scanned: dict[str, dict]) -> None:
         elif rel_font.endswith("OFL.txt"):
             text = data.decode("utf-8", "replace")
             expect("SIL Open Font License" in text and "1.1" in text, f"fonts: {rel_font} is not the OFL 1.1 license")
+    for rel_img in ("assets/favicon.png", "assets/img/nife-logo-dark.png", "assets/img/nife-logo-light.png"):
+        img_path = SITE / rel_img
+        if expect(img_path.is_file(), f"branding: missing {rel_img}"):
+            expect(img_path.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"), f"branding: {rel_img} is not a PNG")
     for js_path in sorted((SITE / "assets" / "js").glob("*.js")):
         js = js_path.read_text(encoding="utf-8")
         expect(not re.search(r"fetch\(\s*['\"]https?://", js), f"{js_path.name}: remote fetch found")
@@ -496,106 +500,210 @@ def check_links(scanned: dict[str, dict]) -> None:
                 expect(fragment in all_ids.get(target_rel, set()), f"{rel}: missing fragment #{fragment} in {target_rel} ({value})")
 
 
-def check_landing(scanned: dict[str, dict]) -> str:
-    raw = scanned["index.html"]["raw"]
-    page = scanned["index.html"]
-    visible = strip_html_text(raw)
-    hrefs = {value for tag, attr, value in page["links"] if tag == "a" and attr == "href"}
-    expect('data-page="landing"' in raw, "landing: missing data-page=landing")
-    expect('<html lang="en" data-theme="dark" data-nife-version="' in raw, "landing: default dark theme or version attribute not set")
-    expect("<title>" in raw and "Nife" in raw.split("<title>", 1)[1].split("</title>", 1)[0], "landing: title missing Nife")
-    expect('name="description"' in raw, "landing: meta description missing")
-    expect('data-nav-breakpoint="981"' in raw, "landing: nav breakpoint must be 981")
-    expect('data-label-close="Close navigation"' in raw, "landing: mobile nav close label missing")
-    expect(raw.count("data-nav-inert") >= 6, "landing: background inert markers missing")
-    expect("docs/index.html" in hrefs, "landing: docs home link missing")
-    expect("<kbd>/</kbd>" not in raw, "landing: dead '/' search shortcut must not be advertised")
-    for section_id in ("documentation", "download", "why", "language", "libraries", "screenshots", "performance", "examples"):
-        expect(f'id="{section_id}"' in raw, f"landing: missing section #{section_id}")
-    expect("data-nav-toggle" in raw, "landing: missing mobile nav toggle")
-    expect("assets/js/landing.js" in raw, "landing: missing local landing JS")
-    expect("assets/js/theme.js" not in raw and "assets/js/docs.js" not in raw, "landing: landing must not depend on docs/theme JS")
-    expect("assets/css/landing.css" in raw, "landing: missing local landing CSS")
-    expect("assets/fonts/familjen-grotesk/font.css" in raw and "assets/fonts/ibm-plex-mono/font.css" in raw, "landing: local font CSS links missing")
-    docs_rows = re.findall(r'<a class="docs-row[^"]*" href="([^"]+)"', raw)
-    expect(len(docs_rows) == 9, f"landing: expected 9 docs rows, found {len(docs_rows)}")
-    for target in LANDING_DOC_LINKS:
-        expect(target in docs_rows, f"landing: docs row missing {target}")
-    expect(any(href.startswith("docs/reference/catalog.html") for href in hrefs), "landing: library catalog link missing")
-    expect("<h1" in raw and "hero-title" in raw, "landing: hero h1 missing")
-    expect("data-target=\"linux\"" in raw and "data-target=\"windows\"" in raw and "aria-pressed=" in raw, "landing: compile target switch missing")
-    expect("data-specimen" in raw and "data-depth=" in raw, "landing: hero specimen parallax markers missing")
-    landing_css = (SITE / "assets" / "css" / "landing.css").read_text(encoding="utf-8") if (SITE / "assets" / "css" / "landing.css").is_file() else ""
-    landing_js = (SITE / "assets" / "js" / "landing.js").read_text(encoding="utf-8") if (SITE / "assets" / "js" / "landing.js").is_file() else ""
-    expect("prefers-reduced-motion" in landing_css and "prefers-reduced-motion" in landing_js, "landing: reduced-motion guard missing")
-    expect("pointer: fine" in landing_js, "landing: fine-pointer parallax guard missing")
-    for legacy in ("class=\"eyebrow", "class=\"badge", "data-back-to-top", "data-theme-toggle", "pill-dot", "hero-chip", "proof-strip", "docs-card", "class=\"pill"):
-        expect(legacy not in raw, f"landing: legacy or prohibited markup remains: {legacy}")
-    expect("\u2014" not in raw, "landing: em dash found in landing source")
-    for heading in re.findall(r"<h[1-6]\b[^>]*>(.*?)</h[1-6]>", raw, re.S):
-        plain_heading = re.sub(r"<br\s*/?>", "", heading, flags=re.I)
-        expect("<" not in plain_heading, f"landing: heading contains nested markup: {heading[:80]!r}")
-    for name in ("landscape.png", "orbit.png", "prism.png", "vulkan.png"):
-        expect(f"assets/img/screenshots/{name}" in raw, f"landing: screenshot {name} not referenced")
-    versions = re.findall(r"Nife\s*<strong>([^<]+)</strong>\s*is out", raw)
-    expect(len(versions) == 1, "landing: release version banner not found once")
-    meta_versions = re.findall(r'<meta name="nife-version" content="([^"]+)">', raw)
-    expect(len(meta_versions) == 1, "landing: nife-version meta tag missing or duplicated")
-    version = meta_versions[0] if len(meta_versions) == 1 else (versions[0] if versions else "")
-    if versions and meta_versions:
-        expect(versions[0] == meta_versions[0], f"landing: release banner {versions[0]} does not match nife-version meta {meta_versions[0]}")
-    expect(f'data-nife-version="{version}"' in raw, "landing: data-nife-version does not match nife-version meta")
-    expect(bool(re.fullmatch(r"\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?", version)), f"landing: version is not a stable semver-like release: {version!r}")
+MARKETING_PAGES = [
+    "index.html",
+    "language.html",
+    "libraries.html",
+    "performance.html",
+    "examples.html",
+    "download.html",
+]
 
+
+def check_marketing_pages(scanned: dict[str, dict]) -> str:
+    for rel in MARKETING_PAGES:
+        expect(rel in scanned, f"marketing: missing page {rel}")
+    if any(rel not in scanned for rel in MARKETING_PAGES):
+        return ""
+    raws = {rel: scanned[rel]["raw"] for rel in MARKETING_PAGES}
+    combined_raw = "\n".join(raws[rel] for rel in MARKETING_PAGES)
+    combined_visible = "\n".join(strip_html_text(raws[rel]) for rel in MARKETING_PAGES)
+    hrefs_by_page = {
+        rel: {value for tag, attr, value in scanned[rel]["links"] if tag == "a" and attr == "href"}
+        for rel in MARKETING_PAGES
+    }
+    combined_hrefs = set().union(*hrefs_by_page.values())
+    meta_versions = re.findall(r'<meta name="nife-version" content="([^"]+)">', raws["index.html"])
+    expect(len(meta_versions) == 1, "marketing: index nife-version meta tag missing or duplicated")
+    version = meta_versions[0] if len(meta_versions) == 1 else ""
+    versions = re.findall(r"Nife\s*<strong>([^<]+)</strong>\s*is out", raws["index.html"])
+    expect(len(versions) == 1, "marketing: home release banner not found once")
+    if versions and meta_versions:
+        expect(versions[0] == meta_versions[0], f"marketing: home release banner {versions[0]} does not match nife-version meta {meta_versions[0]}")
+    expect(bool(re.fullmatch(r"\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?", version)), f"marketing: version is not a stable semver-like release: {version!r}")
+
+    landing_js = (SITE / "assets" / "js" / "landing.js").read_text(encoding="utf-8") if (SITE / "assets" / "js" / "landing.js").is_file() else ""
+    syntax_js = (SITE / "assets" / "js" / "syntax.js").read_text(encoding="utf-8") if (SITE / "assets" / "js" / "syntax.js").is_file() else ""
+    landing_css = (SITE / "assets" / "css" / "landing.css").read_text(encoding="utf-8") if (SITE / "assets" / "css" / "landing.css").is_file() else ""
+    pages_css = (SITE / "assets" / "css" / "pages.css").read_text(encoding="utf-8") if (SITE / "assets" / "css" / "pages.css").is_file() else ""
+    expect("prefers-reduced-motion" in landing_css and "prefers-reduced-motion" in landing_js, "marketing: reduced-motion guard missing")
+    expect("pointer: fine" in landing_js, "marketing: fine-pointer parallax guard missing")
+    expect("tokenizeNife" in syntax_js and "highlightAll" in syntax_js and "tok-kw" in syntax_js, "marketing: shared Nife syntax highlighter missing")
+    expect(".tok-kw" in pages_css and ".source-code .tok-kw" in pages_css and ".code-sheet .tok-kw" in pages_css, "marketing: landing syntax token colors missing")
+
+    for rel in MARKETING_PAGES:
+        raw = raws[rel]
+        page = scanned[rel]
+        visible = strip_html_text(raw)
+        hrefs = hrefs_by_page[rel]
+        expect('data-page="landing"' in raw, f"{rel}: missing data-page=landing")
+        expect('<html lang="en" data-theme="dark" data-nife-version="' in raw, f"{rel}: dark theme or version attribute not set")
+        expect('data-page-id="' in raw, f"{rel}: missing data-page-id")
+        expect("<title>" in raw and "Nife" in raw.split("<title>", 1)[1].split("</title>", 1)[0], f"{rel}: title missing Nife")
+        expect('name="description"' in raw, f"{rel}: meta description missing")
+        expect(f'<meta name="nife-version" content="{version}">' in raw, f"{rel}: nife-version meta missing or wrong")
+        expect(f'data-nife-version="{version}"' in raw, f"{rel}: data-nife-version does not match nife-version meta")
+        expect('data-nav-breakpoint="981"' in raw, f"{rel}: nav breakpoint must be 981")
+        expect('data-label-close="Close navigation"' in raw, f"{rel}: mobile nav close label missing")
+        expect(raw.count("data-nav-inert") >= 6, f"{rel}: background inert markers missing")
+        expect("data-nav-toggle" in raw, f"{rel}: missing mobile nav toggle")
+        expect("assets/js/syntax.js" in raw and "assets/js/landing.js" in raw, f"{rel}: missing local marketing JS")
+        expect("assets/js/theme.js" not in raw and "assets/js/docs.js" not in raw and "assets/js/site.js" not in raw, f"{rel}: marketing page must not depend on docs/theme JS")
+        expect("assets/css/landing.css" in raw and "assets/css/pages.css" in raw, f"{rel}: missing local marketing CSS")
+        expect("assets/fonts/familjen-grotesk/font.css" in raw and "assets/fonts/ibm-plex-mono/font.css" in raw, f"{rel}: local font CSS links missing")
+        expect('rel="icon" href="assets/favicon.png"' in raw, f"{rel}: real-logo favicon PNG missing")
+        expect("assets/favicon.svg" not in raw, f"{rel}: legacy SVG favicon still linked")
+        expect(raw.count('src="assets/img/nife-logo-dark.png"') >= 2, f"{rel}: real Nife logo missing from header/footer")
+        expect('class="brand-mark"' not in raw and 'class="brand-word"' not in raw, f"{rel}: synthetic CSS brand mark remains")
+        expect('src="assets/img/nife-logo-light.png"' not in raw, f"{rel}: dark-theme pages must use dark logo asset")
+        expect("<kbd>/</kbd>" not in raw, f"{rel}: dead '/' search shortcut must not be advertised")
+        expect("NifeInstaller.exe" not in raw, f"{rel}: removed NifeInstaller.exe referenced")
+        for legacy in ("class=\"eyebrow", "class=\"badge", "data-back-to-top", "data-theme-toggle", "pill-dot", "hero-chip", "proof-strip", "docs-card", "class=\"pill"):
+            expect(legacy not in raw, f"{rel}: legacy or prohibited markup remains: {legacy}")
+        authored = re.sub(r"<pre\b.*?</pre>", " ", raw, flags=re.S)
+        expect("\u2014" not in authored, f"{rel}: em dash found in authored page text")
+        for heading in re.findall(r"<h[1-6]\b[^>]*>(.*?)</h[1-6]>", raw, re.S):
+            plain_heading = re.sub(r"<br\s*/?>", "", heading, flags=re.I)
+            expect("<" not in plain_heading, f"{rel}: heading contains nested markup: {heading[:80]!r}")
+        expect(len(re.findall(r"@@PLACEHOLDER@@|\{\{[A-Z0-9_]+\}\}", raw)) == 0, f"{rel}: unresolved template placeholder")
+        expect('href="docs/index.html"' in raw or f'href="{ "docs/index.html" }"' in raw, f"{rel}: docs home link missing")
+        expect("<main id=\"main-content\"" in raw, f"{rel}: main landmark missing")
+        expect('<img class="brand-logo"' in raw, f"{rel}: logo image class missing")
+
+    # Home page: short overview and navigation hub only.
+    index_raw = raws["index.html"]
+    index_visible = strip_html_text(index_raw)
+    index_hrefs = hrefs_by_page["index.html"]
+    expect("<h1" in index_raw and "hero-title" in index_raw, "index: hero h1 missing")
+    expect("data-target=\"linux\"" in index_raw and "data-target=\"windows\"" in index_raw and "aria-pressed=" in index_raw, "index: compile target switch missing")
+    expect("data-specimen" in index_raw and "data-depth=" in index_raw, "index: hero specimen parallax markers missing")
+    for section_id in ("why", "manager", "explore"):
+        expect(f'id="{section_id}"' in index_raw, f"index: missing section #{section_id}")
+    for page in ("language.html", "libraries.html", "performance.html", "examples.html", "download.html", "docs/index.html"):
+        expect(page in index_hrefs, f"index: missing link to {page}")
+    for moved in ("documentation", "screenshots", "performance", "examples", "download", "language", "libraries"):
+        expect(f'id="{moved}"' not in index_raw, f"index: long-form section #{moved} should live on its own page")
+    expect("/releases/download/" not in index_raw, "index: download links must live on download.html")
+    expect("no LLVM" in index_visible and "no external linker" in index_visible, "index: direct-output technical phrase missing")
+    expect("48 libraries" in index_visible, "index: 48 libraries claim missing")
+    expect("Installation Manager" in index_visible and "id=\"manager\"" in index_raw, "index: Installation Manager promotion missing")
+    expect("https://github.com/DauphinDM/nife-installation-manager/releases/latest" in index_hrefs, "index: Installation Manager download link missing")
+    expect("https://github.com/DauphinDM/nife-installation-manager" in index_hrefs, "index: Installation Manager repository link missing")
+
+    # Language page: why comparison + Nife syntax slices.
+    lang_raw = raws["language.html"]
+    lang_visible = strip_html_text(lang_raw)
+    lang_hrefs = hrefs_by_page["language.html"]
+    expect("<h1 id=\"page-title\">Language</h1>" in lang_raw, "language: missing h1")
+    expect('id="why"' in lang_raw and 'id="language"' in lang_raw, "language: comparison or code sections missing")
+    expect("LLVM" in lang_visible and "linker" in lang_visible, "language: direct-output comparison missing")
+    expect("docs/language/index.html" in lang_hrefs and "docs/language/rules.html" in lang_hrefs, "language: language docs links missing")
+    expect("docs/reference/limits.html" in lang_hrefs, "language: limits link missing")
+    expect('class="language-nife"' in lang_raw, "language: Nife code samples missing")
+
+    # Libraries page.
+    lib_raw = raws["libraries.html"]
+    lib_hrefs = hrefs_by_page["libraries.html"]
+    expect("<h1 id=\"page-title\">Libraries</h1>" in lib_raw, "libraries: missing h1")
+    expect('class="language-nife"' in lib_raw, "libraries: Nife sample missing")
+    group_names = [html.unescape(name) for name in re.findall(r'data-library-group="([^"]+)"', lib_raw)]
+    expect(len(group_names) == 10, f"libraries: expected 10 library groups, found {len(group_names)}")
+    expect(sorted(group_names) == sorted(EXPECTED_GROUPS), f"libraries: library groups mismatch {group_names}")
+    for group in group_names:
+        anchor = "docs/reference/catalog.html#group-" + site_build.slugify(group)
+        expect(anchor in lib_hrefs, f"libraries: group link missing {anchor}")
+    expect("docs/reference/catalog.html" in lib_hrefs and "docs/reference/libraries.html" in lib_hrefs, "libraries: catalog or API link missing")
+    expect("48" in strip_html_text(lib_raw) and "10 groups" in strip_html_text(lib_raw), "libraries: 48 modules / 10 groups claim missing")
+
+    # Performance page.
+    perf_raw = raws["performance.html"]
+    perf_visible = strip_html_text(perf_raw)
+    perf_hrefs = hrefs_by_page["performance.html"]
+    expect("<h1 id=\"page-title\">Performance</h1>" in perf_raw, "performance: missing h1")
+    for token in PERF_TOKENS:
+        expect(token in perf_visible, f"performance: value missing: {token}")
+    expect('aria-label="Nife wins 7, Rust wins 4, ties 4"' in perf_raw, "performance: Rust parity tally missing")
+    expect("python3 tests/bench.py --nifec build/nifec --runs 5" in perf_visible, "performance: bench.py command missing")
+    expect("python3 tests/rust_parity.py --nifec build/nifec --runs 11" in perf_visible, "performance: rust_parity.py command missing")
+    expect('class="language-sh"' in perf_raw, "performance: reproducible shell code block missing")
+    expect("docs/performance.html" in perf_hrefs, "performance: docs link missing")
+
+    # Examples/screenshots/engine page.
+    ex_raw = raws["examples.html"]
+    ex_hrefs = hrefs_by_page["examples.html"]
+    expect("<h1 id=\"page-title\">Examples</h1>" in ex_raw, "examples: missing h1")
+    for name in ("landscape.png", "orbit.png", "prism.png", "vulkan.png"):
+        expect(f"assets/img/screenshots/{name}" in ex_raw, f"examples: screenshot {name} not referenced")
+    expect('id="screenshots"' in ex_raw and 'id="examples"' in ex_raw, "examples: screenshot/example sections missing")
+    for target in ("docs/examples.html", "docs/engine.html"):
+        expect(target in ex_hrefs, f"examples: missing link {target}")
+    expect('class="language-sh"' in ex_raw, "examples: engine verify command missing")
+
+    # Download page: platform detection, all platform buttons, all assets, manager promotion.
+    dl_raw = raws["download.html"]
+    dl_visible = strip_html_text(dl_raw)
+    dl_hrefs = hrefs_by_page["download.html"]
+    expect("<h1 id=\"page-title\">Download Nife " + version + "</h1>" in dl_raw, "download: missing h1 with version")
+    for panel in ("linux", "windows", "other"):
+        expect(f'data-platform-panel="{panel}"' in dl_raw, f"download: missing platform panel {panel}")
+        expect(f'data-platform-select="{panel}"' in dl_raw, f"download: missing platform selector {panel}")
+    expect('data-platform-status' in dl_raw, "download: platform detection status missing")
+    expect("navigator.userAgent" in landing_js and "setPlatform" in landing_js and "detectDownloadPlatform" in landing_js, "download: platform detection JS missing")
+    expect('role="group"' in dl_raw and 'aria-pressed="true"' in dl_raw, "download: platform selector ARIA missing")
     base = f"https://github.com/DauphinDM/nife/releases/download/v{version}/"
     expected_assets = expected_release_assets(version)
     expected_downloads = {base + filename for filename in expected_assets}
     for url in sorted(expected_downloads):
-        expect(url in hrefs, f"landing: missing exact download link {url}")
-    actual_downloads = {href for href in hrefs if "/releases/download/" in href}
-    expect(actual_downloads == expected_downloads, f"landing: release download links are inconsistent with v{version}: extra={sorted(actual_downloads - expected_downloads)}, missing={sorted(expected_downloads - actual_downloads)}")
+        expect(url in dl_hrefs, f"download: missing exact download link {url}")
+    actual_downloads = {href for rel in MARKETING_PAGES for href in hrefs_by_page[rel] if "/releases/download/" in href}
+    expect(actual_downloads == expected_downloads, f"download: release download links inconsistent with v{version}: extra={sorted(actual_downloads - expected_downloads)}, missing={sorted(expected_downloads - actual_downloads)}")
     expected_tag = f"https://github.com/DauphinDM/nife/releases/tag/v{version}"
-    expect(expected_tag in hrefs, "landing: release tag link missing")
-    actual_tags = {href for href in hrefs if "/releases/tag/" in href}
-    expect(actual_tags == {expected_tag}, f"landing: release tag links are inconsistent with v{version}: {sorted(actual_tags)}")
-    expect("https://github.com/DauphinDM/nife/releases/latest" in hrefs, "landing: latest release link missing")
+    expect(expected_tag in dl_hrefs, "download: release tag link missing")
+    actual_tags = {href for href in combined_hrefs if "/releases/tag/" in href}
+    expect(actual_tags == {expected_tag}, f"marketing: release tag links inconsistent with v{version}: {sorted(actual_tags)}")
+    expect("https://github.com/DauphinDM/nife/releases/latest" in dl_hrefs, "download: latest release link missing")
     for link in (
         "https://github.com/DauphinDM/nife-installation-manager",
+        "https://github.com/DauphinDM/nife-installation-manager/releases/latest",
         "https://dauphindm.github.io/nife-packages/",
         "https://github.com/DauphinDM/arc-nife",
         "https://github.com/DauphinDM/homebrew-nife",
         "https://github.com/DauphinDM/scoop-nife",
         "https://github.com/DauphinDM/nife",
     ):
-        expect(link in hrefs, f"landing: ecosystem link missing {link}")
-    expect("6956B753A5C1751DA32C42AB6CB270459AF64E01" in visible, "landing: package signing fingerprint missing")
+        expect(link in combined_hrefs, f"marketing: ecosystem link missing {link}")
+    expect(dl_raw.count("https://github.com/DauphinDM/nife-installation-manager/releases/latest") >= 4, "download: Installation Manager is not promoted across platform panels and install section")
+    expect("6956B753A5C1751DA32C42AB6CB270459AF64E01" in dl_visible, "download: package signing fingerprint missing")
     for command in (
         "brew tap DauphinDM/nife && brew trust --formula dauphindm/nife/nife && brew install nife",
         "scoop bucket add nife https://github.com/DauphinDM/scoop-nife && scoop install nife",
         "nix build github:DauphinDM/nife#nife",
     ):
-        expect(command in visible, f"landing: package-manager command missing: {command}")
-    expect("not code-signed" in visible.lower(), "landing: Windows code-signing caveat missing")
-    expect("wine" in visible.lower(), "landing: Wine verification caveat missing")
-    expect("native windows execution is unverified" in visible.lower() or "native windows execution remains unverified" in visible.lower(), "landing: native Windows caveat missing")
-    group_names = [html.unescape(name) for name in re.findall(r'data-library-group="([^"]+)"', raw)]
-    expect(len(group_names) == 10, f"landing: expected 10 library groups, found {len(group_names)}")
-    expect(sorted(group_names) == sorted(EXPECTED_GROUPS), f"landing: library groups mismatch {group_names}")
-    for group in group_names:
-        anchor = "docs/reference/catalog.html#group-" + site_build.slugify(group)
-        expect(anchor in hrefs, f"landing: group card link missing {anchor}")
-    expect(raw.count("language-nife") >= 5, "landing: expected at least 5 Nife code samples")
-    for token in PERF_TOKENS:
-        expect(token in visible, f"landing: performance value missing: {token}")
-    expect('aria-label="Nife wins 7, Rust wins 4, ties 4"' in raw, "landing: Rust parity tally missing")
-    expect("python3 tests/bench.py --nifec build/nifec --runs 5" in visible, "landing: bench.py command missing")
-    expect("python3 tests/rust_parity.py --nifec build/nifec --runs 11" in visible, "landing: rust_parity.py command missing")
-    for phrase in ("no LLVM", "no external linker"):
-        expect(phrase in visible, f"landing: technical phrase missing: {phrase}")
-    expect("48 libraries" in visible, "landing: 48 libraries claim missing")
-    expect(len(re.findall(r"@@PLACEHOLDER@@|\{\{[A-Z0-9_]+\}\}", raw)) == 0, "landing: unresolved template placeholder")
-    return version
+        expect(command in dl_visible, f"download: package-manager command missing: {command}")
+    expect("not code-signed" in dl_visible.lower(), "download: Windows code-signing caveat missing")
+    expect("wine" in dl_visible.lower(), "download: Wine verification caveat missing")
+    expect("native windows execution is unverified" in dl_visible.lower() or "native windows execution remains unverified" in dl_visible.lower(), "download: native Windows caveat missing")
+    expect("Installation Manager" in dl_visible and "Neat" in dl_visible, "download: Installation Manager feature copy missing")
+    expect("data-platform-panel=\"windows\"" in dl_raw and "hidden" in dl_raw, "download: non-default platform panels must be hidden initially")
+    for filename in expected_assets:
+        expect(filename in dl_visible, f"download: release filename missing: {filename}")
 
+    # Cross-page landing checks.
+    expect(combined_raw.count("class=\"language-nife\"") >= 5, "marketing: expected at least 5 Nife code samples across marketing pages")
+    for phrase in ("no LLVM", "no external linker"):
+        expect(phrase in combined_visible, f"marketing: technical phrase missing: {phrase}")
+    expect("48 libraries" in combined_visible, "marketing: 48 libraries claim missing")
+    return version
 
 def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
     docs_css_path = SITE / "assets" / "css" / "docs.css"
@@ -626,10 +734,13 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
         expect('role="listbox"' in raw and 'aria-label="Search results"' in raw, f"{rel}: search listbox ARIA missing")
         expect('data-search-empty' in raw, f"{rel}: search empty-state element missing")
         expect("data-theme-toggle" in raw, f"{rel}: theme toggle missing")
+        expect(f'href="{depth_prefix}download.html"' in raw and f'href="{depth_prefix}libraries.html"' in raw, f"{rel}: docs header links to split pages missing")
+        expect('class="brand-logo"' in raw and "assets/img/nife-logo-dark.png" in raw, f"{rel}: real Nife logo missing")
+        expect('rel="icon" href="' in raw and "assets/favicon.png" in raw and "assets/favicon.svg" not in raw, f"{rel}: real-logo favicon PNG missing")
         expect("data-nav-toggle" in raw and 'data-label-close="Close documentation navigation"' in raw, f"{rel}: mobile nav toggle labels missing")
         expect("data-back-to-top" not in raw and "toc-top" not in raw, f"{rel}: back-to-top control remains")
         expect("class=\"eyebrow" not in raw and "class=\"source-badge" not in raw, f"{rel}: legacy eyebrow or source badge remains")
-        expect("assets/js/theme.js" in raw and "assets/js/site.js" in raw and "assets/js/docs.js" in raw, f"{rel}: missing local JS")
+        expect("assets/js/syntax.js" in raw and "assets/js/theme.js" in raw and "assets/js/site.js" in raw and "assets/js/docs.js" in raw, f"{rel}: missing local JS")
         expect("assets/css/base.css" in raw and "assets/css/docs.css" in raw, f"{rel}: missing local CSS")
         expect("assets/fonts/familjen-grotesk/font.css" in raw and "assets/fonts/ibm-plex-mono/font.css" in raw, f"{rel}: missing local font CSS links")
         expect("{}" not in raw and "{{" not in raw, f"{rel}: unresolved template placeholder")
@@ -644,6 +755,9 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
         expect(not re.search(r"\]\([^)\s]+\)", body), f"{rel}: visible unconsumed Markdown link syntax")
         if rel == "docs/index.html":
             expect('rel="next"' in raw and 'rel="prev"' not in raw, f"{rel}: home prev/next links wrong")
+            home_hrefs = {value for tag, attr, value in page["links"] if tag == "a" and attr == "href"}
+            for target in LANDING_DOC_LINKS + ["docs/reference/catalog.html", "docs/language/built-ins.html", "docs/language/rules.html", "docs/reference/abi.html", "docs/reference/limits.html", "docs/reference/readme.html"]:
+                expect(depth_prefix + target in home_hrefs, f"{rel}: docs link missing {target}")
         elif rel == "docs/shaders.html":
             expect('rel="prev"' in raw and 'rel="next"' not in raw, f"{rel}: last page prev/next links wrong")
         else:
@@ -688,7 +802,8 @@ def check_search_index(scanned: dict[str, dict]) -> None:
         expect(rel in page_paths, f"search: docs page not indexed: {rel}")
     js = (SITE / "assets" / "js" / "docs.js").read_text(encoding="utf-8") if (SITE / "assets" / "js" / "docs.js").is_file() else ""
     expect("search-index.json" in js and "fetch(" in js, "search: docs.js does not fetch local search index")
-    expect("tokenizeNife" in js and "tok-kw" in js, "highlight: Nife tokenizer missing from docs.js")
+    syntax = (SITE / "assets" / "js" / "syntax.js").read_text(encoding="utf-8") if (SITE / "assets" / "js" / "syntax.js").is_file() else ""
+    expect("tokenizeNife" in syntax and "tok-kw" in syntax and "highlightAll" in syntax, "highlight: shared Nife tokenizer missing from syntax.js")
     expect('setAttribute("role", "option")' in js, "search: results must use role=option")
     expect('setAttribute("aria-selected"' in js, "search: options must expose aria-selected")
     expect("aria-activedescendant" in js, "search: input must expose aria-activedescendant")
@@ -710,7 +825,7 @@ def check_source_sections(nife_dir: Path, landing_version: str) -> None:
     source_version = (nife_dir / "VERSION").read_text(encoding="utf-8").strip()
     expect(source_version == landing_version, f"version: landing has {landing_version}, Nife VERSION is {source_version}")
 
-    landing_raw = (SITE / "index.html").read_text(encoding="utf-8")
+    landing_raw = "\n".join((SITE / rel).read_text(encoding="utf-8") for rel in MARKETING_PAGES if (SITE / rel).is_file())
     for target, source in SINGLE_SOURCE_PAGES:
         source_text = (nife_dir / source).read_text(encoding="utf-8")
         if source_text.lstrip().startswith("# "):
@@ -875,17 +990,22 @@ def check_source_sections(nife_dir: Path, landing_version: str) -> None:
 def check_workflow_and_repo() -> None:
     for rel in (
         "build.py", "check.py", "README.md",
-        "templates/landing.html", "templates/docs_page.html", "templates/icons.html",
-        "static/css/base.css", "static/css/landing.css", "static/css/docs.css",
-        "static/js/landing.js", "static/js/theme.js", "static/js/site.js", "static/js/docs.js",
-        "static/favicon.svg",
+        "templates/landing.html", "templates/site_shell.html", "templates/docs_page.html", "templates/icons.html",
+        "templates/pages/language.html", "templates/pages/libraries.html", "templates/pages/performance.html",
+        "templates/pages/examples.html", "templates/pages/download.html",
+        "static/css/base.css", "static/css/landing.css", "static/css/pages.css", "static/css/docs.css",
+        "static/js/landing.js", "static/js/syntax.js", "static/js/theme.js", "static/js/site.js", "static/js/docs.js",
+        "static/favicon.png", "static/img/nife-logo-dark.png", "static/img/nife-logo-light.png",
         "static/fonts/familjen-grotesk/font.css", "static/fonts/familjen-grotesk/latin.woff2",
         "static/fonts/familjen-grotesk/OFL.txt", "static/fonts/ibm-plex-mono/font.css",
         "static/fonts/ibm-plex-mono/plex-mono-400.woff2", "static/fonts/ibm-plex-mono/plex-mono-500.woff2",
         "static/fonts/ibm-plex-mono/OFL.txt",
     ):
         expect((ROOT / rel).is_file(), f"repo: missing {rel}")
-    for rel in ("templates/landing.html", "templates/docs_page.html"):
+    template_rels = ["templates/landing.html", "templates/site_shell.html", "templates/docs_page.html",
+                     "templates/pages/language.html", "templates/pages/libraries.html", "templates/pages/performance.html",
+                     "templates/pages/examples.html", "templates/pages/download.html"]
+    for rel in template_rels:
         template_path = ROOT / rel
         if not template_path.is_file():
             continue
@@ -1053,7 +1173,7 @@ def main(argv: list[str] | None = None) -> int:
     expect("index.html" in scanned, "landing: site/index.html missing")
     version = ""
     if "index.html" in scanned:
-        version = check_landing(scanned)
+        version = check_marketing_pages(scanned)
     check_docs_ux(scanned, version)
     check_links(scanned)
     check_no_external_assets(scanned)

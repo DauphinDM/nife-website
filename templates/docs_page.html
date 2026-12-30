@@ -7,7 +7,7 @@
   <meta name="description" content="{{DESCRIPTION}}">
   <meta name="nife-version" content="{{VERSION}}">
   <meta name="theme-color" content="#f4f0e6">
-  <link rel="icon" href="{{ROOT}}assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="{{ROOT}}assets/favicon.png" type="image/png">
   <script src="{{ROOT}}assets/js/theme.js"></script>
   <link rel="stylesheet" href="{{ROOT}}assets/fonts/familjen-grotesk/font.css">
   <link rel="stylesheet" href="{{ROOT}}assets/fonts/ibm-plex-mono/font.css">
@@ -25,8 +25,7 @@
         <svg class="icon nav-icon-close" aria-hidden="true"><use href="#i-close"/></svg>
       </button>
       <a class="brand" href="{{ROOT}}index.html" aria-label="Nife home" data-nav-inert>
-        <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><use href="#i-logo"/></svg>
-        <span class="brand-word">nife</span>
+        <img class="brand-logo" src="{{ROOT}}assets/img/nife-logo-dark.png" alt="Nife" width="104" height="40">
       </a>
       <a class="docs-header-title" href="{{ROOT}}docs/index.html" data-nav-inert>
         <span class="docs-title-label">Docs</span>
@@ -35,8 +34,9 @@
       <div class="header-spacer"></div>
       <nav class="docs-top-nav" aria-label="Site" data-nav-inert>
         <a href="{{ROOT}}index.html">Home</a>
-        <a href="{{ROOT}}index.html#download">Download</a>
-        <a href="{{ROOT}}index.html#libraries">Libraries</a>
+        <a href="{{ROOT}}download.html">Download</a>
+        <a href="{{INSTALL_MANAGER}}/releases/latest">Manager</a>
+        <a href="{{ROOT}}libraries.html">Libraries</a>
         <a href="{{GITHUB}}">GitHub</a>
       </nav>
       <button class="docs-search-trigger" type="button" data-search-open aria-label="Search documentation" aria-haspopup="dialog" data-nav-inert>
@@ -66,7 +66,8 @@
       </nav>
       <div class="sidebar-foot">
         <a href="{{GITHUB}}"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg> GitHub repository</a>
-        <a href="{{ROOT}}index.html#download"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Download v{{VERSION}}</a>
+        <a href="{{ROOT}}download.html"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Download v{{VERSION}}</a>
+        <a href="{{INSTALL_MANAGER}}/releases/latest"><svg class="icon" aria-hidden="true"><use href="#i-external"/></svg> Installation Manager</a>
       </div>
     </aside>
 
@@ -139,6 +140,7 @@
     </div>
   </dialog>
 
+  <script src="{{ROOT}}assets/js/syntax.js" defer></script>
   <script src="{{ROOT}}assets/js/site.js" defer></script>
   <script src="{{ROOT}}assets/js/docs.js" defer></script>
 </body>

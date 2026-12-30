@@ -1447,7 +1447,7 @@ def build_curated_pages() -> None:
         "eyebrow": "Start here", "group_label": "Start here", "sources": ["README.md"],
         "pre_html": lambda root: pre_for(root,
             '<div class="callout">' + icon("download") +
-            f'<p><strong>In a hurry?</strong> Grab Nife {esc(VERSION)} from the <a href="{root}index.html#download">download section</a>, then follow the quick start below. Source builds need CMake 3.20+ and a C++20 compiler.</p></div>'
+            f'<p><strong>In a hurry?</strong> Grab Nife {esc(VERSION)} from the <a href="{root}download.html">download page</a>, then follow the quick start below. Source builds need CMake 3.20+ and a C++20 compiler.</p></div>'
         ),
         "parts": [{"source": "README.md", "markdown": extract_between(readme, "Why Nife?", "Language")}],
         "toc_levels": (2,),
@@ -1903,6 +1903,7 @@ def render_docs_pages() -> list[tuple[dict, str, str]]:
             "ICONS": icons,
             "VERSION": VERSION,
             "GITHUB": GITHUB,
+            "INSTALL_MANAGER": INSTALL_MANAGER,
             "ROOT": root,
             "PAGE_ID": page["id"],
             "TITLE": esc(page["title"]),
@@ -1945,7 +1946,7 @@ def build_search_index(rendered_pages: list[tuple[dict, str, str]]) -> list[dict
     return entries
 
 
-def build_landing_html(nife_dir: Path) -> str:
+def build_marketing_pages_html(nife_dir: Path) -> dict[str, str]:
     readme = read_nife("README.md")
     lib_readme = read_nife("lib/README.md")
     hero_code = find_block_in_section(readme, "Control flow and matching", "nife")
@@ -1978,7 +1979,6 @@ def build_landing_html(nife_dir: Path) -> str:
             f'  {icon("arrow-right", "icon group-arrow")}\n'
             "</a>"
         )
-    template = read_text(TEMPLATES_DIR / "landing.html")
     icons = read_text(TEMPLATES_DIR / "icons.html")
     values = {
         "ICONS": icons,
@@ -2000,12 +2000,40 @@ def build_landing_html(nife_dir: Path) -> str:
     }
     for key, url in downloads.items():
         values["DL_" + key] = url
-    html_text = fill_template(template, values)
-    leftovers = re.findall(r"\{\{[A-Z0-9_]+\}\}", html_text)
-    if leftovers:
-        raise BuildError(f"unreplaced landing placeholders: {sorted(set(leftovers))}")
-    return html_text
-
+    shell = read_text(TEMPLATES_DIR / "site_shell.html")
+    pages = [
+        ("index.html", "landing.html", "home", "Nife | Systems programming, straight to the metal",
+         "Nife is a compact systems programming language and native x86-64 compiler for Linux ELF64 and Windows PE32+, with explicit ownership, no GC, a desktop Installation Manager and 48 bundled libraries."),
+        ("language.html", "pages/language.html", "language", "Language | Nife",
+         "The Nife language overview: direct x86-64 compilation, explicit ownership and views, value structs, payload enums, matching, generics, interfaces, operators, closures and documented limits."),
+        ("libraries.html", "pages/libraries.html", "libraries", "Libraries | Nife",
+         "Nife libraries: 48 reusable modules in 10 groups, including collections, text, math, JSON, media, graphics, WebFrame, Neat, OpenGL and Vulkan."),
+        ("performance.html", "pages/performance.html", "performance", "Performance | Nife",
+         "Nife benchmark results on x86-64 Linux Release builds: baseline-to-current medians, the Pass 73 comparison with Rust, commands to reproduce and engineering caveats."),
+        ("examples.html", "pages/examples.html", "examples", "Examples | Nife",
+         "Nife examples: a software rasterizer, SDL2 window, OpenGL crystal, Vulkan scene, BMP tools, WAV synth, plus the .NET 10 engine plugin host and screenshots."),
+        ("download.html", "pages/download.html", "download", "Download | Nife",
+         "Download Nife for Linux x64 or Windows x64. Platform detection recommends the right build, with every Linux package, portable Windows ZIP, source archive and the Nife Installation Manager."),
+    ]
+    rendered_pages: dict[str, str] = {}
+    for filename, template_rel, page_id, title, description in pages:
+        body_template = read_text(TEMPLATES_DIR / template_rel)
+        page_values = dict(values)
+        page_values["PAGE_ID"] = page_id
+        page_values["PAGE_TITLE"] = esc(title)
+        page_values["PAGE_DESCRIPTION"] = esc_attr(description)
+        body_html = fill_template(body_template, page_values)
+        leftovers = sorted(set(re.findall(r"\{\{[A-Z0-9_]+\}\}", body_html)))
+        if leftovers:
+            raise BuildError(f"unreplaced body placeholders in {filename}: {leftovers}")
+        shell_values = dict(page_values)
+        shell_values["PAGE_BODY"] = body_html
+        html_text = fill_template(shell, shell_values)
+        leftovers = sorted(set(re.findall(r"\{\{[A-Z0-9_]+\}\}", html_text)))
+        if leftovers:
+            raise BuildError(f"unreplaced placeholders in {filename}: {leftovers}")
+        rendered_pages[filename] = html_text
+    return rendered_pages
 
 def copy_assets(nife_dir: Path, out_dir: Path) -> None:
     assets_out = out_dir / "assets"
@@ -2102,12 +2130,13 @@ def build(nife_dir: Path, output_dir: Path | None = None) -> int:
     prepare_anchors()
     rendered = render_docs_pages()
     search_index = build_search_index(rendered)
-    landing_html = build_landing_html(NIFE_DIR)
+    marketing_pages = build_marketing_pages_html(NIFE_DIR)
     out_dir.parent.mkdir(parents=True, exist_ok=True)
     staging = Path(tempfile.mkdtemp(prefix=".site-build-", dir=str(out_dir.parent)))
     try:
         copy_assets(NIFE_DIR, staging)
-        write_site_file(staging, "index.html", landing_html)
+        for filename, html_text in marketing_pages.items():
+            write_site_file(staging, filename, html_text)
         for page, html_text, _ in rendered:
             write_site_file(staging, page["path"], html_text)
         write_site_file(staging, "assets/search-index.json", json.dumps(search_index, ensure_ascii=False, separators=(",", ":")) + "\n")
@@ -2116,7 +2145,7 @@ def build(nife_dir: Path, output_dir: Path | None = None) -> int:
         if staging.exists():
             shutil.rmtree(staging, ignore_errors=True)
         raise
-    print(f"Built {SITE_NAME} {VERSION} site: 1 landing page, {len(rendered)} docs pages, {len(search_index)} search entries.")
+    print(f"Built {SITE_NAME} {VERSION} site: {len(marketing_pages)} marketing pages, {len(rendered)} docs pages, {len(search_index)} search entries.")
     print(f"Version: {VERSION} (from {version_file})")
     print(f"Source: {NIFE_DIR}")
     print(f"Output: {out_dir}")

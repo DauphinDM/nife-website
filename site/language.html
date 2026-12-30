@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-nife-version="0.9.0">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Language | Nife</title>
+  <meta name="description" content="The Nife language overview: direct x86-64 compilation, explicit ownership and views, value structs, payload enums, matching, generics, interfaces, operators, closures and documented limits.">
+  <meta name="nife-version" content="0.9.0">
+  <meta name="theme-color" content="#0e0e11">
+  <link rel="icon" href="assets/favicon.png" type="image/png">
+  <link rel="stylesheet" href="assets/fonts/familjen-grotesk/font.css">
+  <link rel="stylesheet" href="assets/fonts/ibm-plex-mono/font.css">
+  <link rel="stylesheet" href="assets/css/landing.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+  <script src="assets/js/syntax.js" defer></script>
+  <script src="assets/js/landing.js" defer></script>
+</head>
+<body class="landing" data-page="landing" data-page-id="language" data-nav-breakpoint="981">
+  <a class="skip-link" href="#main-content" data-nav-inert>Skip to content</a>
+
+  <svg class="svg-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="icon-github" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.3-4.3-2.2-6-2.6m12 5v-3.6c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6.2 0C6.6 3.1 5.6 3.4 5.6 3.4a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.2 9.8c0 4.5 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
+    <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="icon-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="header-capsule">
+      <a class="brand" href="index.html" aria-label="Nife home" data-nav-inert>
+        <img class="brand-logo" src="assets/img/nife-logo-dark.png" alt="Nife" width="112" height="43">
+      </a>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="language.html">Language</a>
+        <a href="libraries.html">Libraries</a>
+        <a href="performance.html">Performance</a>
+        <a href="examples.html">Examples</a>
+        <a href="docs/index.html">Docs</a>
+        <a class="nav-panel-link" href="download.html">Download</a>
+      </nav>
+      <div class="header-spacer"></div>
+      <div class="header-actions">
+        <a class="header-github" href="https://github.com/DauphinDM/nife" aria-label="Nife on GitHub" data-nav-inert>
+          <svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg>
+        </a>
+        <a class="btn btn-lime header-cta" href="download.html" data-nav-inert>Download</a>
+        <button class="nav-toggle" type="button" data-nav-toggle aria-controls="site-nav" aria-expanded="false" aria-label="Open navigation" data-label-open="Open navigation" data-label-close="Close navigation">
+          <span data-nav-label>Menu</span>
+          <svg class="icon nav-icon-open" aria-hidden="true"><use href="#icon-menu"/></svg>
+          <svg class="icon nav-icon-close" aria-hidden="true"><use href="#icon-close"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <div class="nav-backdrop" data-nav-close aria-hidden="true" hidden></div>
+
+  <main id="main-content" data-nav-inert>
+    <section class="page-head section-ink" aria-labelledby="page-title">
+      <div class="container">
+        <h1 id="page-title">Language</h1>
+        <p class="page-lede">A compact systems language built around explicit ownership, value types, payload enums, generics and matching.</p>
+        <div class="page-actions"><a class="btn btn-lime" href="docs/language/index.html">Read the language guide <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a class="btn btn-bone" href="docs/language/rules.html">Language rules</a></div>
+      </div>
+    </section>
+    <section class="why section-bone" id="why" aria-labelledby="why-title">
+      <div class="container">
+        <h2 class="why-title" id="why-title">Small language. Direct machine code. Fewer moving parts.</h2>
+        <div class="why-intro">
+          <p class="why-lede">nifec lowers the checked syntax tree to x86-64 and writes ELF64 or PE32+ images itself.</p>
+          <p>Linux programs without native imports are static, syscall-only executables. The compiler is C++20 and uses the standard library only. It uses explicit ownership instead of a garbage collector, and 48 libraries in 10 groups ship with the toolchain.</p>
+        </div>
+        <div class="why-grid">
+          <div class="why-detail">
+            <div class="pipeline" aria-label="Compilation pipeline">
+              <span class="pipeline-source">.nife</span>
+              <svg class="icon pipeline-arrow" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+              <span>lex</span>
+              <svg class="icon pipeline-arrow" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+              <span>parse</span>
+              <svg class="icon pipeline-arrow" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+              <span>sema</span>
+              <svg class="icon pipeline-arrow" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+              <span>x86-64</span>
+              <svg class="icon pipeline-arrow" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+              <span>ELF64 / PE32+</span>
+            </div>
+            <p class="why-detail-copy">One pipeline from source text to executable or C-ABI shared library. There is no backend handoff, no linker invocation and no bundled runtime. Programs that declare native imports link against system glibc and the named libraries.</p>
+            <div class="why-limits">
+              <h3>Limits stated plainly</h3>
+              <ul>
+                <li>There is no optimizing IR and no general register allocator.</li>
+                <li>There are no classes or inheritance, and no GC.</li>
+                <li>Fixed arrays are not growable.</li>
+                <li>Native Windows execution is unverified.</li>
+              </ul>
+              <a class="text-link" href="docs/reference/limits.html">Read limits and status <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+            </div>
+          </div>
+          <div class="why-compare">
+            <table class="compare-table">
+              <caption class="sr-only">Usual systems stack compared with Nife</caption>
+              <thead>
+                <tr><th scope="col">Concern</th><th scope="col">Usual stack</th><th scope="col">Nife</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Code generation</th><td data-label="Usual stack">LLVM or another backend</td><td data-label="Nife">Direct x86-64 from the typed AST</td></tr>
+                <tr><th scope="row">Linking</th><td data-label="Usual stack">External linker and linker scripts</td><td data-label="Nife">ELF64 and PE32+ written by nifec</td></tr>
+                <tr><th scope="row">Linux runtime</th><td data-label="Usual stack">libc and startup objects</td><td data-label="Nife">Static, syscall-only without native imports</td></tr>
+                <tr><th scope="row">Memory</th><td data-label="Usual stack">Garbage collector or manual bookkeeping</td><td data-label="Nife">Explicit ownership, moves, in and ref borrows, no GC</td></tr>
+                <tr><th scope="row">Type system</th><td data-label="Usual stack">Classes, inheritance and implicit conversions</td><td data-label="Nife">Structs, payload enums, match, generics, no classes</td></tr>
+                <tr><th scope="row">Libraries</th><td data-label="Usual stack">Package manager and external dependencies</td><td data-label="Nife">48 libraries in 10 groups, loaded by using</td></tr>
+                <tr><th scope="row">Compiler</th><td data-label="Usual stack">Multi-stage or self-hosted toolchain</td><td data-label="Nife">C++20 compiler, standard library only</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="language section-cobalt" id="language" aria-labelledby="language-title">
+      <div class="container">
+        <div class="lang-head">
+          <h2 id="language-title">Compact syntax.<br>Explicit semantics.</h2>
+          <div class="lang-head-side">
+            <p>Three slices from the language guide. Every snippet compiles as written on Nife 0.9.0.</p>
+            <a class="btn btn-bone" href="docs/language/index.html">Read the language guide <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+          </div>
+        </div>
+
+        <div class="lang-rows">
+          <article class="lang-row lang-row-1">
+            <div class="lang-copy">
+              <h3>Memory and ownership</h3>
+              <p>One owner per buffer. Assignment and return move it, and scope exit drops it. <code>in</code> reads, <code>ref</code> mutates, and modes repeat at call sites.</p>
+              <p class="lang-fact">No garbage collector. No lifetime annotations.</p>
+            </div>
+            <div class="code-sheet lang-code" data-copy-scope>
+              <div class="code-head">
+                <span class="code-lang">Nife | memory.nife</span>
+                <button class="copy-btn" type="button" data-copy aria-label="Copy memory and ownership example">
+                  <svg class="icon icon-copy" aria-hidden="true"><use href="#icon-copy"/></svg>
+                  <svg class="icon icon-check" aria-hidden="true"><use href="#icon-check"/></svg>
+                  <span class="copy-label">Copy</span>
+                </button>
+              </div>
+              <pre tabindex="0"><code class="language-nife">using std;
+
+private void Fill(ref buffer data, i32 value) {
+    i32 n = Buffer.Length(in data);
+    for (mut i32 i = 0; i &lt; n; i += 1) {
+        data[i] = value;
+    }
+}
+
+public i32 Main() {
+    mut buffer data = Buffer.New(16);
+    Fill(ref data, 42);
+    return data[0];
+}</code></pre>
+            </div>
+          </article>
+
+          <article class="lang-row lang-row-2">
+            <div class="code-sheet lang-code" data-copy-scope>
+              <div class="code-head">
+                <span class="code-lang">Nife | generics.nife</span>
+                <button class="copy-btn" type="button" data-copy aria-label="Copy generics example">
+                  <svg class="icon icon-copy" aria-hidden="true"><use href="#icon-copy"/></svg>
+                  <svg class="icon icon-check" aria-hidden="true"><use href="#icon-check"/></svg>
+                  <span class="copy-label">Copy</span>
+                </button>
+              </div>
+              <pre tabindex="0"><code class="language-nife">public struct Fixed&lt;T, const N: i32&gt; {
+    public [T; N] Items;
+    public i32 Len() =&gt; N;
+}
+
+public i32 Sum&lt;const N: i32&gt;([i32; N] values) {
+    mut i32 total = 0;
+    for (mut i32 i = 0; i &lt; N; i += 1) {
+        total += values[i];
+    }
+    return total;
+}
+
+public i32 Main() {
+    Fixed&lt;i32, 3&gt; b = Fixed::&lt;i32, 3&gt;([1, 2, 3]);
+    return Sum::&lt;3&gt;([10, 20, 12]) == 42 &amp;&amp; b.Len() == 3 ? 0 : 1;
+}</code></pre>
+            </div>
+            <div class="lang-copy">
+              <h3>Generics and const generics</h3>
+              <p>Generic functions, value structs, methods and payload enums. <code>const N: i32</code> drives fixed-array lengths and repeat counts.</p>
+              <p class="lang-fact">Explicit turbofish arguments and conservative inference. No implicit conversions.</p>
+            </div>
+          </article>
+
+          <article class="lang-row lang-row-3">
+            <div class="lang-copy">
+              <h3>Operators and conversions</h3>
+              <p>Top-level operator and conversion declarations on nominal types. Arithmetic, comparison, unary, bitwise, shift and compound assignments resolve exactly.</p>
+              <p class="lang-fact">Built-in numeric and string semantics are never shadowed.</p>
+            </div>
+            <div class="code-sheet lang-code" data-copy-scope>
+              <div class="code-head">
+                <span class="code-lang">Nife | operators.nife</span>
+                <button class="copy-btn" type="button" data-copy aria-label="Copy operators example">
+                  <svg class="icon icon-copy" aria-hidden="true"><use href="#icon-copy"/></svg>
+                  <svg class="icon icon-check" aria-hidden="true"><use href="#icon-check"/></svg>
+                  <span class="copy-label">Copy</span>
+                </button>
+              </div>
+              <pre tabindex="0"><code class="language-nife">public struct Vec2 {
+    public i32 X;
+    public i32 Y;
+}
+
+public Vec2 operator +(Vec2 a, Vec2 b) =&gt; Vec2(a.X + b.X, a.Y + b.Y);
+public Vec2 operator *(Vec2 v, i32 k) =&gt; Vec2(v.X * k, v.Y * k);
+public bool operator ==(Vec2 a, Vec2 b) =&gt; a.X == b.X &amp;&amp; a.Y == b.Y;
+
+public i32 Main() {
+    Vec2 a = Vec2(1, 2);
+    Vec2 b = Vec2(3, 4);
+    Vec2 r = (a + b) * 2;
+    return r == Vec2(8, 12) ? 42 : 1;
+}</code></pre>
+            </div>
+          </article>
+        </div>
+
+        <div class="lang-links">
+          <a href="docs/language/built-ins.html">Compiler built-ins <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+          <a href="docs/language/rules.html">Language rules and edge cases <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+          <a href="docs/reference/abi.html">Shared libraries and ABI <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer" data-nav-inert>
+    <div class="container footer-top">
+      <div class="footer-columns">
+        <div class="footer-brand">
+          <a class="brand" href="index.html" aria-label="Nife home">
+            <img class="brand-logo" src="assets/img/nife-logo-dark.png" alt="Nife" width="112" height="43">
+          </a>
+          <p>A systems programming language and native x86-64 compiler for Linux ELF64 and Windows PE32+.</p>
+        </div>
+        <div class="footer-col">
+          <h2>Product</h2>
+          <ul>
+            <li><a href="docs/index.html">Documentation</a></li>
+            <li><a href="download.html">Download</a></li>
+            <li><a href="language.html">Language</a></li>
+            <li><a href="docs/language/index.html">Language guide</a></li>
+            <li><a href="libraries.html">Libraries</a></li>
+            <li><a href="docs/reference/libraries.html">Library reference</a></li>
+            <li><a href="examples.html">Examples</a></li>
+            <li><a href="docs/examples.html">Examples guide</a></li>
+            <li><a href="performance.html">Performance</a></li>
+            <li><a href="docs/performance.html">Performance notes</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>Ecosystem</h2>
+          <ul>
+            <li><a href="https://github.com/DauphinDM/nife">GitHub repository</a></li>
+            <li><a href="https://github.com/DauphinDM/arc-nife">Arc Nife plugin</a></li>
+            <li><a href="https://github.com/DauphinDM/nife-installation-manager">Installation Manager</a></li>
+            <li><a href="https://dauphindm.github.io/nife-packages/">nife-packages repositories</a></li>
+            <li><a href="https://github.com/DauphinDM/homebrew-nife">Homebrew tap</a></li>
+            <li><a href="https://github.com/DauphinDM/scoop-nife">Scoop bucket</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>Resources</h2>
+          <ul>
+            <li><a href="docs/getting-started.html">Getting started</a></li>
+            <li><a href="docs/reference/catalog.html">Standard library catalog</a></li>
+            <li><a href="docs/reference/abi.html">ABI and output formats</a></li>
+            <li><a href="docs/compiler.html">Compiler source</a></li>
+            <li><a href="docs/testing.html">Testing and benchmarks</a></li>
+            <li><a href="docs/changelog.html">Changelog</a></li>
+            <li><a href="docs/reference/limits.html">Limits and status</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-wordmark" aria-hidden="true"><span>N</span><span>I</span><span>F</span><span>E</span></div>
+    <div class="container footer-bottom">
+      <p class="footer-meta">Nife 0.9.0 | Linux x64 and Windows x64 | <a href="https://github.com/DauphinDM/nife/blob/development/README.md">README source</a> | <a href="https://github.com/DauphinDM/nife/releases/tag/v0.9.0">release v0.9.0</a></p>
+      <p class="footer-caveat">Windows binaries are not code-signed. Native Windows execution is unverified. The repository has no <code>LICENSE</code> file; <code>LicenseRef-Nife</code> is metadata, not a license grant. <a href="docs/reference/limits.html">Read limits and status</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>

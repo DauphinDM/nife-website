@@ -1,0 +1,137 @@
+    <section class="page-head section-ink" aria-labelledby="page-title">
+      <div class="container">
+        <h1 id="page-title">Language</h1>
+        <p class="page-lede">A compact systems language built around explicit ownership, value types, payload enums, generics and matching.</p>
+        <div class="page-actions"><a class="btn btn-lime" href="docs/language/index.html">Read the language guide <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a><a class="btn btn-bone" href="docs/language/rules.html">Language rules</a></div>
+      </div>
+    </section>
+    <section class="why section-bone" id="why" aria-labelledby="why-title">
+      <div class="container">
+        <h2 class="why-title" id="why-title">Small language. Direct machine code. Fewer moving parts.</h2>
+        <div class="why-intro">
+          <p class="why-lede">nifec lowers the checked syntax tree to x86-64 and writes ELF64 or PE32+ images itself.</p>
+          <p>Linux programs without native imports are static, syscall-only executables. The compiler is C++20 and uses the standard library only. It uses explicit ownership instead of a garbage collector, and 48 libraries in 10 groups ship with the toolchain.</p>
+        </div>
+        <div class="why-grid">
+          <div class="why-detail">
+            <div class="pipeline" aria-label="Compilation pipeline">
+              <span class="pipeline-source">.nife</span>
+              <svg class="icon pipeline-arrow" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+              <span>lex</span>
+              <svg class="icon pipeline-arrow" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+              <span>parse</span>
+              <svg class="icon pipeline-arrow" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+              <span>sema</span>
+              <svg class="icon pipeline-arrow" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+              <span>x86-64</span>
+              <svg class="icon pipeline-arrow" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+              <span>ELF64 / PE32+</span>
+            </div>
+            <p class="why-detail-copy">One pipeline from source text to executable or C-ABI shared library. There is no backend handoff, no linker invocation and no bundled runtime. Programs that declare native imports link against system glibc and the named libraries.</p>
+            <div class="why-limits">
+              <h3>Limits stated plainly</h3>
+              <ul>
+                <li>There is no optimizing IR and no general register allocator.</li>
+                <li>There are no classes or inheritance, and no GC.</li>
+                <li>Fixed arrays are not growable.</li>
+                <li>Native Windows execution is unverified.</li>
+              </ul>
+              <a class="text-link" href="docs/reference/limits.html">Read limits and status <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+            </div>
+          </div>
+          <div class="why-compare">
+            <table class="compare-table">
+              <caption class="sr-only">Usual systems stack compared with Nife</caption>
+              <thead>
+                <tr><th scope="col">Concern</th><th scope="col">Usual stack</th><th scope="col">Nife</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Code generation</th><td data-label="Usual stack">LLVM or another backend</td><td data-label="Nife">Direct x86-64 from the typed AST</td></tr>
+                <tr><th scope="row">Linking</th><td data-label="Usual stack">External linker and linker scripts</td><td data-label="Nife">ELF64 and PE32+ written by nifec</td></tr>
+                <tr><th scope="row">Linux runtime</th><td data-label="Usual stack">libc and startup objects</td><td data-label="Nife">Static, syscall-only without native imports</td></tr>
+                <tr><th scope="row">Memory</th><td data-label="Usual stack">Garbage collector or manual bookkeeping</td><td data-label="Nife">Explicit ownership, moves, in and ref borrows, no GC</td></tr>
+                <tr><th scope="row">Type system</th><td data-label="Usual stack">Classes, inheritance and implicit conversions</td><td data-label="Nife">Structs, payload enums, match, generics, no classes</td></tr>
+                <tr><th scope="row">Libraries</th><td data-label="Usual stack">Package manager and external dependencies</td><td data-label="Nife">48 libraries in 10 groups, loaded by using</td></tr>
+                <tr><th scope="row">Compiler</th><td data-label="Usual stack">Multi-stage or self-hosted toolchain</td><td data-label="Nife">C++20 compiler, standard library only</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="language section-cobalt" id="language" aria-labelledby="language-title">
+      <div class="container">
+        <div class="lang-head">
+          <h2 id="language-title">Compact syntax.<br>Explicit semantics.</h2>
+          <div class="lang-head-side">
+            <p>Three slices from the language guide. Every snippet compiles as written on Nife {{VERSION}}.</p>
+            <a class="btn btn-bone" href="docs/language/index.html">Read the language guide <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+          </div>
+        </div>
+
+        <div class="lang-rows">
+          <article class="lang-row lang-row-1">
+            <div class="lang-copy">
+              <h3>Memory and ownership</h3>
+              <p>One owner per buffer. Assignment and return move it, and scope exit drops it. <code>in</code> reads, <code>ref</code> mutates, and modes repeat at call sites.</p>
+              <p class="lang-fact">No garbage collector. No lifetime annotations.</p>
+            </div>
+            <div class="code-sheet lang-code" data-copy-scope>
+              <div class="code-head">
+                <span class="code-lang">Nife | memory.nife</span>
+                <button class="copy-btn" type="button" data-copy aria-label="Copy memory and ownership example">
+                  <svg class="icon icon-copy" aria-hidden="true"><use href="#icon-copy"/></svg>
+                  <svg class="icon icon-check" aria-hidden="true"><use href="#icon-check"/></svg>
+                  <span class="copy-label">Copy</span>
+                </button>
+              </div>
+              <pre tabindex="0"><code class="language-nife">{{SLICE_MEMORY_CODE}}</code></pre>
+            </div>
+          </article>
+
+          <article class="lang-row lang-row-2">
+            <div class="code-sheet lang-code" data-copy-scope>
+              <div class="code-head">
+                <span class="code-lang">Nife | generics.nife</span>
+                <button class="copy-btn" type="button" data-copy aria-label="Copy generics example">
+                  <svg class="icon icon-copy" aria-hidden="true"><use href="#icon-copy"/></svg>
+                  <svg class="icon icon-check" aria-hidden="true"><use href="#icon-check"/></svg>
+                  <span class="copy-label">Copy</span>
+                </button>
+              </div>
+              <pre tabindex="0"><code class="language-nife">{{SLICE_GENERICS_CODE}}</code></pre>
+            </div>
+            <div class="lang-copy">
+              <h3>Generics and const generics</h3>
+              <p>Generic functions, value structs, methods and payload enums. <code>const N: i32</code> drives fixed-array lengths and repeat counts.</p>
+              <p class="lang-fact">Explicit turbofish arguments and conservative inference. No implicit conversions.</p>
+            </div>
+          </article>
+
+          <article class="lang-row lang-row-3">
+            <div class="lang-copy">
+              <h3>Operators and conversions</h3>
+              <p>Top-level operator and conversion declarations on nominal types. Arithmetic, comparison, unary, bitwise, shift and compound assignments resolve exactly.</p>
+              <p class="lang-fact">Built-in numeric and string semantics are never shadowed.</p>
+            </div>
+            <div class="code-sheet lang-code" data-copy-scope>
+              <div class="code-head">
+                <span class="code-lang">Nife | operators.nife</span>
+                <button class="copy-btn" type="button" data-copy aria-label="Copy operators example">
+                  <svg class="icon icon-copy" aria-hidden="true"><use href="#icon-copy"/></svg>
+                  <svg class="icon icon-check" aria-hidden="true"><use href="#icon-check"/></svg>
+                  <span class="copy-label">Copy</span>
+                </button>
+              </div>
+              <pre tabindex="0"><code class="language-nife">{{SLICE_OPERATORS_CODE}}</code></pre>
+            </div>
+          </article>
+        </div>
+
+        <div class="lang-links">
+          <a href="docs/language/built-ins.html">Compiler built-ins <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+          <a href="docs/language/rules.html">Language rules and edge cases <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+          <a href="docs/reference/abi.html">Shared libraries and ABI <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+        </div>
+      </div>
+    </section>
