@@ -1,14 +1,16 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" data-nife-version="{{VERSION}}">
+<html lang="en" data-theme="light" data-nife-version="{{VERSION}}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{TITLE}} · Nife Docs</title>
+  <title>{{TITLE}} | Nife Docs</title>
   <meta name="description" content="{{DESCRIPTION}}">
   <meta name="nife-version" content="{{VERSION}}">
-  <meta name="theme-color" content="#060911">
+  <meta name="theme-color" content="#f4f0e6">
   <link rel="icon" href="{{ROOT}}assets/favicon.svg" type="image/svg+xml">
   <script src="{{ROOT}}assets/js/theme.js"></script>
+  <link rel="stylesheet" href="{{ROOT}}assets/fonts/familjen-grotesk/font.css">
+  <link rel="stylesheet" href="{{ROOT}}assets/fonts/ibm-plex-mono/font.css">
   <link rel="stylesheet" href="{{ROOT}}assets/css/base.css">
   <link rel="stylesheet" href="{{ROOT}}assets/css/docs.css">
 </head>
@@ -26,8 +28,10 @@
         <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><use href="#i-logo"/></svg>
         <span class="brand-word">nife</span>
       </a>
-      <span class="header-divider" aria-hidden="true"></span>
-      <a class="docs-header-title" href="{{ROOT}}docs/index.html" data-nav-inert>Docs <span class="badge">v{{VERSION}}</span></a>
+      <a class="docs-header-title" href="{{ROOT}}docs/index.html" data-nav-inert>
+        <span class="docs-title-label">Docs</span>
+        <span class="docs-title-version">v{{VERSION}}</span>
+      </a>
       <div class="header-spacer"></div>
       <nav class="docs-top-nav" aria-label="Site" data-nav-inert>
         <a href="{{ROOT}}index.html">Home</a>
@@ -40,7 +44,7 @@
         <span>Search docs</span>
         <kbd>/</kbd>
       </button>
-      <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch to light theme" title="Toggle color theme" data-nav-inert>
+      <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme" data-nav-inert>
         <svg class="icon theme-icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
         <svg class="icon theme-icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
       </button>
@@ -52,7 +56,7 @@
     <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation">
       <div class="sidebar-head">
         <span class="sidebar-title">Documentation</span>
-        <span class="badge">v{{VERSION}}</span>
+        <span class="sidebar-version">v{{VERSION}}</span>
         <button class="icon-btn sidebar-close" type="button" data-nav-close aria-label="Close documentation navigation">
           <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
         </button>
@@ -78,13 +82,13 @@
       <div class="docs-layout">
         <main id="main-content" class="docs-content">
           <header class="page-head">
-            <span class="eyebrow">{{EYEBROW}}</span>
             <h1>{{TITLE}}</h1>
             <p class="page-lede">{{DESCRIPTION}}</p>
-            <div class="page-meta">
-              <span class="badge">{{GROUP_LABEL}}</span>
-              {{SOURCE_BADGES}}
-            </div>
+            <p class="page-meta">
+              <span>Nife docs v{{VERSION}}</span>
+              <span class="page-meta-sep" aria-hidden="true">/</span>
+              <a href="{{SOURCES_ANCHOR}}">Source files</a>
+            </p>
           </header>
 
           {{MOBILE_TOC}}
@@ -96,35 +100,32 @@
           {{PREV_NEXT}}
         </main>
 
-        <aside class="docs-toc" aria-label="On this page">
+        <aside class="docs-toc" aria-label="Page outline">
           <div class="toc-sticky">
             <span class="toc-title">On this page</span>
             {{TOC}}
-            <a class="toc-top" href="#top"><svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg> Back to top</a>
           </div>
         </aside>
       </div>
 
       <footer class="docs-footer">
-        <span>Nife docs · v{{VERSION}} · Generated from repository Markdown and <code>lib/catalog.json</code>.</span>
-        <span><a href="{{GITHUB}}/blob/development/README.md">README source</a> · <a href="{{GITHUB}}/issues">Report an issue</a> · <a href="{{SOURCES_ANCHOR}}">All docs sources</a></span>
+        <span>Nife docs / v{{VERSION}} / Generated from repository Markdown and <code>lib/catalog.json</code>.</span>
+        <span><a href="{{GITHUB}}/blob/development/README.md">README source</a> / <a href="{{GITHUB}}/issues">Report an issue</a> / <a href="{{SOURCES_ANCHOR}}">All docs sources</a></span>
       </footer>
     </div>
   </div>
 
-  <button class="back-to-top" type="button" data-back-to-top aria-label="Back to top" title="Back to top" data-nav-inert>
-    <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg>
-  </button>
-
   <dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title">
     <div class="search-box">
-      <h2 id="search-title" class="sr-only">Search documentation</h2>
-      <form class="search-form" role="search" data-search-form>
-        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
-        <input type="search" data-search-input placeholder="Search Nife docs…" autocomplete="off" spellcheck="false" aria-label="Search documentation" aria-controls="search-results" role="combobox" aria-expanded="false" aria-autocomplete="list">
-        <button class="icon-btn search-close" type="button" data-search-close aria-label="Close search">
+      <div class="search-head">
+        <h2 class="search-title" id="search-title">Search documentation</h2>
+        <button class="search-close" type="button" data-search-close aria-label="Close search">
           <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
         </button>
+      </div>
+      <form class="search-form" role="search" data-search-form>
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <input type="search" data-search-input placeholder="Search Nife docs..." autocomplete="off" spellcheck="false" aria-label="Search documentation" aria-controls="search-results" role="combobox" aria-expanded="false" aria-autocomplete="list">
       </form>
       <div class="search-status" data-search-status aria-live="polite">Type to search every docs page.</div>
       <ul class="search-results" id="search-results" role="listbox" aria-label="Search results" data-search-results></ul>

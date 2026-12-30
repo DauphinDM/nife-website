@@ -210,9 +210,8 @@
     highlightBlock
   );
 
-  /* Back to top and TOC scrollspy */
-  var backToTop = document.querySelector("[data-back-to-top]");
-  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* TOC scrollspy */
+  var siteHeader = document.querySelector(".site-header");
   var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".toc-link"));
   var tocTargets = [];
   var seenIds = {};
@@ -232,13 +231,10 @@
 
   function updateScrollState() {
     ticking = false;
-    if (backToTop) {
-      backToTop.classList.toggle("is-visible", window.scrollY > 620);
-    }
     if (!tocTargets.length) {
       return;
     }
-    var offset = 150;
+    var offset = siteHeader ? Math.round(siteHeader.getBoundingClientRect().bottom + 36) : 132;
     var current = tocTargets[0].id;
     for (var i = 0; i < tocTargets.length; i += 1) {
       if (tocTargets[i].element.getBoundingClientRect().top <= offset) {
@@ -271,12 +267,6 @@
   window.addEventListener("scroll", requestScrollUpdate, { passive: true });
   window.addEventListener("resize", requestScrollUpdate);
   updateScrollState();
-
-  if (backToTop) {
-    backToTop.addEventListener("click", function () {
-      window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
-    });
-  }
 
   /* Catalog filter */
   var catalogSearch = document.querySelector("[data-catalog-search]");
@@ -529,7 +519,7 @@
         if (searchEmpty) {
           searchEmpty.hidden = true;
         }
-        searchStatus.textContent = "Type to search every docs page — titles, headings and full text.";
+        searchStatus.textContent = "Type to search every docs page - titles, headings and full text.";
         return;
       }
       searchStatus.textContent = "Searching…";
@@ -621,7 +611,7 @@
             entries.forEach(function (entry) {
               pages[entry.page] = true;
             });
-            searchStatus.textContent = "Search " + Object.keys(pages).length + " docs pages — titles, headings and full text.";
+            searchStatus.textContent = "Search " + Object.keys(pages).length + " docs pages - titles, headings and full text.";
           }
         },
         function () {

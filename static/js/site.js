@@ -18,7 +18,7 @@
       button.setAttribute("aria-pressed", theme === "light" ? "true" : "false");
     });
     if (themeMeta) {
-      themeMeta.setAttribute("content", theme === "light" ? "#f5f8fc" : "#060911");
+      themeMeta.setAttribute("content", theme === "light" ? "#f4f0e6" : "#0e0e11");
     }
   }
 
