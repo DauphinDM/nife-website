@@ -13,6 +13,7 @@ import shutil
 import struct
 import sys
 import tempfile
+import zlib
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote
@@ -317,18 +318,48 @@ def render_code_block(code: str, lang: str = "", label: str | None = None) -> st
 
 
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+PNG_MAX_DIMENSION = 16384
 
 
 def png_dimensions(path: Path) -> tuple[int, int] | None:
     try:
-        with path.open("rb") as handle:
-            header = handle.read(24)
+        data = path.read_bytes()
     except OSError:
         return None
-    if len(header) < 24 or not header.startswith(PNG_SIGNATURE) or header[12:16] != b"IHDR":
+    if len(data) < len(PNG_SIGNATURE) + 25 or not data.startswith(PNG_SIGNATURE):
         return None
-    width, height = struct.unpack(">II", header[16:24])
-    if width < 1 or height < 1:
+    offset = len(PNG_SIGNATURE)
+    first_chunk = True
+    width = 0
+    height = 0
+    saw_iend = False
+    while offset + 12 <= len(data):
+        length = struct.unpack(">I", data[offset:offset + 4])[0]
+        chunk_type = data[offset + 4:offset + 8]
+        if length > len(data) - offset - 12:
+            return None
+        data_end = offset + 8 + length
+        chunk_data = data[offset + 8:data_end]
+        stored_crc = struct.unpack(">I", data[data_end:data_end + 4])[0]
+        if (zlib.crc32(chunk_type + chunk_data) & 0xFFFFFFFF) != stored_crc:
+            return None
+        if first_chunk:
+            if chunk_type != b"IHDR" or length != 13:
+                return None
+            width, height = struct.unpack(">II", chunk_data[:8])
+            if width < 1 or height < 1 or width > PNG_MAX_DIMENSION or height > PNG_MAX_DIMENSION:
+                return None
+            first_chunk = False
+        elif chunk_type == b"IHDR":
+            return None
+        elif chunk_type == b"IEND":
+            if length != 0:
+                return None
+            saw_iend = True
+            offset = data_end + 4
+            break
+        offset = data_end + 4
+    if first_chunk or not saw_iend or offset != len(data):
         return None
     return width, height
 

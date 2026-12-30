@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import xml.etree.ElementTree as ET
+import zlib
 from collections import Counter
 from dataclasses import dataclass
 from html.parser import HTMLParser
@@ -1607,16 +1608,48 @@ EXAMPLE_SCREENSHOT_SIZES = {
 }
 
 
+PNG_MAX_DIMENSION = 16384
+
+
 def png_dimensions(path: Path) -> tuple[int, int] | None:
     try:
-        with path.open("rb") as handle:
-            header = handle.read(24)
+        data = path.read_bytes()
     except OSError:
         return None
-    if len(header) < 24 or not header.startswith(b"\x89PNG\r\n\x1a\n") or header[12:16] != b"IHDR":
+    if len(data) < len(b"\x89PNG\r\n\x1a\n") + 25 or not data.startswith(b"\x89PNG\r\n\x1a\n"):
         return None
-    width, height = struct.unpack(">II", header[16:24])
-    if width < 1 or height < 1:
+    offset = 8
+    first_chunk = True
+    width = 0
+    height = 0
+    saw_iend = False
+    while offset + 12 <= len(data):
+        length = struct.unpack(">I", data[offset:offset + 4])[0]
+        chunk_type = data[offset + 4:offset + 8]
+        if length > len(data) - offset - 12:
+            return None
+        data_end = offset + 8 + length
+        chunk_data = data[offset + 8:data_end]
+        stored_crc = struct.unpack(">I", data[data_end:data_end + 4])[0]
+        if (zlib.crc32(chunk_type + chunk_data) & 0xFFFFFFFF) != stored_crc:
+            return None
+        if first_chunk:
+            if chunk_type != b"IHDR" or length != 13:
+                return None
+            width, height = struct.unpack(">II", chunk_data[:8])
+            if width < 1 or height < 1 or width > PNG_MAX_DIMENSION or height > PNG_MAX_DIMENSION:
+                return None
+            first_chunk = False
+        elif chunk_type == b"IHDR":
+            return None
+        elif chunk_type == b"IEND":
+            if length != 0:
+                return None
+            saw_iend = True
+            offset = data_end + 4
+            break
+        offset = data_end + 4
+    if first_chunk or not saw_iend or offset != len(data):
         return None
     return width, height
 
@@ -1648,13 +1681,59 @@ class ImageScanner(HTMLParser):
             self._prose_stack.pop()
 
 
+def canonical_site_asset_path(site_dir: Path, rel: str, src: str) -> str | None:
+    if not src or src.startswith(("http://", "https://", "//", "data:")):
+        return None
+    root = site_dir.resolve()
+    target = ((root / rel).parent / unquote(urlsplit(src).path)).resolve()
+    try:
+        return target.relative_to(root).as_posix()
+    except ValueError:
+        return None
+
+
+def image_dimensions_problem(attrs: dict[str, str], natural_dimensions: tuple[int, int]) -> str | None:
+    width_text = attrs.get("width", "").strip()
+    height_text = attrs.get("height", "").strip()
+    if not re.fullmatch(r"[1-9]\d*", width_text) or not re.fullmatch(r"[1-9]\d*", height_text):
+        return "must declare positive width and height"
+    width = int(width_text)
+    height = int(height_text)
+    natural_width, natural_height = natural_dimensions
+    if (width, height) == (natural_width, natural_height):
+        return None
+    if attrs.get("loading", "").lower() == "lazy":
+        return f"lazy image dimensions {width}x{height} must equal intrinsic PNG {natural_width}x{natural_height}"
+    expected_height = width * natural_height / natural_width
+    expected_width = height * natural_width / natural_height
+    if abs(height - expected_height) > 1.0 and abs(width - expected_width) > 1.0:
+        return f"width/height {width}x{height} must match PNG {natural_width}x{natural_height} intrinsic dimensions or preserve its aspect ratio"
+    return None
+
+
+def collect_example_screenshot_occurrences(scanned: dict[str, dict], site_dir: Path) -> dict[str, list[dict]]:
+    canonical_paths = {f"assets/img/screenshots/{name}" for name in EXAMPLE_SCREENSHOT_SIZES}
+    occurrences: dict[str, list[dict]] = {}
+    raw = scanned.get("docs/examples.html", {}).get("raw")
+    if not raw:
+        return occurrences
+    scanner = ImageScanner()
+    scanner.feed(raw)
+    scanner.close()
+    for image in scanner.images:
+        canonical = canonical_site_asset_path(site_dir, "docs/examples.html", image["attrs"].get("src", ""))
+        if canonical in canonical_paths:
+            occurrences.setdefault(canonical, []).append(image)
+    return occurrences
+
+
 def check_image_dimensions(scanned: dict[str, dict]) -> None:
-    examples_images: dict[str, dict] = {}
     for rel in sorted(scanned):
         scanner = ImageScanner()
         scanner.feed(scanned[rel]["raw"])
         scanner.close()
         is_docs = rel.startswith("docs/")
+        site_root = SITE.resolve()
         for image in scanner.images:
             attrs = image["attrs"]
             src = attrs.get("src", "")
@@ -1671,41 +1750,254 @@ def check_image_dimensions(scanned: dict[str, dict]) -> None:
             if is_docs:
                 if src.startswith(("http://", "https://", "//", "data:")):
                     continue
-                expect(
+                if not expect(
                     width_positive and height_positive,
                     f"{rel}:{line}: docs image {src!r} must declare positive width and height",
-                )
-                if not (width_positive and height_positive):
-                    continue
-                target = ((SITE / rel).parent / unquote(urlsplit(src).path)).resolve()
-                if not expect(
-                    str(target).startswith(str(SITE.resolve())) and target.is_file(),
-                    f"{rel}:{line}: docs image {src!r} missing local asset",
                 ):
+                    continue
+                canonical = canonical_site_asset_path(SITE, rel, src)
+                if not expect(canonical is not None, f"{rel}:{line}: docs image {src!r} missing local asset"):
+                    continue
+                target = site_root / canonical
+                if not expect(target.is_file(), f"{rel}:{line}: docs image {src!r} missing local asset"):
                     continue
                 dimensions = png_dimensions(target)
                 if dimensions is None:
                     expect(False, f"{rel}:{line}: docs image {src!r} is not a valid PNG")
                     continue
+                problem = image_dimensions_problem(attrs, dimensions)
                 expect(
-                    (int(width_text), int(height_text)) == dimensions,
-                    f"{rel}:{line}: docs image {src!r} width/height {width_text}x{height_text} do not match PNG {dimensions[0]}x{dimensions[1]}",
+                    problem is None,
+                    f"{rel}:{line}: docs image {src!r} {problem}",
                 )
-            if rel == "docs/examples.html":
-                for name in EXAMPLE_SCREENSHOT_SIZES:
-                    if src.endswith("/" + name):
-                        examples_images[name] = image
+    examples_occurrences = collect_example_screenshot_occurrences(scanned, SITE)
     for name, expected_dimensions in EXAMPLE_SCREENSHOT_SIZES.items():
-        asset_path = SITE / "assets" / "img" / "screenshots" / name
+        canonical = f"assets/img/screenshots/{name}"
+        asset_path = SITE / canonical
         asset_dimensions = png_dimensions(asset_path) if asset_path.is_file() else None
         expect(asset_dimensions == expected_dimensions, f"examples: asset {name} PNG dimensions {asset_dimensions} do not match {expected_dimensions}")
-        image = examples_images.get(name)
-        if not expect(image is not None, f"examples: docs/examples.html is missing screenshot {name}"):
+        occurrences = examples_occurrences.get(canonical, [])
+        if not expect(len(occurrences) == 1, f"examples: docs/examples.html must contain exactly one canonical {canonical} image, found {len(occurrences)}"):
             continue
-        attrs = image["attrs"]
+        attrs = occurrences[0]["attrs"]
         expect(
             (attrs.get("width"), attrs.get("height")) == (str(expected_dimensions[0]), str(expected_dimensions[1])),
             f"examples: docs/examples.html {name} dimensions {attrs.get('width')}x{attrs.get('height')} do not match {expected_dimensions[0]}x{expected_dimensions[1]}",
+        )
+    for png_path in sorted(SITE.rglob("*.png")):
+        rel_png = png_path.relative_to(SITE).as_posix()
+        expect(png_dimensions(png_path) is not None, f"png: invalid PNG asset {rel_png}")
+
+
+def _png_chunk(chunk_type: bytes, data: bytes) -> bytes:
+    crc = zlib.crc32(chunk_type + data) & 0xFFFFFFFF
+    return struct.pack(">I", len(data)) + chunk_type + data + struct.pack(">I", crc)
+
+
+def _minimal_png(width: int, height: int) -> bytes:
+    signature = b"\x89PNG\r\n\x1a\n"
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    return (
+        signature
+        + _png_chunk(b"IHDR", ihdr)
+        + _png_chunk(b"IDAT", zlib.compress(b"\x00"))
+        + _png_chunk(b"IEND", b"")
+    )
+
+
+def _check_image_dimension_self_tests() -> None:
+    global SITE, passed
+    with tempfile.TemporaryDirectory(prefix="nife-png-selftest-") as temp_root:
+        root = Path(temp_root)
+        valid = _minimal_png(800, 450)
+        boundary = _minimal_png(16384, 1)
+        signature = b"\x89PNG\r\n\x1a\n"
+        ihdr_bytes = struct.pack(">IIBBBBB", 800, 450, 8, 2, 0, 0, 0)
+        ihdr_chunk = _png_chunk(b"IHDR", ihdr_bytes)
+        idat_chunk = _png_chunk(b"IDAT", zlib.compress(b"\x00"))
+        iend_chunk = _png_chunk(b"IEND", b"")
+        bad_ihdr_crc = ihdr_chunk[:-1] + bytes([ihdr_chunk[-1] ^ 0xFF])
+        bad_idat_crc = idat_chunk[:-1] + bytes([idat_chunk[-1] ^ 0xFF])
+        bad_iend_crc = iend_chunk[:-1] + bytes([iend_chunk[-1] ^ 0xFF])
+        bogus_ihdr_length = signature + _png_chunk(b"IHDR", ihdr_bytes + b"\x00") + idat_chunk + iend_chunk
+        huge_chunk_length = bytearray(valid)
+        huge_chunk_length[8 + 25:8 + 29] = b"\xff\xff\xff\xff"
+        fixtures = {
+            "valid": (valid, (800, 450)),
+            "boundary_max": (boundary, (16384, 1)),
+        }
+        invalid_fixtures = {
+            "truncated_header": valid[:20],
+            "truncated_chunk": valid[:-6],
+            "corrupt_signature": bytes([valid[0] ^ 0xFF]) + valid[1:],
+            "bogus_ihdr_length": bogus_ihdr_length,
+            "bad_ihdr_crc": signature + bad_ihdr_crc + idat_chunk + iend_chunk,
+            "bad_idat_crc": signature + ihdr_chunk + bad_idat_crc + iend_chunk,
+            "bad_iend_crc": signature + ihdr_chunk + idat_chunk + bad_iend_crc,
+            "huge_chunk_length": bytes(huge_chunk_length),
+            "missing_iend": signature + ihdr_chunk + idat_chunk,
+            "trailing_bytes": valid + b"junk",
+            "zero_width": _minimal_png(0, 450),
+            "zero_height": _minimal_png(800, 0),
+            "over_max_width": _minimal_png(16385, 450),
+            "over_max_height": _minimal_png(800, 16385),
+            "huge_dimensions": _minimal_png(4294967295, 4294967295),
+        }
+        paths: dict[str, Path] = {}
+        for name, (data, _) in fixtures.items():
+            path = root / f"{name}.png"
+            path.write_bytes(data)
+            paths[name] = path
+        for name, data in invalid_fixtures.items():
+            path = root / f"{name}.png"
+            path.write_bytes(data)
+            paths[name] = path
+        for label, helper in (("build", site_build.png_dimensions), ("check", png_dimensions)):
+            for name, (_, expected) in fixtures.items():
+                expect(helper(paths[name]) == expected, f"png self-test: {label} helper must accept fixture {name}")
+            for name in invalid_fixtures:
+                expect(helper(paths[name]) is None, f"png self-test: {label} helper must reject fixture {name}")
+
+        natural = (800, 450)
+        expect(image_dimensions_problem({"width": "800", "height": "450"}, natural) is None, "image self-test: exact intrinsic dimensions must pass")
+        expect(image_dimensions_problem({"width": "800", "height": "450", "loading": "lazy"}, natural) is None, "image self-test: exact intrinsic lazy dimensions must pass")
+        expect(image_dimensions_problem({"width": "190", "height": "107"}, natural) is None, "image self-test: resized raw HTML dimensions with rounding must pass")
+        expect(image_dimensions_problem({"width": "400", "height": "225"}, natural) is None, "image self-test: resized raw HTML aspect ratio must pass")
+        expect(image_dimensions_problem({"width": "190", "height": "107", "loading": "lazy"}, natural) is not None, "image self-test: lazy images must require exact intrinsic dimensions")
+        expect(image_dimensions_problem({"width": "190", "height": "100"}, natural) is not None, "image self-test: non-aspect resized dimensions must fail")
+        expect(image_dimensions_problem({"width": "800"}, natural) is not None, "image self-test: missing height must fail")
+        expect(image_dimensions_problem({"width": "0", "height": "450"}, natural) is not None, "image self-test: zero dimensions must fail")
+
+        temp_site = root / "site"
+        (temp_site / "docs").mkdir(parents=True)
+        screenshots_dir = temp_site / "assets" / "img" / "screenshots"
+        screenshots_dir.mkdir(parents=True)
+        for name, (width, height) in EXAMPLE_SCREENSHOT_SIZES.items():
+            (screenshots_dir / name).write_bytes(_minimal_png(width, height))
+        resized_path = temp_site / "assets" / "img" / "resized.png"
+        resized_path.write_bytes(_minimal_png(800, 450))
+        expect(
+            canonical_site_asset_path(temp_site, "docs/examples.html", "../assets/img/screenshots/landscape.png")
+            == "assets/img/screenshots/landscape.png",
+            "image self-test: canonical example asset path resolution failed",
+        )
+        expect(
+            canonical_site_asset_path(temp_site, "docs/examples.html", "../assets/img/screenshots/./landscape.png")
+            == "assets/img/screenshots/landscape.png",
+            "image self-test: alternate path spelling must resolve to canonical asset",
+        )
+        expect(
+            canonical_site_asset_path(temp_site, "docs/examples.html", "../assets/img/other/landscape.png")
+            != "assets/img/screenshots/landscape.png",
+            "image self-test: suffix-only match must not resolve to canonical example asset",
+        )
+        expect(canonical_site_asset_path(temp_site, "docs/examples.html", "https://example.com/landscape.png") is None, "image self-test: external image must not resolve to local asset")
+        expect(canonical_site_asset_path(temp_site, "docs/examples.html", "../../outside.png") is None, "image self-test: escaping image path must be rejected")
+
+        duplicate_scanned = {
+            "docs/examples.html": {
+                "raw": (
+                    '<article class="prose">'
+                    '<p><img src="../assets/img/screenshots/landscape.png" width="800" height="450" loading="lazy"></p>'
+                    '<p><img src="../assets/img/screenshots/./landscape.png" width="800" height="450" loading="lazy"></p>'
+                    '<p><img src="../assets/img/other/landscape.png" width="800" height="450" loading="lazy"></p>'
+                    "</article>"
+                )
+            }
+        }
+        duplicate_occurrences = collect_example_screenshot_occurrences(duplicate_scanned, temp_site)
+        expect(
+            len(duplicate_occurrences.get("assets/img/screenshots/landscape.png", [])) == 2,
+            "image self-test: duplicate canonical example screenshot occurrences must both be collected",
+        )
+        expect("assets/img/other/landscape.png" not in duplicate_occurrences, "image self-test: non-canonical suffix path must not be collected")
+
+        nife_root = root / "nife"
+        (nife_root / "assets" / "screenshots").mkdir(parents=True)
+        (nife_root / "assets" / "screenshots" / "landscape.png").write_bytes(valid)
+        saved_nife_dir = site_build.NIFE_DIR
+        saved_asset_map = dict(site_build.ASSET_MAP)
+        try:
+            site_build.NIFE_DIR = nife_root
+            site_build.ASSET_MAP = {"assets/screenshots/landscape.png": "assets/img/screenshots/landscape.png"}
+            sanitize_ctx = site_build.LinkContext("docs/examples.html", "../", "examples/README.md")
+            sanitized = site_build.sanitize_html(
+                '<p><img src="../assets/screenshots/landscape.png" width="190" alt="Resized screenshot"></p>',
+                sanitize_ctx,
+            )
+        finally:
+            site_build.NIFE_DIR = saved_nife_dir
+            site_build.ASSET_MAP = saved_asset_map
+        expect(
+            'src="../assets/img/screenshots/landscape.png"' in sanitized
+            and 'width="190"' in sanitized
+            and 'height="107"' in sanitized,
+            f"image self-test: resized raw HTML sanitizer output wrong: {sanitized!r}",
+        )
+        sanitized_scanner = ImageScanner()
+        sanitized_scanner.feed(sanitized)
+        sanitized_scanner.close()
+        if expect(len(sanitized_scanner.images) == 1, "image self-test: sanitized resized HTML image missing"):
+            expect(
+                image_dimensions_problem(sanitized_scanner.images[0]["attrs"], (800, 450)) is None,
+                "image self-test: sanitized resized HTML dimensions must pass checker",
+            )
+
+        canonical_images = "".join(
+            f'<p><img src="../assets/img/screenshots/{name}" alt="{name}" width="{width}" height="{height}" loading="lazy" decoding="async"></p>'
+            for name, (width, height) in EXAMPLE_SCREENSHOT_SIZES.items()
+        )
+        valid_raw = (
+            '<article class="prose">'
+            + canonical_images
+            + '<p><img src="../assets/img/resized.png" width="190" height="107" alt="resized raw HTML"></p>'
+            + "</article>"
+        )
+
+        def run_check(scanned_local: dict[str, dict], site_local: Path) -> tuple[list[str], int]:
+            global SITE, passed
+            saved_site = SITE
+            saved_errors_len = len(errors)
+            saved_passed = passed
+            try:
+                SITE = site_local
+                check_image_dimensions(scanned_local)
+                new_errors = list(errors[saved_errors_len:])
+                new_checks = passed - saved_passed
+            finally:
+                SITE = saved_site
+                del errors[saved_errors_len:]
+                passed = saved_passed
+            return new_errors, new_checks
+
+        accepted_errors, accepted_checks = run_check({"docs/examples.html": {"raw": valid_raw}}, temp_site)
+        expect(
+            not accepted_errors and accepted_checks > 0,
+            f"image self-test: canonical screenshots plus resized raw HTML must pass: {accepted_errors[:2]}",
+        )
+        duplicate_raw = valid_raw.replace(
+            "</article>",
+            '<p><img src="../assets/img/screenshots/landscape.png" alt="duplicate" width="800" height="450" loading="lazy"></p></article>',
+        )
+        duplicate_errors, _ = run_check({"docs/examples.html": {"raw": duplicate_raw}}, temp_site)
+        expect(
+            any("exactly one canonical" in message for message in duplicate_errors),
+            "image self-test: duplicate canonical example screenshot must fail the checker",
+        )
+        bad_ratio_raw = valid_raw.replace('width="190" height="107"', 'width="190" height="100"')
+        bad_ratio_errors, _ = run_check({"docs/examples.html": {"raw": bad_ratio_raw}}, temp_site)
+        expect(
+            any("preserve its aspect ratio" in message for message in bad_ratio_errors),
+            "image self-test: non-aspect resized raw HTML must fail the checker",
+        )
+        lazy_resized_raw = valid_raw.replace(
+            '<img src="../assets/img/resized.png" width="190" height="107" alt="resized raw HTML">',
+            '<img src="../assets/img/resized.png" width="190" height="107" alt="resized raw HTML" loading="lazy">',
+        )
+        lazy_resized_errors, _ = run_check({"docs/examples.html": {"raw": lazy_resized_raw}}, temp_site)
+        expect(
+            any("lazy image dimensions" in message for message in lazy_resized_errors),
+            "image self-test: resized lazy image must fail exact-intrinsic check",
         )
 
 
@@ -2735,6 +3027,7 @@ def main(argv: list[str] | None = None) -> int:
     check_discovery_metadata(scanned)
     check_links(scanned)
     check_image_dimensions(scanned)
+    _check_image_dimension_self_tests()
     check_no_external_assets(scanned)
     check_search_index(scanned)
     check_workflow_and_repo()
