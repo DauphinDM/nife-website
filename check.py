@@ -3295,8 +3295,8 @@ def _catalog_search_blob_problems(cards: list[tuple[str, str, str]], catalog: li
             problems.append(f"{name}: data-search whitespace is not normalized")
         if search_blob != search_blob.lower():
             problems.append(f"{name}: data-search is not lowercase")
-        if re.search(r"(?:^|\s)(?:using|requires)(?:\s|$)", search_blob):
-            problems.append(f"{name}: data-search contains using/requires boilerplate")
+        if re.search(rf"\susing\s+{re.escape(name.lower())};\s+requires(?:\s.*)?$", search_blob):
+            problems.append(f"{name}: data-search contains legacy using {name}; requires boilerplate")
         if catalog is None:
             continue
         if name in seen:
@@ -3334,16 +3334,41 @@ def _check_catalog_search_blob_self_tests() -> None:
     old_blob = "json data formats validate json and read object members using json; requires utf8"
     old_problems = _catalog_search_blob_problems([("Json", "Data formats", old_blob)], [fixture])
     expect(
-        any("using/requires boilerplate" in problem for problem in old_problems)
+        any("legacy using Json; requires boilerplate" in problem for problem in old_problems)
         and any("does not match expected authored blob" in problem for problem in old_problems),
         "catalog search self-test: old using/requires boilerplate must fail both boilerplate and exact blob checks",
     )
     old_trailing = "option core optional values with presence checks and fallbacks using option; requires "
     trailing_problems = _catalog_search_blob_problems([("Option", "core", old_trailing)])
     expect(
-        any("using/requires boilerplate" in problem for problem in trailing_problems)
+        any("legacy using Option; requires boilerplate" in problem for problem in trailing_problems)
         and any("whitespace is not normalized" in problem for problem in trailing_problems),
         "catalog search self-test: old trailing-space boilerplate must fail boilerplate and whitespace checks",
+    )
+    legacy_suffix_blob = good_blob + " using json; requires utf8"
+    suffix_problems = _catalog_search_blob_problems([("Json", "Data formats", legacy_suffix_blob)])
+    expect(
+        any("legacy using Json; requires boilerplate" in problem for problem in suffix_problems),
+        "catalog search self-test: legacy using <name>; requires suffix must fail even when the authored prefix matches",
+    )
+    authored_words = {
+        "name": "Using",
+        "group": "core",
+        "description": "Requires using values and requires checks",
+        "requires": ["Requires"],
+    }
+    authored_words_blob = _expected_catalog_search_blob(authored_words)
+    expect(
+        "using" in authored_words_blob and "requires" in authored_words_blob,
+        "catalog search self-test: authored using/requires words fixture must contain both words",
+    )
+    expect(
+        not _catalog_search_blob_problems([("Using", "core", authored_words_blob)]),
+        "catalog search self-test: authored using/requires words must pass standalone validation",
+    )
+    expect(
+        not _catalog_search_blob_problems([("Using", "core", authored_words_blob)], [authored_words]),
+        "catalog search self-test: authored using/requires words must pass exact source-aware validation",
     )
     missing_dependency = "json data formats validate json and read object members"
     expect(
