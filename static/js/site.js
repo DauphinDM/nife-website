@@ -1,46 +1,7 @@
 (function () {
   "use strict";
 
-  var root = document.documentElement;
   var body = document.body;
-  var themeToggles = Array.prototype.slice.call(document.querySelectorAll("[data-theme-toggle]"));
-  var themeMeta = document.querySelector('meta[name="theme-color"]');
-
-  function currentTheme() {
-    return root.getAttribute("data-theme") === "light" ? "light" : "dark";
-  }
-
-  function syncThemeControls(theme) {
-    themeToggles.forEach(function (button) {
-      var next = theme === "dark" ? "light" : "dark";
-      button.setAttribute("aria-label", "Switch to " + next + " theme");
-      button.setAttribute("title", "Switch to " + next + " theme");
-      button.setAttribute("aria-pressed", theme === "light" ? "true" : "false");
-    });
-    if (themeMeta) {
-      themeMeta.setAttribute("content", theme === "light" ? "#f4f0e6" : "#0e0e11");
-    }
-  }
-
-  function setTheme(theme, persist) {
-    root.setAttribute("data-theme", theme);
-    syncThemeControls(theme);
-    if (persist) {
-      try {
-        window.localStorage.setItem("nife-theme", theme);
-      } catch (error) {
-        /* Storage can be unavailable in private contexts. */
-      }
-    }
-  }
-
-  syncThemeControls(currentTheme());
-
-  themeToggles.forEach(function (button) {
-    button.addEventListener("click", function () {
-      setTheme(currentTheme() === "dark" ? "light" : "dark", true);
-    });
-  });
 
   var navToggles = Array.prototype.slice.call(document.querySelectorAll("[data-nav-toggle]"));
   var navClosers = Array.prototype.slice.call(document.querySelectorAll("[data-nav-close]"));
