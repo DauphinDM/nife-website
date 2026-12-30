@@ -3420,9 +3420,11 @@ def _sidebar_reveal_contract_problems(js: str) -> list[str]:
             "revealSidebarOnOpen",
             "markSidebarUserScroll",
             "sidebarScrolledExternally",
+            "sidebarLinkOffset",
             "resetSidebarAutoScroll",
             "clearSidebarInputPending",
             "armSidebarScrollInput",
+            "sidebarPendingInputMoved",
             "sidebarScrollbarPointer",
             "handleSidebarPointerInput",
             "handleSidebarKeyInput",
@@ -3467,10 +3469,32 @@ def _sidebar_reveal_contract_problems(js: str) -> list[str]:
     if re.search(r"\bsidebarUserScrolled\s*=\s*true\b", mark) is None:
         problems.append("sidebar reveal must track manual sidebar scroll input")
     arm = js_function_body(js, "armSidebarScrollInput")
-    if not arm or re.search(r"sidebarMaxScroll\s*\(\s*\)\s*<=\s*0", arm) is None:
+    arm_gate = "sidebarMaxScroll()" in arm and (
+        re.search(r"sidebarMaxScroll\s*\(\s*\)\s*<=\s*0", arm) is not None or re.search(r"maxScroll\s*<=\s*0\b", arm) is not None
+    )
+    if not arm or not arm_gate:
         problems.append("sidebar input must be gated on scrollable sidebar (maxScroll > 0)")
     if not arm or "sidebarInputPending" not in arm or "sidebarInputBaseTop" not in arm or re.search(r"sidebarUserScrolled\s*=\s*true", arm) is not None:
         problems.append("sidebar input must arm pending user scroll instead of latching manual state")
+    if not arm or "sidebarInputBaseMax" not in arm or re.search(r"sidebarInputBaseMax\s*!==\s*maxScroll", arm) is None or "sidebarInputBaseMax = maxScroll" not in arm:
+        problems.append("sidebar pending input must record and refresh maxScroll baseline")
+    pending_helper = js_function_body(js, "sidebarPendingInputMoved")
+    if (
+        not pending_helper
+        or re.search(r"sidebarMaxScroll\s*\(\s*\)\s*!==\s*sidebarInputBaseMax", pending_helper) is None
+        or "clearSidebarInputPending()" not in pending_helper
+        or re.search(r"scrollTop\s*-\s*sidebarInputBaseTop", pending_helper) is None
+    ):
+        problems.append("sidebar pending input must discard on maxScroll change before confirming scroll movement")
+    link_offset = js_function_body(js, "sidebarLinkOffset")
+    if not link_offset or re.search(r"linkRect\.top\s*-\s*sidebarRect\.top\s*\+\s*docsSidebar\.scrollTop", link_offset) is None:
+        problems.append("sidebar auto-link offset must be relative to sidebar content")
+    if "sidebarLinkOffset" not in js_function_body(js, "sidebarScrolledExternally"):
+        problems.append("sidebar external scroll check must use content-relative active-link offset")
+    if reveal.count("sidebarLinkOffset(activeLink)") < 2 or re.search(r"getBoundingClientRect\(\)\.top\s*\+\s*docsSidebar\.scrollTop", reveal) is not None:
+        problems.append("sidebar reveal must store content-relative active-link offset")
+    if "sidebarPendingInputMoved()" not in reveal:
+        problems.append("sidebar reveal must confirm pending user input only when scrollTop moves")
     pointer_helper = js_function_body(js, "sidebarScrollbarPointer")
     if (
         not pointer_helper
@@ -3519,7 +3543,7 @@ def _sidebar_reveal_contract_problems(js: str) -> list[str]:
     else:
         if "armSidebarScrollInput" in scroll_body or re.search(r"sidebarUserScrolled\s*=\s*true\b", scroll_body) is not None:
             problems.append("sidebar scroll listener must confirm pending input through markSidebarUserScroll")
-        if re.search(r"sidebarInputPending[\s\S]*?scrollTop[\s\S]*?sidebarInputBaseTop", scroll_body) is None or "markSidebarUserScroll" not in scroll_body:
+        if "sidebarPendingInputMoved()" not in scroll_body or "markSidebarUserScroll" not in scroll_body:
             problems.append("sidebar scroll listener must confirm pending user input only when scrollTop moves")
         if "requestSidebarReveal" not in scroll_body:
             problems.append("sidebar scroll listener must queue auto reveal when no manual movement occurred")
@@ -3569,7 +3593,11 @@ def _check_sidebar_reveal_self_tests(js: str) -> None:
     )
     no_margin = js.replace("var margin = 8;", "var margin = 0;", 1)
     no_hidden_guard = js.replace("if (!visible || maxScroll <= 0) {", "if (maxScroll <= 0) {", 1)
-    no_manual_guard = js.replace("if (!docsSidebar || sidebarUserScrolled) {", "if (!docsSidebar) {", 1)
+    no_manual_guard = js.replace(
+        "if (!docsSidebar || sidebarUserScrolled) {\n      return;\n    }\n    var visible = sidebarIsVisible();",
+        "if (!docsSidebar) {\n      return;\n    }\n    var visible = sidebarIsVisible();",
+        1,
+    )
     no_hidden_reset = js.replace(
         "if (!visible || maxScroll <= 0) {\n      resetSidebarAutoScroll();\n      clearSidebarInputPending();\n      return;\n    }",
         "if (!visible || maxScroll <= 0) {\n      return;\n    }",
@@ -3581,13 +3609,28 @@ def _check_sidebar_reveal_self_tests(js: str) -> None:
         1,
     )
     no_scrollability_gate = js.replace(
-        "if (!docsSidebar || sidebarUserScrolled || sidebarMaxScroll() <= 0) {",
-        "if (!docsSidebar || sidebarUserScrolled) {",
+        "    var maxScroll = sidebarMaxScroll();\n    if (maxScroll <= 0) {\n      return;\n    }\n",
+        "    var maxScroll = sidebarMaxScroll();\n",
         1,
     )
     no_pending_latch = js.replace(
-        "    if (!sidebarInputPending) {\n      sidebarInputPending = true;\n      sidebarInputBaseTop = docsSidebar.scrollTop;\n    }",
+        "    if (!sidebarInputPending || sidebarInputBaseMax !== maxScroll) {\n      sidebarInputPending = true;\n      sidebarInputBaseTop = docsSidebar.scrollTop;\n      sidebarInputBaseMax = maxScroll;\n    }",
         "    sidebarUserScrolled = true;",
+        1,
+    )
+    no_pending_max_baseline = js.replace(
+        "if (!sidebarInputPending || sidebarInputBaseMax !== maxScroll) {",
+        "if (!sidebarInputPending) {",
+        1,
+    )
+    no_pending_max_check = js.replace(
+        "    if (sidebarMaxScroll() !== sidebarInputBaseMax) {\n      clearSidebarInputPending();\n      return false;\n    }\n",
+        "",
+        1,
+    )
+    no_link_offset_relative = js.replace(
+        "return linkRect.top - sidebarRect.top + docsSidebar.scrollTop;",
+        "return linkRect.top + docsSidebar.scrollTop;",
         1,
     )
     no_pointer_restriction = js.replace(
@@ -3601,7 +3644,7 @@ def _check_sidebar_reveal_self_tests(js: str) -> None:
         1,
     )
     no_scroll_pending_confirm = js.replace(
-        "if (sidebarInputPending && Math.abs(docsSidebar.scrollTop - sidebarInputBaseTop) > 0.5) {",
+        "if (sidebarPendingInputMoved()) {",
         "if (false) {",
         2,
     )
@@ -3624,6 +3667,9 @@ def _check_sidebar_reveal_self_tests(js: str) -> None:
         ("missing max-scroll baseline reset", no_max_scroll_reset, "must reset the auto-scroll baseline when maxScroll changes"),
         ("missing scrollability gate", no_scrollability_gate, "gated on scrollable sidebar"),
         ("missing pending input latch", no_pending_latch, "arm pending user scroll instead of latching manual state"),
+        ("missing pending max-scroll baseline", no_pending_max_baseline, "record and refresh maxScroll baseline"),
+        ("missing pending max-scroll validation", no_pending_max_check, "discard on maxScroll change before confirming scroll movement"),
+        ("viewport-relative sidebar link offset", no_link_offset_relative, "relative to sidebar content"),
         ("missing pointer edge restriction", no_pointer_restriction, "limited to the scrollbar edge"),
         ("direct wheel manual latch", direct_wheel_latch, "must not latch manual scroll without actual movement"),
         ("missing scroll input confirmation", no_scroll_pending_confirm, "must confirm pending user input only when scrollTop moves"),

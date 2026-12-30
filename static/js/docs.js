@@ -31,6 +31,7 @@
   var sidebarHasAutoScroll = false;
   var sidebarInputPending = false;
   var sidebarInputBaseTop = 0;
+  var sidebarInputBaseMax = 0;
   var sidebarInputTimer = 0;
   var sidebarDrawerWasOpen = false;
   var tocClearanceFrame = 0;
@@ -270,12 +271,17 @@
   }
 
   function armSidebarScrollInput() {
-    if (!docsSidebar || sidebarUserScrolled || sidebarMaxScroll() <= 0) {
+    if (!docsSidebar || sidebarUserScrolled) {
       return;
     }
-    if (!sidebarInputPending) {
+    var maxScroll = sidebarMaxScroll();
+    if (maxScroll <= 0) {
+      return;
+    }
+    if (!sidebarInputPending || sidebarInputBaseMax !== maxScroll) {
       sidebarInputPending = true;
       sidebarInputBaseTop = docsSidebar.scrollTop;
+      sidebarInputBaseMax = maxScroll;
     }
     if (sidebarInputTimer) {
       window.clearTimeout(sidebarInputTimer);
@@ -284,6 +290,26 @@
       sidebarInputTimer = 0;
       sidebarInputPending = false;
     }, 300);
+  }
+
+  function sidebarPendingInputMoved() {
+    if (!sidebarInputPending) {
+      return false;
+    }
+    if (sidebarMaxScroll() !== sidebarInputBaseMax) {
+      clearSidebarInputPending();
+      return false;
+    }
+    return Math.abs(docsSidebar.scrollTop - sidebarInputBaseTop) > 0.5;
+  }
+
+  function sidebarLinkOffset(activeLink) {
+    if (!docsSidebar || !activeLink || !hasLayout(activeLink)) {
+      return null;
+    }
+    var sidebarRect = docsSidebar.getBoundingClientRect();
+    var linkRect = activeLink.getBoundingClientRect();
+    return linkRect.top - sidebarRect.top + docsSidebar.scrollTop;
   }
 
   function sidebarIsVisible() {
@@ -313,12 +339,9 @@
     if (Math.abs(docsSidebar.scrollTop - sidebarAutoScrollTop) <= 1.5) {
       return false;
     }
-    var activeLink = sidebarActiveLink();
-    if (activeLink && hasLayout(activeLink) && sidebarAutoLinkTop !== null) {
-      var linkTop = activeLink.getBoundingClientRect().top + docsSidebar.scrollTop;
-      if (Math.abs(linkTop - sidebarAutoLinkTop) > 0.5) {
-        return false;
-      }
+    var linkTop = sidebarLinkOffset(sidebarActiveLink());
+    if (linkTop !== null && sidebarAutoLinkTop !== null && Math.abs(linkTop - sidebarAutoLinkTop) > 0.5) {
+      return false;
     }
     return true;
   }
@@ -337,7 +360,7 @@
     if (maxScroll !== sidebarAutoMaxScroll) {
       resetSidebarAutoScroll();
     }
-    if (sidebarInputPending && Math.abs(docsSidebar.scrollTop - sidebarInputBaseTop) > 0.5) {
+    if (sidebarPendingInputMoved()) {
       markSidebarUserScroll();
       return;
     }
@@ -372,7 +395,7 @@
     if (!delta) {
       sidebarAutoScrollTop = docsSidebar.scrollTop;
       sidebarAutoMaxScroll = maxScroll;
-      sidebarAutoLinkTop = activeLink.getBoundingClientRect().top + docsSidebar.scrollTop;
+      sidebarAutoLinkTop = sidebarLinkOffset(activeLink);
       sidebarHasAutoScroll = true;
       return;
     }
@@ -393,7 +416,7 @@
     }
     sidebarAutoScrollTop = docsSidebar.scrollTop;
     sidebarAutoMaxScroll = maxScroll;
-    sidebarAutoLinkTop = activeLink.getBoundingClientRect().top + docsSidebar.scrollTop;
+    sidebarAutoLinkTop = sidebarLinkOffset(activeLink);
     sidebarHasAutoScroll = true;
   }
 
@@ -669,7 +692,7 @@
       if (sidebarUserScrolled) {
         return;
       }
-      if (sidebarInputPending && Math.abs(docsSidebar.scrollTop - sidebarInputBaseTop) > 0.5) {
+      if (sidebarPendingInputMoved()) {
         markSidebarUserScroll();
         return;
       }
