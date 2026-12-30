@@ -27,6 +27,10 @@
   var activeRoot = null;
   var ticking = false;
   var tocRevealPending = false;
+  var initialHash = "";
+  var initialHashTarget = null;
+  var initialHashLandedY = 0;
+  var initialHashBottomClamped = false;
 
   function decodeFragment(value) {
     try {
@@ -242,6 +246,7 @@
   });
 
   function syncHashTarget() {
+    clearInitialHashLanding();
     var hash = window.location.hash || "";
     var id = hash.charAt(0) === "#" ? decodeFragment(hash.slice(1)) : "";
     if (id && hasLayout(tocTargetById(id))) {
@@ -259,6 +264,21 @@
     return null;
   }
 
+  function clearInitialHashLanding() {
+    initialHash = "";
+    initialHashTarget = null;
+    initialHashLandedY = 0;
+    initialHashBottomClamped = false;
+  }
+
+  function scrollToTargetInstantly(target) {
+    var root = document.documentElement;
+    var previousBehavior = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    target.scrollIntoView({ block: "start" });
+    root.style.scrollBehavior = previousBehavior;
+  }
+
   function landInitialHashTarget() {
     var hash = window.location.hash || "";
     if (hash.charAt(0) !== "#" || hash.length < 2) {
@@ -266,14 +286,49 @@
     }
     var id = decodeFragment(hash.slice(1));
     var target = tocTargetById(id) || document.getElementById(id);
-    if (!target) {
+    if (!target || !hasLayout(target)) {
       return;
     }
     var root = document.documentElement;
-    var previousBehavior = root.style.scrollBehavior;
-    root.style.scrollBehavior = "auto";
-    target.scrollIntoView({ block: "start" });
-    root.style.scrollBehavior = previousBehavior;
+    var scrollTop = window.scrollY || root.scrollTop || 0;
+    var maxScroll = root.scrollHeight - window.innerHeight;
+    var desired = target.getBoundingClientRect().top + scrollTop - scrollOffset();
+    scrollToTargetInstantly(target);
+    initialHash = hash;
+    initialHashTarget = target;
+    initialHashLandedY = window.scrollY || root.scrollTop || 0;
+    initialHashBottomClamped = desired >= maxScroll - 1;
+  }
+
+  function relandInitialHashTarget() {
+    if (!initialHash || !initialHashTarget) {
+      return;
+    }
+    if ((window.location.hash || "") !== initialHash) {
+      clearInitialHashLanding();
+      return;
+    }
+    var target = initialHashTarget;
+    if (!target.isConnected || !hasLayout(target)) {
+      return;
+    }
+    var root = document.documentElement;
+    var maxScroll = root.scrollHeight - window.innerHeight;
+    if (maxScroll <= 1) {
+      return;
+    }
+    var scrollTop = window.scrollY || root.scrollTop || 0;
+    var desired = target.getBoundingClientRect().top + scrollTop - scrollOffset();
+    var expected = Math.max(0, Math.min(desired, maxScroll));
+    var tolerance = initialHashBottomClamped || desired >= maxScroll - 1 ? 32 : 2;
+    var nearLanded = Math.abs(scrollTop - initialHashLandedY) <= 2;
+    var nearExpected = Math.abs(scrollTop - expected) <= tolerance;
+    if (!nearLanded && !nearExpected) {
+      return;
+    }
+    scrollToTargetInstantly(target);
+    initialHashLandedY = window.scrollY || root.scrollTop || 0;
+    requestScrollUpdate();
   }
 
   window.addEventListener("scroll", requestScrollUpdate, { passive: true });
@@ -294,7 +349,10 @@
     new ResizeObserver(requestTocClearanceUpdate).observe(docsFooter);
   }
   if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === "function") {
-    document.fonts.ready.then(requestTocClearanceUpdate);
+    document.fonts.ready.then(function () {
+      relandInitialHashTarget();
+      requestTocClearanceUpdate();
+    });
   }
   updateTocClearance();
   syncHashTarget();

@@ -3179,7 +3179,7 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
         mobile_dialog_css = mobile_dialog.group(1) if mobile_dialog else ""
         expect(vh_fallbacks_before_dvh(mobile_dialog_css), "docs css: mobile search dialog height/max-height must declare a vh fallback before 100dvh")
     expect(bool(docs_js), "docs js: missing docs.js")
-    for token in ("scrollPaddingTop", "scrollHeight", "atScrollEnd", "aria-current", '"location"', "getClientRects", "defaultPrevented", "metaKey", "ctrlKey", "shiftKey", "altKey", "button !== 0"):
+    for token in ("scrollPaddingTop", "scrollHeight", "atScrollEnd", "landInitialHashTarget", "relandInitialHashTarget", "aria-current", '"location"', "getClientRects", "defaultPrevented", "metaKey", "ctrlKey", "shiftKey", "altKey", "button !== 0"):
         expect(token in docs_js, f"docs js: TOC scrollspy missing {token}")
     expect(re.search(r"function\s+updateTocClearance[\s\S]*?docsFooter\.getBoundingClientRect\(\)[\s\S]*?setProperty\(\s*\"--toc-footer-clearance\"", docs_js) is not None, "docs js: TOC footer clearance must be measured from .docs-footer and stored in --toc-footer-clearance")
     for token in ("ResizeObserver", "document.fonts", "requestTocClearanceUpdate"):
@@ -3213,6 +3213,46 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
     click_handler = re.search(r"tocLinks\.forEach\(\s*function\s*\(link\)\s*\{\s*link\.addEventListener\(\s*\"click\"[\s\S]*?function\s+syncHashTarget", docs_js)
     expect(click_handler is not None and re.search(r"hasLayout\(\s*tocTargetById\(\s*id\s*\)\s*\)[\s\S]*?applyActive\(\s*id\s*\)", click_handler.group(0)) is not None, "docs js: TOC clicks must require target layout before applyActive")
     expect(re.search(r"hasLayout\(\s*tocTargetById\(\s*id\s*\)\s*\)[\s\S]*?applyActive\(\s*id\s*\)", sync_hash_body) is not None, "docs js: hash sync must require target layout before applyActive")
+    land_hash_body = js_function_body(docs_js, "landInitialHashTarget")
+    reland_hash_body = js_function_body(docs_js, "relandInitialHashTarget")
+    instant_scroll_body = js_function_body(docs_js, "scrollToTargetInstantly")
+    clear_hash_body = js_function_body(docs_js, "clearInitialHashLanding")
+    fonts_ready_handler = re.search(r"document\.fonts\.ready\.then\s*\(\s*function\s*\(\)\s*\{([\s\S]*?)\n\s*\}\);", docs_js)
+    pageshow_handler = re.search(r"window\.addEventListener\(\s*\"pageshow\"\s*,\s*function\s*\(\)\s*\{([\s\S]*?)\n  \}\);", docs_js)
+    expect(
+        re.search(r"\binitialHash\s*=", land_hash_body) is not None
+        and re.search(r"\binitialHashTarget\s*=\s*target\b", land_hash_body) is not None
+        and re.search(r"\binitialHashLandedY\s*=", land_hash_body) is not None
+        and re.search(r"scrollToTargetInstantly\s*\(\s*target\s*\)", land_hash_body) is not None,
+        "docs js: initial hash landing must record the hash, target and landed scroll position",
+    )
+    expect(
+        re.search(r"scrollBehavior\s*=\s*\"auto\"", instant_scroll_body) is not None
+        and re.search(r"scrollIntoView\s*\(\s*\{\s*block:\s*\"start\"\s*\}\s*\)", instant_scroll_body) is not None,
+        "docs js: deep-link landing must force instant block:start scrolling",
+    )
+    expect(
+        re.search(r"window\.location\.hash[\s\S]*?!==\s*initialHash", reland_hash_body) is not None
+        and re.search(r"hasLayout\s*\(\s*target\s*\)", reland_hash_body) is not None
+        and re.search(r"Math\.abs\s*\(\s*scrollTop\s*-\s*initialHashLandedY\s*\)", reland_hash_body) is not None
+        and re.search(r"Math\.abs\s*\(\s*scrollTop\s*-\s*expected\s*\)", reland_hash_body) is not None
+        and re.search(r"maxScroll\s*<=\s*1", reland_hash_body) is not None
+        and re.search(r"scrollToTargetInstantly\s*\(\s*target\s*\)[\s\S]*?requestScrollUpdate\s*\(", reland_hash_body) is not None,
+        "docs js: font-settled hash re-landing must guard hash, layout, non-scrollable pages and user scroll before updating",
+    )
+    expect(
+        re.search(r"initialHash\s*=\s*\"\"", clear_hash_body) is not None and re.search(r"clearInitialHashLanding\s*\(\s*\)", sync_hash_body) is not None,
+        "docs js: hash changes must cancel pending initial-hash re-landing",
+    )
+    expect(
+        fonts_ready_handler is not None
+        and re.search(r"relandInitialHashTarget\s*\(\s*\)[\s\S]*?requestTocClearanceUpdate\s*\(\s*\)", fonts_ready_handler.group(1)) is not None,
+        "docs js: document.fonts.ready must re-land the initial hash target before refreshing TOC clearance",
+    )
+    expect(
+        pageshow_handler is not None and "relandInitialHashTarget" not in pageshow_handler.group(1),
+        "docs js: pageshow must not re-land the initial hash target",
+    )
     expect(re.search(r"\.prose\s+a\.catalog-jump-link\[hidden\][^{]*\{[^}]*display:\s*none", docs_css) is not None and re.search(r"\.toc-link\[hidden\][^{]*\{[^}]*display:\s*none", docs_css) is not None, "docs css: filtered catalog jump and TOC links must be display none")
     disabled_contrasts: dict[str, float] = {}
     try:
