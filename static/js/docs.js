@@ -402,16 +402,24 @@
     var searchClose = dialog.querySelector("[data-search-close]");
     var indexData = null;
     var indexPromise = null;
+    var indexFailed = false;
     var resultEntries = [];
     var selectedIndex = -1;
     var searchToken = 0;
+
+    function resetIndexRequest(request) {
+      if (indexPromise === request) {
+        indexPromise = null;
+      }
+    }
 
     function loadIndex() {
       if (indexData) {
         return Promise.resolve(indexData);
       }
       if (!indexPromise) {
-        indexPromise = fetch(pageRoot + "assets/search-index.json")
+        indexFailed = false;
+        var request = fetch(pageRoot + "assets/search-index.json")
           .then(function (response) {
             if (!response.ok) {
               throw new Error("HTTP " + response.status);
@@ -419,11 +427,53 @@
             return response.json();
           })
           .then(function (data) {
-            indexData = Array.isArray(data) ? data : [];
-            return indexData;
+            if (!Array.isArray(data)) {
+              throw new Error("Invalid search index");
+            }
+            return data;
+          })
+          .then(function (data) {
+            indexData = data;
+            indexFailed = false;
+            resetIndexRequest(request);
+            return data;
+          }, function (error) {
+            resetIndexRequest(request);
+            indexData = null;
+            indexFailed = true;
+            throw error;
           });
+        indexPromise = request;
       }
       return indexPromise;
+    }
+
+    function indexUnavailableMessage() {
+      if (window.location.protocol === "file:") {
+        return "Search index unavailable. Serve the site over HTTP (python3 -m http.server -d site 8000) and try again.";
+      }
+      return "Could not load the search index. Try again.";
+    }
+
+    function updateIndexPageCount(entries) {
+      var pages = {};
+      entries.forEach(function (entry) {
+        pages[entry.page] = true;
+      });
+      searchStatus.textContent = "Search " + Object.keys(pages).length + " docs pages - titles, headings and full text.";
+    }
+
+    function showIndexFailure() {
+      resultEntries = [];
+      selectedIndex = -1;
+      searchResults.innerHTML = "";
+      searchResults.scrollTop = 0;
+      searchInput.removeAttribute("aria-activedescendant");
+      searchInput.setAttribute("aria-expanded", "false");
+      if (searchEmpty) {
+        searchEmpty.hidden = true;
+      }
+      searchStatus.textContent = indexUnavailableMessage();
     }
 
     function markRanges(text, tokens) {
@@ -690,7 +740,7 @@
           if (tokenId !== searchToken) {
             return;
           }
-          searchStatus.textContent = "Search index unavailable. Serve the site over HTTP (python3 -m http.server -d website/site 8000) and try again.";
+          showIndexFailure();
         }
       );
     }
@@ -707,18 +757,30 @@
         searchInput.focus();
         searchInput.select();
       }, 20);
+      if (searchInput.value.trim()) {
+        if (indexFailed && !indexPromise) {
+          runSearch(searchInput.value);
+        }
+        return;
+      }
+      var openToken = ++searchToken;
+      if (indexData) {
+        updateIndexPageCount(indexData);
+        return;
+      }
+      searchStatus.textContent = "Loading search index…";
       loadIndex().then(
         function (entries) {
-          if (!searchInput.value.trim() && searchStatus.textContent.indexOf("Type to search") === 0) {
-            var pages = {};
-            entries.forEach(function (entry) {
-              pages[entry.page] = true;
-            });
-            searchStatus.textContent = "Search " + Object.keys(pages).length + " docs pages - titles, headings and full text.";
+          if (openToken !== searchToken || searchInput.value.trim()) {
+            return;
           }
+          updateIndexPageCount(entries);
         },
         function () {
-          searchStatus.textContent = "Search index unavailable. Serve the site over HTTP and try again.";
+          if (openToken !== searchToken || searchInput.value.trim()) {
+            return;
+          }
+          showIndexFailure();
         }
       );
     }
@@ -754,6 +816,12 @@
       var target = resultEntries[selectedIndex] || resultEntries[0];
       if (target) {
         navigateTo(target);
+        return;
+      }
+      if (searchInput.value.trim()) {
+        runSearch(searchInput.value);
+      } else if (!indexData) {
+        openSearch();
       }
     });
     searchInput.addEventListener("input", function () {

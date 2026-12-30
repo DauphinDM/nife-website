@@ -1151,6 +1151,21 @@ def js_function_body(source: str, name: str) -> str:
     return ""
 
 
+def _js_brace_body(source: str, brace_index: int) -> str:
+    if brace_index < 0 or brace_index >= len(source) or source[brace_index] != "{":
+        return ""
+    depth = 0
+    for index in range(brace_index, len(source)):
+        char = source[index]
+        if char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth == 0:
+                return source[brace_index + 1:index]
+    return ""
+
+
 def strip_html_text(fragment: str) -> str:
     value = re.sub(r"<(script|style|svg)\b[^>]*>.*?</\1>", " ", fragment, flags=re.S | re.I)
     value = re.sub(r'<a class="heading-anchor"[^>]*>.*?</a>', "", value, flags=re.S)
@@ -2651,6 +2666,184 @@ def check_copy_feedback(scanned: dict[str, dict]) -> None:
                 expect('aria-label="Copy using ' in block and "copy-label" in block and "icon-error" in block, f"{rel}: module-using copy button missing accessible label or error icon")
 
 
+def _search_retry_contract_problems(js: str) -> list[str]:
+    problems: list[str] = []
+    if not js:
+        return ["docs.js is missing"]
+    if "website/site" in js:
+        problems.append("search failure guidance must not reference website/site")
+
+    load_index = js_function_body(js, "loadIndex")
+    if not load_index:
+        problems.append("loadIndex function missing")
+    else:
+        if "search-index.json" not in load_index or "fetch(" not in load_index:
+            problems.append("loadIndex must fetch assets/search-index.json")
+        ok_check = re.search(r"if\s*\(\s*!\s*response\.ok\s*\)", load_index)
+        json_parse = re.search(r"response\.json\s*\(\s*\)", load_index)
+        if ok_check is None or json_parse is None or ok_check.start() >= json_parse.start():
+            problems.append("loadIndex must reject non-ok responses before parsing JSON")
+        if "Array.isArray(data)" not in load_index:
+            problems.append("loadIndex must reject non-array search index data")
+        reset_body = js_function_body(js, "resetIndexRequest")
+        if reset_body:
+            if re.search(r"\bindexPromise\s*===\s*request\b", reset_body) is None or re.search(r"\bindexPromise\s*=\s*null\b", reset_body) is None:
+                problems.append("resetIndexRequest must clear only the matching indexPromise")
+        error_handlers = list(re.finditer(r"function\s*\(\s*error\s*\)", load_index))
+        reject_tail = load_index[error_handlers[-1].start():] if error_handlers else ""
+        if not reject_tail:
+            problems.append("loadIndex must handle fetch/JSON rejection")
+        else:
+            if reset_body:
+                clears_promise = re.search(r"resetIndexRequest\s*\(\s*request\s*\)", reject_tail) is not None
+            else:
+                clears_promise = re.search(r"\bindexPromise\s*=\s*null\b", reject_tail) is not None
+            if not clears_promise:
+                problems.append("loadIndex rejection must clear indexPromise")
+            if re.search(r"\bindexData\s*=\s*null\b", reject_tail) is None:
+                problems.append("loadIndex rejection must clear stale indexData")
+            if re.search(r"\bthrow\s+error\b", reject_tail) is None:
+                problems.append("loadIndex rejection must propagate the failure")
+
+    message_body = js_function_body(js, "indexUnavailableMessage")
+    if not message_body:
+        problems.append("indexUnavailableMessage function missing")
+    else:
+        file_branch = re.search(
+            r'if\s*\(\s*window\.location\.protocol\s*===\s*"file:"\s*\)\s*\{\s*return\s+"([^"]*)"\s*;\s*\}',
+            message_body,
+        )
+        if file_branch is None:
+            problems.append("indexUnavailableMessage must branch on location.protocol file:")
+        else:
+            file_message = file_branch.group(1)
+            if "python3 -m http.server -d site 8000" not in file_message:
+                problems.append("file: failure guidance must include python3 -m http.server -d site 8000")
+            if "website/site" in file_message:
+                problems.append("file: failure guidance must not use website/site")
+        http_branch = re.search(r'\}\s*return\s+"([^"]*)"\s*;', message_body)
+        if http_branch is None:
+            problems.append("indexUnavailableMessage must provide HTTP failure guidance")
+        else:
+            http_message = http_branch.group(1)
+            lowered = http_message.lower()
+            if any(token in lowered for token in ("serve", "http.server", "python3", "website/site")):
+                problems.append("HTTP failure guidance must not tell users to serve the site over HTTP")
+            if "try again" not in lowered and "retry" not in lowered:
+                problems.append("HTTP failure guidance must invite a retry")
+            if "could not load" not in lowered and "unavailable" not in lowered:
+                problems.append("HTTP failure guidance must state the search index could not load")
+
+    show_failure = js_function_body(js, "showIndexFailure")
+    if not show_failure:
+        problems.append("showIndexFailure function missing")
+    else:
+        if re.search(r"searchStatus\.textContent\s*=\s*indexUnavailableMessage\s*\(\s*\)\s*;", show_failure) is None:
+            problems.append("showIndexFailure must set status with textContent from indexUnavailableMessage")
+        if "searchStatus.innerHTML" in js:
+            problems.append("search status must not use innerHTML")
+        clear_checks = (
+            (r"\bresultEntries\s*=\s*\[\s*\]", "clear resultEntries"),
+            (r'searchResults\.innerHTML\s*=\s*""', "clear rendered results"),
+            (r"searchResults\.scrollTop\s*=\s*0", "reset results scroll"),
+            (r'searchInput\.removeAttribute\s*\(\s*"aria-activedescendant"\s*\)', "clear aria-activedescendant"),
+            (r'searchInput\.setAttribute\s*\(\s*"aria-expanded"\s*,\s*"false"\s*\)', "collapse aria-expanded"),
+            (r"searchEmpty\.hidden\s*=\s*true", "hide no-match message"),
+            (r"\bselectedIndex\s*=\s*-1", "clear selection"),
+        )
+        for pattern, label in clear_checks:
+            if re.search(pattern, show_failure) is None:
+                problems.append(f"showIndexFailure must {label}")
+
+    run_search = js_function_body(js, "runSearch")
+    if not run_search:
+        problems.append("runSearch function missing")
+    else:
+        if "loadIndex()" not in run_search:
+            problems.append("runSearch must call loadIndex so typing retries")
+        if run_search.count("tokenId !== searchToken") < 2:
+            problems.append("runSearch must ignore stale success and failure callbacks")
+        if re.search(
+            r"function\s*\(\s*\)\s*\{\s*if\s*\(\s*tokenId\s*!==\s*searchToken\s*\)\s*\{\s*return\s*;\s*\}\s*showIndexFailure\s*\(\s*\)\s*;\s*\}",
+            run_search,
+        ) is None:
+            problems.append("runSearch failure must be token-guarded and call showIndexFailure")
+        if re.search(r"renderResults\s*\(\s*top\s*,\s*query\s*,\s*tokens\s*\)", run_search) is None:
+            problems.append("runSearch success must render results for the current query")
+        if '"Searching…"' not in run_search:
+            problems.append("runSearch must show loading status while searching")
+
+    open_search = js_function_body(js, "openSearch")
+    if not open_search:
+        problems.append("openSearch function missing")
+    else:
+        if "loadIndex()" not in open_search:
+            problems.append("openSearch must load the index on open/reopen")
+        if 'searchStatus.textContent = "Loading search index…";' not in open_search:
+            problems.append("openSearch must show loading status while retrying")
+        if "showIndexFailure()" not in open_search:
+            problems.append("openSearch failure must call showIndexFailure")
+        if "updateIndexPageCount(entries)" not in open_search:
+            problems.append("openSearch success must restore the docs page summary")
+        if open_search.count("openToken !== searchToken") < 2:
+            problems.append("openSearch status handlers must ignore stale retries")
+
+    submit_match = re.search(r'searchForm\.addEventListener\(\s*"submit"\s*,\s*function\s*\([^)]*\)\s*\{', js)
+    submit_body = _js_brace_body(js, submit_match.end() - 1) if submit_match else ""
+    if not submit_body:
+        problems.append("search form submit handler missing")
+    else:
+        if "event.preventDefault()" not in submit_body:
+            problems.append("search form submit must prevent default")
+        if "navigateTo(target)" not in submit_body:
+            problems.append("search form submit must keep Enter navigation")
+        if "runSearch(searchInput.value)" not in submit_body:
+            problems.append("search form submit must retry the current query when there is no result")
+        if "openSearch()" not in submit_body:
+            problems.append("search form submit must retry an empty failed search")
+    return problems
+
+
+def _check_search_retry_self_tests(js: str) -> None:
+    problems = _search_retry_contract_problems(js)
+    expect(not problems, "search self-test: committed docs.js must satisfy retry contract: " + "; ".join(problems))
+    cached_rejection = re.sub(r"resetIndexRequest\(request\);\s*(?=indexData = null;)", "", js, count=1)
+    no_ok_check = js.replace("if (!response.ok)", "if (false)", 1)
+    wrong_path = js.replace("python3 -m http.server -d site 8000", "python3 -m http.server -d website/site 8000", 1)
+    misleading_http = js.replace(
+        "Could not load the search index. Try again.",
+        "Search index unavailable. Serve the site over HTTP and try again.",
+        1,
+    )
+    missing_enter = js.replace(
+        "      if (searchInput.value.trim()) {\n        runSearch(searchInput.value);\n      } else if (!indexData) {\n        openSearch();\n      }",
+        "      if (searchInput.value.trim()) {\n        return;\n      } else if (!indexData) {\n        openSearch();\n      }",
+        1,
+    )
+    missing_loading = js.replace(
+        'searchStatus.textContent = "Loading search index…";',
+        'searchStatus.textContent = "Type to search every docs page - titles, headings and full text.";',
+        1,
+    )
+    mutations = [
+        ("cached rejected promise", cached_rejection, "clear indexPromise"),
+        ("missing non-ok check", no_ok_check, "reject non-ok responses before parsing JSON"),
+        ("wrong file guidance path", wrong_path, "python3 -m http.server -d site 8000"),
+        ("misleading HTTP guidance", misleading_http, "must not tell users to serve the site over HTTP"),
+        ("missing Enter retry", missing_enter, "retry the current query"),
+        ("missing reopen loading status", missing_loading, "loading status"),
+    ]
+    for label, mutated, expected in mutations:
+        expect(mutated != js, f"search self-test: {label} mutation must apply")
+        if mutated == js:
+            continue
+        mutated_problems = _search_retry_contract_problems(mutated)
+        expect(
+            any(expected in problem for problem in mutated_problems),
+            f"search self-test: {label} mutation must fail retry contract (got: {'; '.join(mutated_problems) or 'none'})",
+        )
+
+
 def check_search_index(scanned: dict[str, dict]) -> None:
     index_path = SITE / "assets" / "search-index.json"
     expect(index_path.is_file(), "search: assets/search-index.json missing")
@@ -2708,6 +2901,9 @@ def check_search_index(scanned: dict[str, dict]) -> None:
     expect("getBoundingClientRect" not in reveal_search_body and "offsetTop" in reveal_search_body and "offsetHeight" in reveal_search_body and "clientHeight" in reveal_search_body, "search: revealSearchOption must use untransformed offset/scroll metrics")
     expect(re.search(r"searchResults\.innerHTML\s*=\s*\"\";\s*searchResults\.scrollTop\s*=\s*0\s*;", render_results_body) is not None, "search: renderResults must reset results scrollTop")
     expect(re.search(r"searchResults\.innerHTML\s*=\s*\"\";\s*searchResults\.scrollTop\s*=\s*0\s*;", run_search_body) is not None, "search: clearing results must reset results scrollTop")
+    retry_problems = _search_retry_contract_problems(js)
+    expect(not retry_problems, "search: retry contract failed: " + "; ".join(retry_problems))
+    _check_search_retry_self_tests(js)
 
 
 def check_source_sections(nife_dir: Path, landing_version: str) -> None:
