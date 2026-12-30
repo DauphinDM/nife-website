@@ -73,7 +73,7 @@ python3 check.py --online                   # validate GitHub release + download
 
 Without a sibling Nife checkout, the structural/link/search/landing checks still run and the source-coverage and rebuild checks are skipped with a note.
 
-`--online` uses the GitHub API (`GITHUB_TOKEN`/`GH_TOKEN` honored when set) to verify that the landing version is a published, non-draft, non-prerelease GitHub release, that all nine expected download assets exist with matching URLs and respond to `HEAD`, and that `releases/latest` redirects to that exact tag. Missing or unreleased tags fail with a clear error. The committed site is built from the published `0.9.0` release; the Pages workflow builds stable Nife `main` and runs `--online` before deploying.
+`--online` uses the GitHub API (`GITHUB_TOKEN`/`GH_TOKEN` honored when set) to verify that the landing version is a published, non-draft, non-prerelease GitHub release, that all eight expected download assets exist with matching URLs and respond to `HEAD` (the release also carries a portable ZIP SHA-256 sidecar), and that `releases/latest` redirects to that exact tag. Missing or unreleased tags fail with a clear error. The committed site is built from the published `0.9.0` release; the Pages workflow builds stable Nife `main` and runs `--online` before deploying.
 
 ## Architecture
 
