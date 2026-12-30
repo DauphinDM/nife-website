@@ -1271,7 +1271,7 @@
   text-decoration: underline;
 }
 
-.prose .source-list .source-repo {
+.prose .source-list a.source-repo {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -1281,12 +1281,12 @@
   letter-spacing: 0.02em;
 }
 
-.prose .source-list .source-repo:hover {
+.prose .source-list a.source-repo:hover {
   color: var(--lime);
   text-decoration: underline;
 }
 
-.prose .source-list .source-repo .icon {
+.prose .source-list a.source-repo .icon {
   width: 12px;
   height: 12px;
 }
