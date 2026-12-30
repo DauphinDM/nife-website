@@ -10,6 +10,7 @@ import os
 import posixpath
 import re
 import shutil
+import struct
 import sys
 import tempfile
 from html.parser import HTMLParser
@@ -315,6 +316,62 @@ def render_code_block(code: str, lang: str = "", label: str | None = None) -> st
     )
 
 
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+
+
+def png_dimensions(path: Path) -> tuple[int, int] | None:
+    try:
+        with path.open("rb") as handle:
+            header = handle.read(24)
+    except OSError:
+        return None
+    if len(header) < 24 or not header.startswith(PNG_SIGNATURE) or header[12:16] != b"IHDR":
+        return None
+    width, height = struct.unpack(">II", header[16:24])
+    if width < 1 or height < 1:
+        return None
+    return width, height
+
+
+def local_image_dimensions(raw: str, ctx: "LinkContext") -> tuple[int, int] | None:
+    value = (raw or "").strip()
+    if not value or value.startswith("//"):
+        return None
+    if re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:", value):
+        return None
+    path_part = value.split("#", 1)[0].split("?", 1)[0]
+    if not path_part:
+        return None
+    decoded = unquote(path_part)
+    if decoded.startswith("/"):
+        normalized = posixpath.normpath(decoded.lstrip("/"))
+    else:
+        normalized = posixpath.normpath(posixpath.join(posixpath.dirname(ctx.source_path), decoded))
+    if normalized in (".", "") or normalized.startswith("../"):
+        return None
+    candidates = [NIFE_DIR / normalized]
+    for source_path, site_path in ASSET_MAP.items():
+        if site_path == normalized:
+            candidates.append(NIFE_DIR / source_path)
+            break
+    if normalized.startswith("assets/"):
+        candidates.append(STATIC_DIR / normalized[len("assets/"):])
+    for candidate in candidates:
+        if not candidate.is_file():
+            continue
+        dimensions = png_dimensions(candidate)
+        if dimensions:
+            return dimensions
+    return None
+
+
+def image_size_attributes(raw: str, ctx: "LinkContext") -> str:
+    dimensions = local_image_dimensions(raw, ctx)
+    if not dimensions:
+        return ""
+    return f' width="{dimensions[0]}" height="{dimensions[1]}"'
+
+
 def rewrite_url(raw: str, ctx: "LinkContext") -> str | None:
     raw = (raw or "").strip()
     if not raw:
@@ -456,12 +513,41 @@ class SafeHTMLSanitizer(HTMLParser):
         if self.skip_depth or tag not in self.ALLOWED:
             return
         cleaned: list[str] = []
+        kept: set[str] = set()
+        raw_attrs: dict[str, str] = {}
         for name, value in attrs:
             if value is None:
                 continue
+            lowered = name.lower()
+            raw_attrs[lowered] = value
             clean_value = self.clean_attr(tag, name, value)
             if clean_value is not None:
-                cleaned.append(f' {name.lower()}="{esc_attr(clean_value)}"')
+                cleaned.append(f' {lowered}="{esc_attr(clean_value)}"')
+                kept.add(lowered)
+        if tag == "img":
+            dimensions = local_image_dimensions(raw_attrs.get("src", ""), self.ctx)
+            if dimensions:
+                width, height = dimensions
+                has_width = "width" in kept
+                has_height = "height" in kept
+                if has_width and not has_height:
+                    try:
+                        explicit_width = int(raw_attrs.get("width", "").strip())
+                    except ValueError:
+                        explicit_width = 0
+                    if explicit_width > 0:
+                        height = max(1, round(explicit_width * height / width))
+                    cleaned.append(f' height="{height}"')
+                elif has_height and not has_width:
+                    try:
+                        explicit_height = int(raw_attrs.get("height", "").strip())
+                    except ValueError:
+                        explicit_height = 0
+                    if explicit_height > 0:
+                        width = max(1, round(explicit_height * width / height))
+                    cleaned.append(f' width="{width}"')
+                elif not has_width and not has_height:
+                    cleaned.append(f' width="{width}" height="{height}"')
         self.parts.append(f"<{tag}{''.join(cleaned)}>")
 
     def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
@@ -900,7 +986,8 @@ class MarkdownRenderer:
                     if url:
                         alt = plain_text(label)
                         title_attr = f' title="{esc_attr(title)}"' if title else ""
-                        output.append(f'<img src="{esc_attr(url)}" alt="{esc_attr(alt)}"{title_attr} loading="lazy" decoding="async">')
+                        size_attr = image_size_attributes(dest, self.ctx)
+                        output.append(f'<img src="{esc_attr(url)}" alt="{esc_attr(alt)}"{title_attr}{size_attr} loading="lazy" decoding="async">')
                         i = end
                         continue
             if char == "[" and not in_link:

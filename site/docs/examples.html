@@ -66,7 +66,7 @@
         <svg class="icon nav-icon-close" aria-hidden="true"><use href="#i-close"/></svg>
       </button>
       <a class="brand" href="../index.html" aria-label="Nife home" data-nav-inert>
-        <img class="brand-logo" src="../assets/img/nife-logo-dark.png" alt="Nife" width="104" height="40">
+        <img class="brand-logo" src="../assets/img/nife-logo-dark.png" alt="Nife" width="560" height="216">
       </a>
       <a class="docs-header-title" href="../docs/index.html" data-nav-inert>
         <span class="docs-title-label">Docs</span>
@@ -188,7 +188,7 @@ cmake --build build --target examples</code></pre>
 </div>
 <p>Linux binaries go in <code>build/examples/linux-x64/</code> and Windows binaries in <code>build/examples/windows-x64/</code>. The commands below use the Linux paths; on Windows use the matching <code>.exe</code> from <code>build\examples\windows-x64\</code>. The <a href="#building-one-directly">last section</a> shows how to compile a single example without CMake.</p>
 <h2 id="landscape">Landscape<a class="heading-anchor" href="#landscape" aria-label="Permalink to Landscape">#</a></h2>
-<p><img src="../assets/img/screenshots/landscape.png" alt="Mountain lake landscape rendered by landscape.nife" loading="lazy" decoding="async"></p>
+<p><img src="../assets/img/screenshots/landscape.png" alt="Mountain lake landscape rendered by landscape.nife" width="800" height="450" loading="lazy" decoding="async"></p>
 <p><code>landscape.nife</code> draws an 800×450 sunset lake scene with a software rasterizer from <code>lib/Graphics.nife</code>, then saves it as a BMP. It does not need a graphics driver.</p>
 <div class="code-block">
   <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
@@ -197,7 +197,7 @@ cmake --build build --target examples</code></pre>
 </div>
 <p>With no argument it writes <code>landscape.bmp</code> in the current directory. The output is a top-down, uncompressed 32-bit BMP. You can pass it straight to <code>bmp</code> to make a grayscale or rotated copy.</p>
 <h2 id="preview">Preview<a class="heading-anchor" href="#preview" aria-label="Permalink to Preview">#</a></h2>
-<p><img src="../assets/img/screenshots/orbit.png" alt="Orbit animation in an SDL2 window" loading="lazy" decoding="async"></p>
+<p><img src="../assets/img/screenshots/orbit.png" alt="Orbit animation in an SDL2 window" width="640" height="360" loading="lazy" decoding="async"></p>
 <p><code>preview.nife</code> opens a 640×360 SDL2 window and animates an orbiting planet scene. The scene is drawn in software using <code>lib/Graphics.nife</code>, uploaded to a streaming texture, and copied to the window by <code>lib/Window.nife</code>.</p>
 <div class="table-wrap" role="region" aria-label="Scrollable table" tabindex="0">
 <table>
@@ -220,7 +220,7 @@ cmake --build build --target examples</code></pre>
 <p>At runtime this example needs SDL2: <code>libSDL2-2.0.so.0</code> on Linux, or an x64 <code>SDL2.dll</code> next to the executable on Windows. The repository does not download the DLL.</p>
 <p><code>--test</code> runs without showing a window, renders three frames using SDL's dummy video driver, reads each frame back, and checks the RGB pixels against the software canvas before exiting. It prints <code>SDL2: verified 3 frames at 640x360 by RGB readback</code> on success.</p>
 <h2 id="crystal">Crystal<a class="heading-anchor" href="#crystal" aria-label="Permalink to Crystal">#</a></h2>
-<p><img src="../assets/img/screenshots/prism.png" alt="Prism, a rotating faceted crystal drawn with OpenGL" loading="lazy" decoding="async"></p>
+<p><img src="../assets/img/screenshots/prism.png" alt="Prism, a rotating faceted crystal drawn with OpenGL" width="800" height="500" loading="lazy" decoding="async"></p>
 <p><code>crystal.nife</code> draws a faceted crystal, orbit rings, and a star field in an 800×500 OpenGL window. It uses <code>lib/OpenGL.nife</code> for the context and compatibility-profile draw calls, alongside <code>lib/Window.nife</code> for SDL2 events and the window handle.</p>
 <div class="table-wrap" role="region" aria-label="Scrollable table" tabindex="0">
 <table>
@@ -243,7 +243,7 @@ cmake --build build --target examples</code></pre>
 <p>This example needs SDL2 plus an OpenGL compatibility context: <code>libGL.so.1</code> on Linux or <code>opengl32.dll</code> on Windows.</p>
 <p><code>--test</code> creates a hidden SDL2/OpenGL window, renders three frames, reads pixels with <code>glReadPixels</code>, checks the background corner, the bright pixels near the center, and the frame-to-frame change, then exits. It prints <code>OpenGL: verified 3 rotating crystal frames by RGBA readback</code> on success.</p>
 <h2 id="vulkan">Vulkan<a class="heading-anchor" href="#vulkan" aria-label="Permalink to Vulkan">#</a></h2>
-<p><img src="../assets/img/screenshots/vulkan.png" alt="A faceted crystal and orbiting shards rendered with Vulkan" loading="lazy" decoding="async"></p>
+<p><img src="../assets/img/screenshots/vulkan.png" alt="A faceted crystal and orbiting shards rendered with Vulkan" width="800" height="600" loading="lazy" decoding="async"></p>
 <p><code>vulkan_scene.nife</code> builds a warm crystal-and-shards 3D scene with Vulkan 1.0. It uses <code>lib/Vulkan.nife</code> for the instance, device, swapchain, depth buffer, SPIR-V shaders, vertex buffer, push-constant transforms, command submission, and cleanup. The GLSL shader sources live in <code>shaders/vulkan.vert</code> and <code>shaders/vulkan.frag</code>; their compiled SPIR-V is embedded in <code>lib/Vulkan.nife</code> so the executable stays standalone. The frame loop allocates one reusable 512-byte matrix scratch buffer and one 128-byte push-constant buffer outside the loop; <code>Vulkan.Frame</code> uses a 512-byte arena embedded in its state buffer.</p>
 <div class="table-wrap" role="region" aria-label="Scrollable table" tabindex="0">
 <table>

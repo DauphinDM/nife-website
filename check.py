@@ -9,6 +9,7 @@ import html
 import json
 import os
 import re
+import struct
 import subprocess
 import sys
 import tempfile
@@ -1598,6 +1599,116 @@ EXPECTED_MARKETING_CURRENT = {
 }
 
 
+EXAMPLE_SCREENSHOT_SIZES = {
+    "landscape.png": (800, 450),
+    "orbit.png": (640, 360),
+    "prism.png": (800, 500),
+    "vulkan.png": (800, 600),
+}
+
+
+def png_dimensions(path: Path) -> tuple[int, int] | None:
+    try:
+        with path.open("rb") as handle:
+            header = handle.read(24)
+    except OSError:
+        return None
+    if len(header) < 24 or not header.startswith(b"\x89PNG\r\n\x1a\n") or header[12:16] != b"IHDR":
+        return None
+    width, height = struct.unpack(">II", header[16:24])
+    if width < 1 or height < 1:
+        return None
+    return width, height
+
+
+class ImageScanner(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.images: list[dict] = []
+        self._prose_stack: list[bool] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attributes = {name.lower(): value or "" for name, value in attrs}
+        if tag == "article":
+            self._prose_stack.append("prose" in attributes.get("class", "").split())
+        if tag == "img":
+            self.images.append({
+                "attrs": attributes,
+                "in_prose": any(self._prose_stack),
+                "line": self.getpos()[0],
+            })
+
+    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self.handle_starttag(tag, attrs)
+        if tag == "article" and self._prose_stack:
+            self._prose_stack.pop()
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "article" and self._prose_stack:
+            self._prose_stack.pop()
+
+
+def check_image_dimensions(scanned: dict[str, dict]) -> None:
+    examples_images: dict[str, dict] = {}
+    for rel in sorted(scanned):
+        scanner = ImageScanner()
+        scanner.feed(scanned[rel]["raw"])
+        scanner.close()
+        is_docs = rel.startswith("docs/")
+        for image in scanner.images:
+            attrs = image["attrs"]
+            src = attrs.get("src", "")
+            line = image["line"]
+            width_text = attrs.get("width", "").strip()
+            height_text = attrs.get("height", "").strip()
+            width_positive = bool(re.fullmatch(r"[1-9]\d*", width_text))
+            height_positive = bool(re.fullmatch(r"[1-9]\d*", height_text))
+            if attrs.get("loading", "").lower() == "lazy":
+                expect(
+                    width_positive and height_positive,
+                    f"{rel}:{line}: lazy image {src!r} must reserve positive width and height",
+                )
+            if is_docs:
+                if src.startswith(("http://", "https://", "//", "data:")):
+                    continue
+                expect(
+                    width_positive and height_positive,
+                    f"{rel}:{line}: docs image {src!r} must declare positive width and height",
+                )
+                if not (width_positive and height_positive):
+                    continue
+                target = ((SITE / rel).parent / unquote(urlsplit(src).path)).resolve()
+                if not expect(
+                    str(target).startswith(str(SITE.resolve())) and target.is_file(),
+                    f"{rel}:{line}: docs image {src!r} missing local asset",
+                ):
+                    continue
+                dimensions = png_dimensions(target)
+                if dimensions is None:
+                    expect(False, f"{rel}:{line}: docs image {src!r} is not a valid PNG")
+                    continue
+                expect(
+                    (int(width_text), int(height_text)) == dimensions,
+                    f"{rel}:{line}: docs image {src!r} width/height {width_text}x{height_text} do not match PNG {dimensions[0]}x{dimensions[1]}",
+                )
+            if rel == "docs/examples.html":
+                for name in EXAMPLE_SCREENSHOT_SIZES:
+                    if src.endswith("/" + name):
+                        examples_images[name] = image
+    for name, expected_dimensions in EXAMPLE_SCREENSHOT_SIZES.items():
+        asset_path = SITE / "assets" / "img" / "screenshots" / name
+        asset_dimensions = png_dimensions(asset_path) if asset_path.is_file() else None
+        expect(asset_dimensions == expected_dimensions, f"examples: asset {name} PNG dimensions {asset_dimensions} do not match {expected_dimensions}")
+        image = examples_images.get(name)
+        if not expect(image is not None, f"examples: docs/examples.html is missing screenshot {name}"):
+            continue
+        attrs = image["attrs"]
+        expect(
+            (attrs.get("width"), attrs.get("height")) == (str(expected_dimensions[0]), str(expected_dimensions[1])),
+            f"examples: docs/examples.html {name} dimensions {attrs.get('width')}x{attrs.get('height')} do not match {expected_dimensions[0]}x{expected_dimensions[1]}",
+        )
+
+
 class HeaderLinkParser(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -1937,6 +2048,13 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
     expect("scroll-padding-top" in base_css, "docs css: global anchor scroll offset missing")
     expect("scroll-margin-top" not in docs_css, "docs css: docs targets duplicate the global anchor scroll offset")
     docs_css_rules = re.sub(r"/\*[\s\S]*?\*/", "", docs_css)
+    prose_img_rule = re.search(r"\.prose\s+img\s*\{([^{}]*)\}", docs_css_rules)
+    prose_img_css = prose_img_rule.group(1) if prose_img_rule else ""
+    expect(
+        re.search(r"^[ \t]*height:\s*auto\s*;", prose_img_css, re.M) is not None
+        and re.search(r"^[ \t]*max-width:\s*100%\s*;", prose_img_css, re.M) is not None,
+        "docs css: prose images must stay responsive with max-width:100% and height:auto",
+    )
     docs_toc_rule = re.search(r"\.docs-toc\s*\{([^{}]*)\}", docs_css_rules)
     docs_toc_css = docs_toc_rule.group(1) if docs_toc_rule else ""
     expect(re.search(r"^[ \t]*align-self:\s*stretch\s*;", docs_toc_css, re.M) is not None, "docs css: desktop TOC grid column must stretch so the sticky outline can travel")
@@ -2616,6 +2734,7 @@ def main(argv: list[str] | None = None) -> int:
     check_copy_feedback(scanned)
     check_discovery_metadata(scanned)
     check_links(scanned)
+    check_image_dimensions(scanned)
     check_no_external_assets(scanned)
     check_search_index(scanned)
     check_workflow_and_repo()
