@@ -912,12 +912,20 @@ def check_marketing_pages(scanned: dict[str, dict]) -> str:
 def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
     docs_css_path = SITE / "assets" / "css" / "docs.css"
     docs_css = docs_css_path.read_text(encoding="utf-8") if docs_css_path.is_file() else ""
+    base_css = (SITE / "assets" / "css" / "base.css").read_text(encoding="utf-8") if (SITE / "assets" / "css" / "base.css").is_file() else ""
+    docs_js_path = SITE / "assets" / "js" / "docs.js"
+    docs_js = docs_js_path.read_text(encoding="utf-8") if docs_js_path.is_file() else ""
     expect("grid-template-columns: minmax(0, 1fr)" in docs_css, "docs css: prose list column guard missing")
     expect("overflow-wrap: anywhere" in docs_css, "docs css: long URL wrapping missing")
     expect("html[data-theme" not in docs_css, "docs css: light/dark theme palette remains")
     expect("--doc-bg: var(--ink)" in docs_css and "--doc-paper: var(--bone-light)" in docs_css, "docs css: fixed Cobalt Night ink/paper palette missing")
     expect(".prose .code-block .tok-kw" in docs_css and ".prose .code-block .tok-str" in docs_css, "docs css: paper code token palette missing")
     expect(".doc-note" in docs_css and ".prose a.doc-index-row" in docs_css and ".prose .module-entry" in docs_css, "docs css: editorial docs components missing")
+    expect("scroll-padding-top" in base_css, "docs css: global anchor scroll offset missing")
+    expect("scroll-margin-top" not in docs_css, "docs css: docs targets duplicate the global anchor scroll offset")
+    expect(bool(docs_js), "docs js: missing docs.js")
+    for token in ("scrollPaddingTop", "scrollHeight", "atScrollEnd", "aria-current", '"location"'):
+        expect(token in docs_js, f"docs js: TOC scrollspy missing {token}")
     for rel in REQUIRED_DOCS_PAGES:
         if not expect(rel in scanned, f"docs: missing page {rel}"):
             continue

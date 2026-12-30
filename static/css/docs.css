@@ -650,7 +650,6 @@
 .prose h5,
 .prose h6 {
   position: relative;
-  scroll-margin-top: calc(var(--header-space) + 26px);
   color: var(--bone);
   font-family: var(--font-display);
   font-weight: 400;
@@ -1461,7 +1460,6 @@
 
 .prose .catalog-group {
   margin-top: clamp(42px, 5vw, 62px);
-  scroll-margin-top: calc(var(--header-space) + 26px);
 }
 
 .prose .catalog-group.is-hidden {
