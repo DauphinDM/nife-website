@@ -923,6 +923,16 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
     expect(".doc-note" in docs_css and ".prose a.doc-index-row" in docs_css and ".prose .module-entry" in docs_css, "docs css: editorial docs components missing")
     expect("scroll-padding-top" in base_css, "docs css: global anchor scroll offset missing")
     expect("scroll-margin-top" not in docs_css, "docs css: docs targets duplicate the global anchor scroll offset")
+    expect(re.search(r"\.docs-toc\s*\{[^{}]*align-self:\s*stretch", docs_css) is not None, "docs css: desktop TOC grid column must stretch so the sticky outline can travel")
+    toc_sticky_rule = re.search(r"\.toc-sticky\s*\{([^{}]*)\}", docs_css)
+    toc_sticky_css = toc_sticky_rule.group(1) if toc_sticky_rule else ""
+    for token in ("position: sticky", "top:", "max-height:", "overflow-y: auto"):
+        expect(token in toc_sticky_css, f"docs css: sticky TOC rule missing {token}")
+    narrow_toc = re.search(r"@media\s*\(max-width:\s*1180px\)\s*\{([\s\S]*?)\n\}", docs_css)
+    expect(narrow_toc is not None, "docs css: 1180px desktop TOC breakpoint missing")
+    if narrow_toc is not None:
+        expect(re.search(r"\.docs-toc\s*\{[^{}]*display:\s*none", narrow_toc.group(1)) is not None, "docs css: desktop TOC must hide at 1180px")
+        expect(re.search(r"\.toc-mobile\s*\{[^{}]*display:\s*block", narrow_toc.group(1)) is not None, "docs css: mobile TOC must show at 1180px")
     expect(bool(docs_js), "docs js: missing docs.js")
     for token in ("scrollPaddingTop", "scrollHeight", "atScrollEnd", "aria-current", '"location"', "getClientRects", "defaultPrevented", "metaKey", "ctrlKey", "shiftKey", "altKey", "button !== 0"):
         expect(token in docs_js, f"docs js: TOC scrollspy missing {token}")
