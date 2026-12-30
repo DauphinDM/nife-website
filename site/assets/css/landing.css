@@ -353,11 +353,21 @@ li code {
   letter-spacing: -0.005em;
   line-height: 1.1;
   text-decoration: none;
-  transition: color 0.2s var(--ease-out);
+  transition: color 0.2s var(--ease-out), background 0.2s var(--ease-out);
 }
 
 .site-nav a:hover {
   color: var(--bone);
+}
+
+.site-nav a[aria-current="page"] {
+  background: rgba(223, 255, 87, 0.13);
+  color: var(--lime);
+}
+
+.site-nav a[aria-current="page"]:hover {
+  background: rgba(223, 255, 87, 0.2);
+  color: var(--lime);
 }
 
 .nav-panel-link,
@@ -465,6 +475,17 @@ li code {
   min-height: 42px;
   padding: 0 20px;
   font-size: 0.95rem;
+}
+
+.header-cta[aria-current="page"] {
+  border-color: var(--lime);
+  background: rgba(223, 255, 87, 0.13);
+  color: var(--lime);
+}
+
+.header-cta[aria-current="page"]:hover {
+  background: rgba(223, 255, 87, 0.2);
+  color: var(--lime);
 }
 
 .text-link {
@@ -2436,6 +2457,7 @@ body.nav-open .nav-icon-close {
     background: var(--bone);
     box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
     color: var(--ink);
+    --focus-ring: var(--blue);
   }
 
   body.nav-open .site-nav {
@@ -2453,6 +2475,21 @@ body.nav-open .nav-icon-close {
 
   .site-nav a:hover {
     color: var(--blue);
+  }
+
+  .site-nav a[aria-current="page"] {
+    background: rgba(40, 69, 255, 0.1);
+    box-shadow: inset 3px 0 0 var(--blue);
+    color: var(--blue);
+  }
+
+  .site-nav a[aria-current="page"]:hover {
+    background: rgba(40, 69, 255, 0.12);
+    color: var(--blue);
+  }
+
+  .site-nav a:focus-visible {
+    outline-offset: -2px;
   }
 
   .nav-panel-link {

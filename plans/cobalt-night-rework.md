@@ -229,6 +229,12 @@ Static/design acceptance:
 - All hand-authored copy and headings are plain text; upstream Nife Markdown prose is exempt from the em dash check so source coverage remains lossless.
 - Release validation remains the existing seven-asset + latest-redirect check; the ZIP SHA-256 sidecar stays a GitHub release artifact described in README, not an eighth download link.
 
+## Follow-up: marketing current-page navigation
+
+- `templates/site_shell.html` and `build.py` render `aria-current="page"` on the matching primary header link for Language, Libraries, Performance and Examples, and on both header Download links on `download.html`; `index.html` carries no `aria-current`.
+- `static/css/landing.css` styles active desktop nav links, the active Download CTA on the ink header over its hover state, and active rows in the bone mobile drawer with Cobalt Night lime/blue contrast, focus-ring placement and the existing reduced-motion guard.
+- `check.py` asserts the exact `aria-current="page"` count, target hrefs and absence on inactive header links per marketing page. Docs output and the 29-URL sitemap stay byte-identical to the prior committed `site/`.
+
 ## Risks and mitigations
 
 - Contract drift between WP1/WP2 templates and WP3-generated markup. Mitigation: fixed placeholder/class lists above, WP3 runs after WP1/WP2, leftover-placeholder failures in `build.py`, and check assertions for key hooks.

@@ -2052,11 +2052,21 @@ def build_marketing_pages_html(nife_dir: Path) -> dict[str, str]:
         ("download.html", "pages/download.html", "download", "Download | Nife",
          "Download Nife for Linux x64 or Windows x64. Platform detection recommends the right build, with every Linux package, portable Windows ZIP, source archive and the Nife Installation Manager."),
     ]
+    nav_current_ids = {
+        "language": "LANGUAGE",
+        "libraries": "LIBRARIES",
+        "performance": "PERFORMANCE",
+        "examples": "EXAMPLES",
+        "download": "DOWNLOAD",
+    }
     rendered_pages: dict[str, str] = {}
     for filename, template_rel, page_id, title, description in pages:
         body_template = read_text(TEMPLATES_DIR / template_rel)
         page_values = dict(values)
         page_values["PAGE_ID"] = page_id
+        active_nav = nav_current_ids.get(page_id)
+        for nav_id in nav_current_ids.values():
+            page_values["NAV_CURRENT_" + nav_id] = ' aria-current="page"' if nav_id == active_nav else ""
         page_values["PAGE_TITLE"] = esc(title)
         page_values["PAGE_DESCRIPTION"] = esc_attr(description)
         page_values.update(metadata_values(filename, title, description, "website"))

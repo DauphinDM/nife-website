@@ -47,19 +47,19 @@
         <img class="brand-logo" src="assets/img/nife-logo-dark.png" alt="Nife" width="112" height="43">
       </a>
       <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
-        <a href="language.html">Language</a>
-        <a href="libraries.html">Libraries</a>
-        <a href="performance.html">Performance</a>
-        <a href="examples.html">Examples</a>
+        <a href="language.html"{{NAV_CURRENT_LANGUAGE}}>Language</a>
+        <a href="libraries.html"{{NAV_CURRENT_LIBRARIES}}>Libraries</a>
+        <a href="performance.html"{{NAV_CURRENT_PERFORMANCE}}>Performance</a>
+        <a href="examples.html"{{NAV_CURRENT_EXAMPLES}}>Examples</a>
         <a href="docs/index.html">Docs</a>
-        <a class="nav-panel-link" href="download.html">Download</a>
+        <a class="nav-panel-link" href="download.html"{{NAV_CURRENT_DOWNLOAD}}>Download</a>
       </nav>
       <div class="header-spacer"></div>
       <div class="header-actions">
         <a class="header-github" href="{{GITHUB}}" aria-label="Nife on GitHub" data-nav-inert>
           <svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg>
         </a>
-        <a class="btn btn-lime header-cta" href="download.html" data-nav-inert>Download</a>
+        <a class="btn btn-lime header-cta" href="download.html" data-nav-inert{{NAV_CURRENT_DOWNLOAD}}>Download</a>
         <button class="nav-toggle" type="button" data-nav-toggle aria-controls="site-nav" aria-expanded="false" aria-label="Open navigation" data-label-open="Open navigation" data-label-close="Close navigation">
           <span data-nav-label>Menu</span>
           <svg class="icon nav-icon-open" aria-hidden="true"><use href="#icon-menu"/></svg>

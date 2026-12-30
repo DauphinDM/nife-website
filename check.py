@@ -602,6 +602,33 @@ MARKETING_PAGES = [
     "download.html",
 ]
 
+EXPECTED_MARKETING_CURRENT = {
+    "index.html": [],
+    "language.html": ["language.html"],
+    "libraries.html": ["libraries.html"],
+    "performance.html": ["performance.html"],
+    "examples.html": ["examples.html"],
+    "download.html": ["download.html", "download.html"],
+}
+
+
+class HeaderLinkParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.in_header = False
+        self.links: list[tuple[str, str | None]] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attributes = {name.lower(): value or "" for name, value in attrs}
+        if tag == "header":
+            self.in_header = True
+        elif tag == "a" and self.in_header:
+            self.links.append((attributes.get("href", ""), attributes.get("aria-current")))
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "header":
+            self.in_header = False
+
 
 def canonical_site_url(rel: str) -> str:
     return SITE_BASE_URL if rel == "index.html" else SITE_BASE_URL + rel
@@ -721,6 +748,19 @@ def check_marketing_pages(scanned: dict[str, dict]) -> str:
         expect('data-label-close="Close navigation"' in raw, f"{rel}: mobile nav close label missing")
         expect(raw.count("data-nav-inert") >= 6, f"{rel}: background inert markers missing")
         expect("data-nav-toggle" in raw, f"{rel}: missing mobile nav toggle")
+        expected_current = EXPECTED_MARKETING_CURRENT[rel]
+        expected_count = len(expected_current)
+        page_marker_count = raw.count('aria-current="page"')
+        expect(page_marker_count == expected_count, f"{rel}: expected {expected_count} aria-current=page markers, found {page_marker_count}")
+        expect(raw.count("aria-current") == expected_count, f"{rel}: unexpected aria-current marker")
+        header_parser = HeaderLinkParser()
+        header_parser.feed(raw)
+        header_parser.close()
+        current_hrefs = [href for href, current in header_parser.links if current is not None]
+        expect(current_hrefs == expected_current, f"{rel}: header aria-current links {current_hrefs} do not match {expected_current}")
+        expect(all(current == "page" for _, current in header_parser.links if current is not None), f"{rel}: header aria-current value must be page")
+        missing_current = [href for href, current in header_parser.links if current is None and href in expected_current]
+        expect(not missing_current, f"{rel}: expected header links missing aria-current: {missing_current}")
         expect("assets/js/syntax.js" in raw and "assets/js/landing.js" in raw, f"{rel}: missing local marketing JS")
         expect("assets/js/theme.js" not in raw and "assets/js/docs.js" not in raw and "assets/js/site.js" not in raw, f"{rel}: marketing page must not depend on docs/theme JS")
         expect("assets/css/landing.css" in raw and "assets/css/pages.css" in raw, f"{rel}: missing local marketing CSS")
