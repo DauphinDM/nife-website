@@ -1194,15 +1194,29 @@ def check_language_cobalt_contrast(landing_css: str, pages_css: str) -> None:
     _check_language_cobalt_contrast_self_tests()
 
 
-def _build_marketing_token_targets() -> list[tuple[str, _CssElement]]:
+_MARKETING_COMMENT_MAX_TOKEN_RATIO = 0.85
+
+
+def _chain_color_with_opacity(entries: list[dict[str, object]]) -> tuple[float, float, float, float]:
+    color = entries[-1]["color"]
+    opacity = 1.0
+    for entry in entries:
+        opacity *= entry.get("opacity", 1.0)
+    return (color[0], color[1], color[2], color[3] * opacity)
+
+
+def _build_marketing_token_targets() -> list[tuple[str, _CssElement, _CssElement, _CssElement]]:
     html = _css_element("html", states=("root",))
     body = _css_element("body", ("landing",), parent=html)
     main = _css_element("main", element_id="main-content", parent=body)
 
-    def comment(parent: _CssElement) -> _CssElement:
-        return _css_element("span", ("tok-com",), parent=parent)
+    def code_tokens(parent: _CssElement, language: str) -> tuple[_CssElement, _CssElement, _CssElement]:
+        code = _css_element("code", (f"language-{language}",), parent=parent)
+        comment = _css_element("span", ("tok-com",), parent=code)
+        operator = _css_element("span", ("tok-op",), parent=code)
+        return code, comment, operator
 
-    targets: list[tuple[str, _CssElement]] = []
+    targets: list[tuple[str, _CssElement, _CssElement, _CssElement]] = []
 
     examples = _css_element("section", ("examples", "section-bone"), "examples", parent=main)
     examples_container = _css_element("div", ("container",), parent=examples)
@@ -1210,8 +1224,8 @@ def _build_marketing_token_targets() -> list[tuple[str, _CssElement]]:
     examples_engine = _css_element("div", ("engine",), parent=examples_layout)
     examples_sheet = _css_element("div", ("code-sheet",), parent=examples_engine)
     examples_pre = _css_element("pre", parent=examples_sheet)
-    examples_code = _css_element("code", ("language-sh",), parent=examples_pre)
-    targets.append(("examples code-sheet comment", comment(examples_code)))
+    examples_code, examples_comment, examples_operator = code_tokens(examples_pre, "sh")
+    targets.append(("examples code-sheet comment", examples_comment, examples_operator, examples_code))
 
     language = _css_element("section", ("language", "section-cobalt"), "language", parent=main)
     language_container = _css_element("div", ("container",), parent=language)
@@ -1219,8 +1233,8 @@ def _build_marketing_token_targets() -> list[tuple[str, _CssElement]]:
     language_row = _css_element("article", ("lang-row", "lang-row-1"), parent=language_rows)
     language_sheet = _css_element("div", ("code-sheet", "lang-code"), parent=language_row)
     language_pre = _css_element("pre", parent=language_sheet)
-    language_code = _css_element("code", ("language-nife",), parent=language_pre)
-    targets.append(("language code-sheet comment", comment(language_code)))
+    language_code, language_comment, language_operator = code_tokens(language_pre, "nife")
+    targets.append(("language code-sheet comment", language_comment, language_operator, language_code))
 
     libraries = _css_element("section", ("libraries", "section-bone"), "libraries", parent=main)
     libraries_container = _css_element("div", ("container",), parent=libraries)
@@ -1228,33 +1242,37 @@ def _build_marketing_token_targets() -> list[tuple[str, _CssElement]]:
     libraries_aside = _css_element("aside", ("lib-aside",), parent=libraries_layout)
     libraries_sheet = _css_element("div", ("code-sheet",), parent=libraries_aside)
     libraries_pre = _css_element("pre", parent=libraries_sheet)
-    libraries_code = _css_element("code", ("language-nife",), parent=libraries_pre)
-    targets.append(("libraries code-sheet comment", comment(libraries_code)))
+    libraries_code, libraries_comment, libraries_operator = code_tokens(libraries_pre, "nife")
+    targets.append(("libraries code-sheet comment", libraries_comment, libraries_operator, libraries_code))
 
     performance = _css_element("section", ("performance", "section-ink"), "performance", parent=main)
     performance_container = _css_element("div", ("container",), parent=performance)
     performance_sheet = _css_element("div", ("code-sheet", "perf-command"), parent=performance_container)
     performance_pre = _css_element("pre", parent=performance_sheet)
-    performance_code = _css_element("code", ("language-sh",), parent=performance_pre)
-    targets.append(("performance code-sheet comment", comment(performance_code)))
+    performance_code, performance_comment, performance_operator = code_tokens(performance_pre, "sh")
+    targets.append(("performance code-sheet comment", performance_comment, performance_operator, performance_code))
 
     direct_pre = _css_element("pre", parent=performance_container)
-    direct_code = _css_element("code", ("language-sh",), parent=direct_pre)
-    targets.append(("section-ink comment", comment(direct_code)))
+    direct_code, direct_comment, direct_operator = code_tokens(direct_pre, "sh")
+    targets.append(("section-ink comment", direct_comment, direct_operator, direct_code))
 
     head_sheet = _css_element("div", ("code-sheet",), parent=performance_container)
     head = _css_element("div", ("code-head",), parent=head_sheet)
-    targets.append(("section-ink ink-soft comment", comment(head)))
+    head_main = _css_element("span", ("tok-plain",), parent=head)
+    head_comment = _css_element("span", ("tok-com",), parent=head)
+    head_operator = _css_element("span", ("tok-op",), parent=head)
+    targets.append(("section-ink ink-soft comment", head_comment, head_operator, head_main))
 
     hero = _css_element("section", ("hero",), parent=main)
     hero_container = _css_element("div", ("container", "hero-inner"), parent=hero)
-    hero_stage = _css_element("div", ("hero-stage",), parent=hero_container)
+    hero_body = _css_element("div", ("hero-body",), parent=hero_container)
+    hero_stage = _css_element("div", ("hero-stage",), parent=hero_body)
     hero_specimen = _css_element("article", ("specimen", "specimen-source"), parent=hero_stage)
     hero_inner = _css_element("div", ("specimen-inner",), parent=hero_specimen)
     hero_card = _css_element("div", ("specimen-card", "source-card"), parent=hero_inner)
     hero_pre = _css_element("pre", ("source-code",), parent=hero_card)
-    hero_code = _css_element("code", ("language-nife",), parent=hero_pre)
-    targets.append(("hero source-code comment", comment(hero_code)))
+    hero_code, hero_comment, hero_operator = code_tokens(hero_pre, "nife")
+    targets.append(("hero source-code comment", hero_comment, hero_operator, hero_code))
 
     return targets
 
@@ -1262,7 +1280,6 @@ def _build_marketing_token_targets() -> list[tuple[str, _CssElement]]:
 def _evaluate_marketing_token_contrast(landing_css: str, pages_css: str) -> dict[str, object]:
     rules = _parse_css_stylesheets([landing_css, pages_css])
     evaluation: dict[str, object] = {"errors": [], "results": []}
-    errors: list[str] = evaluation["errors"]
     results: list[dict[str, object]] = evaluation["results"]
 
     context_set: set[tuple[str, ...]] = {()}
@@ -1271,17 +1288,43 @@ def _evaluate_marketing_token_contrast(landing_css: str, pages_css: str) -> dict
             context_set.add(rule.context[:length])
     contexts = sorted(context_set, key=lambda item: (len(item), item))
 
-    for label, target in _build_marketing_token_targets():
+    for label, comment, operator, main_text in _build_marketing_token_targets():
         values: list[tuple[tuple[str, ...], float]] = []
+        hierarchy_failures: list[dict[str, object]] = []
         result_errors: list[str] = []
         for context in contexts:
             try:
-                entries = _resolve_element_chain(rules, context, target)
-                ratio = _contrast_ratio(entries[-1]["color"], entries[-1]["background"])
+                comment_entries = _resolve_element_chain(rules, context, comment)
+                operator_entries = _resolve_element_chain(rules, context, operator)
+                main_entries = _resolve_element_chain(rules, context, main_text)
+                comment_ratio = _contrast_ratio(
+                    _chain_color_with_opacity(comment_entries),
+                    comment_entries[-1]["background"],
+                )
+                operator_ratio = _contrast_ratio(
+                    _chain_color_with_opacity(operator_entries),
+                    operator_entries[-1]["background"],
+                )
+                main_ratio = _contrast_ratio(
+                    _chain_color_with_opacity(main_entries),
+                    main_entries[-1]["background"],
+                )
             except ValueError as error:
                 result_errors.append(f"{_context_label(context)}: {error}")
                 continue
-            values.append((context, ratio))
+            values.append((context, comment_ratio))
+            operator_limit = operator_ratio * _MARKETING_COMMENT_MAX_TOKEN_RATIO
+            main_limit = main_ratio * _MARKETING_COMMENT_MAX_TOKEN_RATIO
+            if comment_ratio > operator_limit + 1e-9 or comment_ratio > main_limit + 1e-9:
+                hierarchy_failures.append(
+                    {
+                        "context": _context_label(context),
+                        "comment": round(comment_ratio, 3),
+                        "operator": round(operator_ratio, 3),
+                        "main_text": round(main_ratio, 3),
+                        "limit": round(min(operator_limit, main_limit), 3),
+                    }
+                )
         failures = [
             {"context": _context_label(context), "ratio": round(ratio, 3)}
             for context, ratio in values
@@ -1294,6 +1337,7 @@ def _evaluate_marketing_token_contrast(landing_css: str, pages_css: str) -> dict
                 "minimum": min((ratio for _context, ratio in values), default=None),
                 "failures": failures,
                 "errors": result_errors,
+                "hierarchy_failures": hierarchy_failures,
             }
         )
     return evaluation
@@ -1305,16 +1349,26 @@ def _marketing_token_evaluation_passes(evaluation: dict[str, object]) -> bool:
     if not evaluation["results"]:
         return False
     for result in evaluation["results"]:
-        if result["errors"] or result["minimum"] is None or result["minimum"] < result["threshold"] - 1e-9:
+        if (
+            result["errors"]
+            or result["minimum"] is None
+            or result["minimum"] < result["threshold"] - 1e-9
+            or result.get("hierarchy_failures")
+        ):
             return False
     return True
 
 
-def _marketing_token_result_minimum(evaluation: dict[str, object], label: str) -> float | None:
+def _marketing_token_result(evaluation: dict[str, object], label: str) -> dict[str, object] | None:
     for result in evaluation["results"]:
         if result["label"] == label:
-            return result["minimum"]
+            return result
     return None
+
+
+def _marketing_token_result_minimum(evaluation: dict[str, object], label: str) -> float | None:
+    result = _marketing_token_result(evaluation, label)
+    return result["minimum"] if result is not None else None
 
 
 _MARKETING_TOKEN_CONTRAST_SELF_TEST_CSS = """
@@ -1330,11 +1384,15 @@ body { background: var(--ink); color: var(--bone); }
 .section-cobalt { background: var(--blue); color: var(--bone); }
 .section-ink { background: var(--ink); color: var(--bone); }
 .hero { background: var(--ink); color: var(--bone); }
+.specimen-card { background: var(--bone); color: var(--ink); }
 .code-sheet { background: var(--ink); color: var(--bone); }
 .code-head { background: var(--ink-soft); }
 .source-code { background: var(--bone-light); color: var(--ink); }
-.source-code .tok-com { color: rgba(14, 14, 17, 0.68); }
+.source-code .tok-op { color: rgba(14, 14, 17, 0.82); }
+.source-code .tok-com { color: rgba(14, 14, 17, 0.62); }
+.code-sheet .tok-op { color: rgba(244, 240, 230, 0.74); }
 .code-sheet .tok-com { color: rgba(244, 240, 230, 0.56); }
+.section-ink .tok-op { color: rgba(244, 240, 230, 0.74); }
 .section-ink .tok-com { color: rgba(244, 240, 230, 0.56); }
 """
 
@@ -1361,13 +1419,78 @@ def _check_marketing_token_contrast_self_tests() -> None:
         "marketing token contrast self-test: old dark comment on ink-soft must evaluate near 4.18:1",
     )
 
-    light_old = base.replace("rgba(14, 14, 17, 0.68)", "rgba(14, 14, 17, 0.52)")
+    light_old = base.replace("rgba(14, 14, 17, 0.62)", "rgba(14, 14, 17, 0.52)")
     expect(light_old != base, "marketing token contrast self-test: old light comment mutation must apply")
     light_old_eval = _evaluate_marketing_token_contrast(light_old, "")
     light_old_ratio = _marketing_token_result_minimum(light_old_eval, "hero source-code comment") or 99.0
     expect(
         not _marketing_token_evaluation_passes(light_old_eval) and abs(light_old_ratio - 3.8) < 0.01,
         "marketing token contrast self-test: old 0.52 light comment must fail near 3.80:1",
+    )
+
+    full_dark = base.replace("rgba(244, 240, 230, 0.56)", "var(--bone)")
+    expect(full_dark != base, "marketing token contrast self-test: full-brightness dark comment mutation must apply")
+    full_dark_eval = _evaluate_marketing_token_contrast(full_dark, "")
+    full_dark_result = _marketing_token_result(full_dark_eval, "examples code-sheet comment") or {}
+    expect(
+        not _marketing_token_evaluation_passes(full_dark_eval)
+        and (full_dark_result.get("minimum") or 0.0) >= 4.5
+        and bool(full_dark_result.get("hierarchy_failures")),
+        "marketing token contrast self-test: full-brightness dark comments must fail hierarchy despite high contrast",
+    )
+
+    full_light = base.replace("rgba(14, 14, 17, 0.62)", "var(--ink)")
+    expect(full_light != base, "marketing token contrast self-test: full-brightness light comment mutation must apply")
+    full_light_eval = _evaluate_marketing_token_contrast(full_light, "")
+    full_light_result = _marketing_token_result(full_light_eval, "hero source-code comment") or {}
+    expect(
+        not _marketing_token_evaluation_passes(full_light_eval)
+        and (full_light_result.get("minimum") or 0.0) >= 4.5
+        and bool(full_light_result.get("hierarchy_failures")),
+        "marketing token contrast self-test: full-brightness light comments must fail hierarchy despite high contrast",
+    )
+
+    token_opacity_eval = _evaluate_marketing_token_contrast(base, ".tok-com { opacity: 0.5; }\n")
+    expect(
+        not _marketing_token_evaluation_passes(token_opacity_eval)
+        and (_marketing_token_result_minimum(token_opacity_eval, "examples code-sheet comment") or 99.0) < 4.5,
+        "marketing token contrast self-test: .tok-com opacity 0.5 must fail",
+    )
+
+    sheet_opacity = base.replace(
+        ".code-sheet { background: var(--ink); color: var(--bone); }",
+        ".code-sheet { background: var(--ink); color: var(--bone); opacity: 0.5; }",
+    )
+    expect(sheet_opacity != base, "marketing token contrast self-test: .code-sheet opacity mutation must apply")
+    sheet_opacity_eval = _evaluate_marketing_token_contrast(sheet_opacity, "")
+    expect(
+        not _marketing_token_evaluation_passes(sheet_opacity_eval)
+        and (_marketing_token_result_minimum(sheet_opacity_eval, "examples code-sheet comment") or 99.0) < 4.5,
+        "marketing token contrast self-test: .code-sheet opacity 0.5 must fail",
+    )
+
+    specimen_opacity = base.replace(
+        ".specimen-card { background: var(--bone); color: var(--ink); }",
+        ".specimen-card { background: var(--bone); color: var(--ink); opacity: 0.5; }",
+    )
+    expect(specimen_opacity != base, "marketing token contrast self-test: .specimen-card opacity mutation must apply")
+    specimen_opacity_eval = _evaluate_marketing_token_contrast(specimen_opacity, "")
+    expect(
+        not _marketing_token_evaluation_passes(specimen_opacity_eval)
+        and (_marketing_token_result_minimum(specimen_opacity_eval, "hero source-code comment") or 99.0) < 4.5,
+        "marketing token contrast self-test: .specimen-card opacity 0.5 must fail",
+    )
+
+    source_opacity = base.replace(
+        ".source-code { background: var(--bone-light); color: var(--ink); }",
+        ".source-code { background: var(--bone-light); color: var(--ink); opacity: 0.5; }",
+    )
+    expect(source_opacity != base, "marketing token contrast self-test: .source-code opacity mutation must apply")
+    source_opacity_eval = _evaluate_marketing_token_contrast(source_opacity, "")
+    expect(
+        not _marketing_token_evaluation_passes(source_opacity_eval)
+        and (_marketing_token_result_minimum(source_opacity_eval, "hero source-code comment") or 99.0) < 4.5,
+        "marketing token contrast self-test: .source-code opacity 0.5 must fail",
     )
 
     wrong_sheet_bg = base.replace(
@@ -1400,14 +1523,49 @@ def _check_marketing_token_contrast_self_tests() -> None:
         "marketing token contrast self-test: wrong source-code background must fail",
     )
 
-    later_override_eval = _evaluate_marketing_token_contrast(
+    sheet_override_eval = _evaluate_marketing_token_contrast(
         base,
-        ".code-sheet .tok-com { color: rgba(244, 240, 230, 0.46); }\n"
-        ".source-code .tok-com { color: rgba(14, 14, 17, 0.52); }\n",
+        ".code-sheet .tok-com { color: rgba(244, 240, 230, 0.46); }\n",
+    )
+    sheet_override_ratio = _marketing_token_result_minimum(sheet_override_eval, "examples code-sheet comment") or 99.0
+    expect(
+        not _marketing_token_evaluation_passes(sheet_override_eval) and abs(sheet_override_ratio - 4.252) < 0.01,
+        "marketing token contrast self-test: later .code-sheet override must fail its affected target",
     )
     expect(
-        not _marketing_token_evaluation_passes(later_override_eval),
-        "marketing token contrast self-test: later pages.css old token override must fail",
+        (_marketing_token_result_minimum(sheet_override_eval, "hero source-code comment") or 0.0) >= 4.5,
+        "marketing token contrast self-test: later .code-sheet override must not fail the unrelated source-code target",
+    )
+
+    ink_override_eval = _evaluate_marketing_token_contrast(
+        base,
+        ".section-ink .tok-com { color: rgba(244, 240, 230, 0.46); }\n",
+    )
+    ink_override_ratio = _marketing_token_result_minimum(ink_override_eval, "section-ink comment") or 99.0
+    ink_soft_override_ratio = _marketing_token_result_minimum(ink_override_eval, "section-ink ink-soft comment") or 99.0
+    expect(
+        not _marketing_token_evaluation_passes(ink_override_eval)
+        and abs(ink_override_ratio - 4.252) < 0.01
+        and abs(ink_soft_override_ratio - 4.18) < 0.01,
+        "marketing token contrast self-test: later .section-ink override must fail its affected targets",
+    )
+    expect(
+        (_marketing_token_result_minimum(ink_override_eval, "hero source-code comment") or 0.0) >= 4.5,
+        "marketing token contrast self-test: later .section-ink override must not fail the unrelated source-code target",
+    )
+
+    source_override_eval = _evaluate_marketing_token_contrast(
+        base,
+        ".source-code .tok-com { color: rgba(14, 14, 17, 0.52); }\n",
+    )
+    source_override_ratio = _marketing_token_result_minimum(source_override_eval, "hero source-code comment") or 99.0
+    expect(
+        not _marketing_token_evaluation_passes(source_override_eval) and abs(source_override_ratio - 3.8) < 0.01,
+        "marketing token contrast self-test: later .source-code override must fail its affected target",
+    )
+    expect(
+        (_marketing_token_result_minimum(source_override_eval, "examples code-sheet comment") or 0.0) >= 4.5,
+        "marketing token contrast self-test: later .source-code override must not fail the unrelated code-sheet target",
     )
 
 
@@ -1433,6 +1591,19 @@ def check_marketing_token_contrast(landing_css: str, pages_css: str) -> None:
         expect(
             minimum >= threshold - 1e-9,
             f"marketing token contrast: {label} is {minimum:.2f}:1{worst_context} (minimum across contexts); expected at least {threshold:g}:1",
+        )
+        hierarchy_failures = result.get("hierarchy_failures", [])
+        hierarchy_message = ""
+        if hierarchy_failures:
+            worst_hierarchy = max(hierarchy_failures, key=lambda item: item["comment"] - item["limit"])
+            hierarchy_message = (
+                f" in {worst_hierarchy['context']}: comment {worst_hierarchy['comment']:.2f}:1, "
+                f"operator {worst_hierarchy['operator']:.2f}:1, main text {worst_hierarchy['main_text']:.2f}:1"
+            )
+        expect(
+            not hierarchy_failures,
+            f"marketing token contrast: {label} is not dimmer than code/operator tokens"
+            f" (comment must be <= {_MARKETING_COMMENT_MAX_TOKEN_RATIO:g}x comparator){hierarchy_message}",
         )
     _check_marketing_token_contrast_self_tests()
 
