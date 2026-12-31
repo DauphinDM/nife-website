@@ -13,7 +13,7 @@ Use stable releases for projects and daily work. Use nightly builds only to test
 
 ## Choosing libraries
 
-Full Linux packages, a full CMake install, and the Windows portable ZIP include all 48 libraries. For a smaller install, choose components with the [Nife Installation Manager](https://github.com/DauphinDM/nife-installation-manager/releases/latest) or CMake `--component` flags.
+Full Linux packages, a full CMake install, and the Windows portable ZIP include all 48 libraries. For a smaller install, choose components with the [Nife Installation Manager](manager.html) or CMake `--component` flags.
 
 Component selection is driven by `lib/catalog.json`: each module maps to a `lib-<lowercase-name>` component and includes its dependencies. For example, `lib-ppm` includes `Graphics`, and `lib-json` includes `Utf8`. Run `nifec --list-libs` to see the modules available in your install, then use their names directly in source, such as `using Ppm;`. The compiler loads required modules from `share/nife/lib` automatically.
 
@@ -27,7 +27,7 @@ Component selection is driven by `lib/catalog.json`: each module maps to a `lib-
 | winget and Chocolatey | Manifest and package sources live under `packaging/winget` and `packaging/chocolatey`. |
 | Nix | `flake.nix` and `flake.lock` define the local flake and pin `nixpkgs`. |
 
-The [Installation Manager](https://github.com/DauphinDM/nife-installation-manager/releases/latest) is a separate desktop application that installs, updates, repairs, and removes Nife toolchains and components. It is not built or packaged inside Nife releases. Release and nightly workflows never publish AUR automatically; stable AUR publication remains on hold.
+The [Installation Manager](manager.html) is a separate desktop application that installs, updates, repairs, and removes Nife toolchains and components. It is not built or packaged inside Nife releases. Release and nightly workflows never publish AUR automatically; stable AUR publication remains on hold.
 
 The graphical examples need SDL2, OpenGL, and Vulkan at runtime. The engine host needs the .NET 10 SDK. The optional Neat helper uses GTK 3 on Linux and Win32 controls on Windows; WebFrame and embedded web views use WebKitGTK 4.1 on Linux and the installed WebView2 runtime on Windows.
 

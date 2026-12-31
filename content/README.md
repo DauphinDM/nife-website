@@ -11,7 +11,7 @@ Nife is a small systems programming language with a native x86-64 compiler. It i
 
 ## Install
 
-Nife 0.9.0 is distributed through [GitHub Releases](https://github.com/DauphinDM/nife/releases/tag/v0.9.0), signed package repositories, Homebrew, Scoop, and Nix. Full installs include all `.nife` libraries. Windows binaries are not code-signed. For a desktop installer that can install, update, repair, and remove toolchains and components, use the [Nife Installation Manager](https://github.com/DauphinDM/nife-installation-manager/releases/latest).
+Nife 0.9.0 is distributed through [GitHub Releases](https://github.com/DauphinDM/nife/releases/tag/v0.9.0), signed package repositories, Homebrew, Scoop, and Nix. Full installs include all `.nife` libraries. Windows binaries are not code-signed. For a desktop installer that can install, update, repair, and remove toolchains and components, use the [Nife Installation Manager](manager.html).
 
 | Platform | Downloads |
 |---|---|

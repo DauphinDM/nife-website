@@ -32,6 +32,11 @@ GITHUB_REPO = "DauphinDM/nife"
 RELEASE_API = f"https://api.github.com/repos/{GITHUB_REPO}/releases"
 RELEASE_TAG_BASE = f"https://github.com/{GITHUB_REPO}/releases/tag"
 RELEASE_DOWNLOAD_BASE = f"https://github.com/{GITHUB_REPO}/releases/download"
+MANAGER_VERSION = "0.2.0"
+MANAGER_REPO = "DauphinDM/nife-installation-manager"
+MANAGER_RELEASE_API = f"https://api.github.com/repos/{MANAGER_REPO}/releases"
+MANAGER_RELEASE_TAG_BASE = f"https://github.com/{MANAGER_REPO}/releases/tag"
+MANAGER_RELEASE_DOWNLOAD_BASE = f"https://github.com/{MANAGER_REPO}/releases/download"
 SITE_BASE_URL = "https://dauphindm.github.io/nife-website/"
 SITEMAP_URL = SITE_BASE_URL + "sitemap.xml"
 SOCIAL_IMAGE_URL = SITE_BASE_URL + "assets/img/screenshots/landscape.png"
@@ -115,6 +120,16 @@ def expected_release_assets(version: str) -> list[str]:
         f"nife-{version}-1-x86_64.pkg.tar.zst",
         f"nife-{version}-windows-x64.zip",
         f"nife-{version}.tar.gz",
+    ]
+
+
+def expected_manager_assets(version: str) -> list[str]:
+    return [
+        f"nife-installation-manager-{version}-linux-x64.tar.gz",
+        f"Nife-Installation-Manager-{version}-windows-x64.zip",
+        f"Nife-Installation-Manager-{version}-x86_64.AppImage",
+        f"Nife-Installation-Manager-Setup-{version}.exe",
+        "SHA256SUMS",
     ]
 
 errors: list[str] = []
@@ -1840,6 +1855,7 @@ class PageScanner(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.ids: list[str] = []
         self.links: list[tuple[str, str, str]] = []
+        self.anchors: list[dict[str, str]] = []
         self.scripts: list[tuple[str | None, bool]] = []
         self.stylesheets: list[str] = []
         self.canonical: list[str] = []
@@ -1854,6 +1870,8 @@ class PageScanner(HTMLParser):
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attributes = {name.lower(): value or "" for name, value in attrs}
+        if tag == "a":
+            self.anchors.append(attributes)
         if "id" in attributes:
             self.ids.append(attributes["id"])
         if tag == "link" and attributes.get("rel", "").strip().lower() == "canonical":
@@ -1934,6 +1952,7 @@ def scan_pages() -> dict[str, dict]:
             "raw": raw,
             "ids": scanner.ids,
             "links": scanner.links,
+            "anchors": scanner.anchors,
             "scripts": scanner.scripts,
             "stylesheets": scanner.stylesheets,
             "canonical": scanner.canonical,
@@ -2043,6 +2062,7 @@ MARKETING_PAGES = [
     "index.html",
     "language.html",
     "libraries.html",
+    "manager.html",
     "performance.html",
     "examples.html",
     "download.html",
@@ -2052,6 +2072,7 @@ EXPECTED_MARKETING_CURRENT = {
     "index.html": [],
     "language.html": ["language.html"],
     "libraries.html": ["libraries.html"],
+    "manager.html": ["manager.html"],
     "performance.html": ["performance.html"],
     "examples.html": ["examples.html"],
     "download.html": ["download.html", "download.html"],
@@ -2884,16 +2905,17 @@ def check_marketing_pages(scanned: dict[str, dict]) -> str:
     expect("data-specimen" in index_raw and "data-depth=" in index_raw, "index: hero specimen parallax markers missing")
     for section_id in ("why", "manager", "explore"):
         expect(f'id="{section_id}"' in index_raw, f"index: missing section #{section_id}")
-    for page in ("language.html", "libraries.html", "performance.html", "examples.html", "download.html", "docs/index.html"):
+    for page in ("language.html", "libraries.html", "manager.html", "performance.html", "examples.html", "download.html", "docs/index.html"):
         expect(page in index_hrefs, f"index: missing link to {page}")
     for moved in ("documentation", "screenshots", "performance", "examples", "download", "language", "libraries"):
         expect(f'id="{moved}"' not in index_raw, f"index: long-form section #{moved} should live on its own page")
-    expect("/releases/download/" not in index_raw, "index: download links must live on download.html")
+    expect("/releases/download/" not in index_raw, "index: download links must live on download.html and manager.html")
     expect("no LLVM" in index_visible and "no external linker" in index_visible, "index: direct-output technical phrase missing")
     expect("48 libraries" in index_visible, "index: 48 libraries claim missing")
     expect("Installation Manager" in index_visible and "id=\"manager\"" in index_raw, "index: Installation Manager promotion missing")
-    expect("https://github.com/DauphinDM/nife-installation-manager/releases/latest" in index_hrefs, "index: Installation Manager download link missing")
+    expect("manager.html" in index_hrefs, "index: Installation Manager page link missing")
     expect("https://github.com/DauphinDM/nife-installation-manager" in index_hrefs, "index: Installation Manager repository link missing")
+    expect("https://github.com/DauphinDM/nife-installation-manager/releases/latest" not in index_hrefs, "index: Installation Manager must link the local page, not a GitHub release page")
 
     # Language page: why comparison + Nife syntax slices.
     lang_raw = raws["language.html"]
@@ -2921,6 +2943,32 @@ def check_marketing_pages(scanned: dict[str, dict]) -> str:
     expect('<span class="group-count">1 modules</span>' not in lib_raw, "libraries: singular group count must say '1 module'")
     expect('<span class="group-count">1 module</span>' in lib_raw, "libraries: singular group count missing '1 module'")
     expect("48" in strip_html_text(lib_raw) and "10 groups" in strip_html_text(lib_raw), "libraries: 48 modules / 10 groups claim missing")
+
+    # Installation Manager page.
+    mgr_raw = raws["manager.html"]
+    mgr_visible = strip_html_text(mgr_raw)
+    mgr_hrefs = hrefs_by_page["manager.html"]
+    mgr_anchors = scanned["manager.html"]["anchors"]
+    expect("<h1 id=\"page-title\">Nife Installation Manager</h1>" in mgr_raw, "manager: missing h1")
+    expect(MANAGER_VERSION in mgr_visible, "manager: manager version copy missing")
+    manager_download_base = f"{MANAGER_RELEASE_DOWNLOAD_BASE}/v{MANAGER_VERSION}/"
+    expected_manager_downloads = {manager_download_base + filename for filename in expected_manager_assets(MANAGER_VERSION)}
+    for url in sorted(expected_manager_downloads):
+        expect(url in mgr_hrefs, f"manager: missing exact manager download link {url}")
+    for attrs in mgr_anchors:
+        href = attrs.get("href", "")
+        if href in expected_manager_downloads:
+            expect("download" in attrs, f"manager: download link missing download attribute: {href}")
+            expect(attrs.get("target") != "_blank", f"manager: download link must not open a new context: {href}")
+    expect(f"{MANAGER_RELEASE_TAG_BASE}/v{MANAGER_VERSION}" not in mgr_hrefs, "manager: direct download page must not require a GitHub release page")
+    for asset in ("assets/img/manager/manager-dark.png", "assets/img/manager/manager-light.png"):
+        expect(asset in mgr_raw and 'width="1200" height="780"' in mgr_raw, f"manager: screenshot asset/dimensions missing: {asset}")
+    expect("GTK 3" in mgr_visible and "Windows x64" in mgr_visible, "manager: supported platform copy missing")
+    expect("SHA-256" in mgr_visible or "SHA256SUMS" in mgr_visible, "manager: checksum copy missing")
+    expect("docs/packaging.html" in mgr_hrefs, "manager: installation docs link missing")
+    expect(f"https://github.com/{MANAGER_REPO}" in mgr_hrefs, "manager: source repository link missing")
+    expect("not code-signed" in mgr_visible.lower() or "unsigned" in mgr_visible.lower(), "manager: Windows signing caveat missing")
+    expect("https://github.com/DauphinDM/nife-installation-manager/releases/latest" not in mgr_hrefs, "manager: page must not link manager release page as download")
 
     # Performance page.
     perf_raw = raws["performance.html"]
@@ -2965,16 +3013,21 @@ def check_marketing_pages(scanned: dict[str, dict]) -> str:
     expected_downloads = {base + filename for filename in expected_assets}
     for url in sorted(expected_downloads):
         expect(url in dl_hrefs, f"download: missing exact download link {url}")
-    actual_downloads = {href for rel in MARKETING_PAGES for href in hrefs_by_page[rel] if "/releases/download/" in href}
+    actual_downloads = {href for rel in MARKETING_PAGES for href in hrefs_by_page[rel] if "/releases/download/" in href and f"/{MANAGER_REPO}/" not in href}
     expect(actual_downloads == expected_downloads, f"download: release download links inconsistent with v{version}: extra={sorted(actual_downloads - expected_downloads)}, missing={sorted(expected_downloads - actual_downloads)}")
+    actual_manager_downloads = {href for rel in MARKETING_PAGES for href in hrefs_by_page[rel] if f"/{MANAGER_REPO}/releases/download/" in href}
+    expect(actual_manager_downloads == expected_manager_downloads, f"download: manager download links inconsistent with v{MANAGER_VERSION}: extra={sorted(actual_manager_downloads - expected_manager_downloads)}, missing={sorted(expected_manager_downloads - actual_manager_downloads)}")
+    for manager_asset in ("AppImage", "Setup"):
+        matched = [url for url in actual_manager_downloads if manager_asset in url]
+        expect(bool(matched) and any(url in dl_hrefs for url in matched), f"download: direct Installation Manager {manager_asset} download missing")
+    expect("manager.html" in dl_hrefs, "download: link to the Installation Manager page missing")
     expected_tag = f"https://github.com/DauphinDM/nife/releases/tag/v{version}"
     expect(expected_tag in dl_hrefs, "download: release tag link missing")
-    actual_tags = {href for href in combined_hrefs if "/releases/tag/" in href}
+    actual_tags = {href for href in combined_hrefs if "/releases/tag/" in href and f"/{MANAGER_REPO}/" not in href}
     expect(actual_tags == {expected_tag}, f"marketing: release tag links inconsistent with v{version}: {sorted(actual_tags)}")
     expect("https://github.com/DauphinDM/nife/releases/latest" in dl_hrefs, "download: latest release link missing")
     for link in (
-        "https://github.com/DauphinDM/nife-installation-manager",
-        "https://github.com/DauphinDM/nife-installation-manager/releases/latest",
+        f"https://github.com/{MANAGER_REPO}",
         "https://dauphindm.github.io/nife-packages/",
         "https://github.com/DauphinDM/arc-nife",
         "https://github.com/DauphinDM/homebrew-nife",
@@ -2982,7 +3035,8 @@ def check_marketing_pages(scanned: dict[str, dict]) -> str:
         "https://github.com/DauphinDM/nife",
     ):
         expect(link in combined_hrefs, f"marketing: ecosystem link missing {link}")
-    expect(dl_raw.count("https://github.com/DauphinDM/nife-installation-manager/releases/latest") >= 4, "download: Installation Manager is not promoted across platform panels and install section")
+    expect("https://github.com/DauphinDM/nife-installation-manager/releases/latest" not in combined_hrefs, "marketing: Installation Manager must not link the GitHub release page instead of direct files")
+    expect("https://github.com/DauphinDM/nife-installation-manager/releases/latest" not in dl_raw, "download: Installation Manager release-page link remains")
     expect("6956B753A5C1751DA32C42AB6CB270459AF64E01" in dl_visible, "download: package signing fingerprint missing")
     for command in (
         "brew tap DauphinDM/nife && brew trust --formula dauphindm/nife/nife && brew install nife",
@@ -2999,6 +3053,13 @@ def check_marketing_pages(scanned: dict[str, dict]) -> str:
         expect(filename in dl_visible, f"download: release filename missing: {filename}")
 
     # Cross-page landing checks.
+    for rel in MARKETING_PAGES:
+        for attrs in scanned[rel]["anchors"]:
+            href = attrs.get("href", "")
+            if "/releases/download/" not in href:
+                continue
+            expect("download" in attrs, f"{rel}: direct download link missing download attribute: {href}")
+            expect(attrs.get("target") != "_blank", f"{rel}: direct download link must stay in the current page: {href}")
     expect(combined_raw.count("class=\"language-nife\"") >= 5, "marketing: expected at least 5 Nife code samples across marketing pages")
     for phrase in ("no LLVM", "no external linker"):
         expect(phrase in combined_visible, f"marketing: technical phrase missing: {phrase}")
@@ -3916,6 +3977,16 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
     expect("scroll-padding-top" in base_css, "docs css: global anchor scroll offset missing")
     expect("scroll-margin-top" not in docs_css, "docs css: docs targets duplicate the global anchor scroll offset")
     docs_css_rules = re.sub(r"/\*[\s\S]*?\*/", "", docs_css)
+    docs_media_1040 = "\n".join(re.findall(r"@media\s*\(max-width:\s*1040px\)\s*\{([\s\S]*?)\n\}", docs_css_rules))
+    docs_media_760 = "\n".join(re.findall(r"@media\s*\(max-width:\s*760px\)\s*\{([\s\S]*?)\n\}", docs_css_rules))
+    expect(re.search(r"\.docs-header\s+\.docs-menu-toggle\s*\{[^{}]*display:\s*none", docs_css_rules) is not None, "docs css: docs menu toggle must be hidden on desktop")
+    expect(re.search(r"\.docs-header\s+\.docs-menu-toggle\s*\{[^{}]*display:\s*inline-flex", docs_media_1040) is not None, "docs css: docs menu toggle must show on drawer breakpoints")
+    expect(re.search(r"\.docs-header-title\s*\{[^{}]*display:\s*none", docs_media_1040) is not None, "docs css: header title must hide when the toggle carries the Docs label")
+    expect(re.search(r"\.docs-header\s+\.brand\s*\{[^{}]*display:\s*none", docs_media_760) is not None, "docs css: full logo must hide on mobile")
+    expect(".docs-menu-mark" in docs_css_rules and ".docs-menu-label" in docs_css_rules, "docs css: mobile toggle mark/label styling missing")
+    expect(".docs-title-version" not in docs_css_rules and ".sidebar-version" not in docs_css_rules, "docs css: unused version menu rules remain")
+    expect("@keyframes docs-backdrop-in" in docs_css_rules and "body.nav-open .nav-backdrop" in docs_css_rules, "docs css: drawer backdrop opening animation missing")
+    expect("cubic-bezier" in docs_css_rules and re.search(r"body\.nav-open\s+\.docs-sidebar\s+\.sidebar-group:nth-child\(7\)\s*\{[^{}]*transition-delay", docs_css_rules) is not None, "docs css: eased drawer slide/staggered sidebar reveal missing")
     prose_img_rule = re.search(r"\.prose\s+img\s*\{([^{}]*)\}", docs_css_rules)
     prose_img_css = prose_img_rule.group(1) if prose_img_rule else ""
     expect(
@@ -4149,10 +4220,22 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
         expect('role="listbox"' in raw and 'aria-label="Search results"' in raw, f"{rel}: search listbox ARIA missing")
         expect('data-search-empty' in raw, f"{rel}: search empty-state element missing")
         expect(f'href="{depth_prefix}download.html"' in raw and f'href="{depth_prefix}libraries.html"' in raw, f"{rel}: docs header links to split pages missing")
+        expect(f'href="{depth_prefix}manager.html"' in raw, f"{rel}: docs header/sidebar link to the Installation Manager page missing")
+        expect("https://github.com/DauphinDM/nife-installation-manager/releases/latest" not in raw, f"{rel}: docs must link the local manager page, not the GitHub release page")
         expect('class="brand-logo"' in raw and "assets/img/nife-logo-dark.png" in raw, f"{rel}: real Nife logo missing")
+        expect('class="docs-menu-mark"' in raw and f'src="{depth_prefix}assets/favicon.png"' in raw and 'class="docs-menu-label">Docs</span>' in raw, f"{rel}: docs mobile toggle must show the Nife icon and Docs label")
+        expect('class="docs-title-version"' not in raw and 'class="sidebar-version"' not in raw, f"{rel}: docs menu version number must be removed")
+        header_section = re.search(r'<header class="site-header docs-header">[\s\S]*?</header>', raw)
+        expect(header_section is not None and f"v{version}" not in header_section.group(0), f"{rel}: docs menu bar must not show the version number")
         expect('rel="icon" href="' in raw and "assets/favicon.png" in raw and "assets/favicon.svg" not in raw, f"{rel}: real-logo favicon PNG missing")
         expect("data-nav-toggle" in raw and 'data-label-close="Close documentation navigation"' in raw, f"{rel}: mobile nav toggle labels missing")
         expect("data-back-to-top" not in raw and "toc-top" not in raw, f"{rel}: back-to-top control remains")
+        for attrs in page["anchors"]:
+            href = attrs.get("href", "")
+            if "/releases/download/" not in href:
+                continue
+            expect("download" in attrs, f"{rel}: direct download link missing download attribute: {href}")
+            expect(attrs.get("target") != "_blank", f"{rel}: direct download link must stay in the current page: {href}")
         expect("data-theme-toggle" not in raw and "assets/js/theme.js" not in raw and "theme-toggle" not in raw, f"{rel}: docs theme toggle or theme.js remains")
         expect("class=\"eyebrow" not in raw and "class=\"source-badge" not in raw, f"{rel}: legacy eyebrow or source badge remains")
         for legacy in ("class=\"badge", "class=\"doc-stats", "class=\"doc-stat", "class=\"doc-card", "class=\"catalog-chip", "class=\"catalog-chips", "class=\"module-grid", "class=\"module-card", "i-sun", "i-moon", "theme-icon-sun", "theme-icon-moon"):
@@ -4244,6 +4327,16 @@ def check_nav_focus_contract() -> None:
     expect(
         re.search(r"(?:^|,\s*)(?:body\.nav-open\s+)?\.docs-sidebar\s+\*(?:\s*,|\s*$)", immediate_selector_text) is not None,
         "nav focus: reduced-motion docs sidebar descendants must disable transitions so inherited visibility flips synchronously",
+    )
+    reduced_animation_selectors = []
+    for block in reduced_blocks:
+        for selectors, declarations in re.findall(r"([^{}]+)\{([^{}]*)\}", block):
+            if re.search(r"animation\s*:\s*none\s*!important\s*;", declarations):
+                reduced_animation_selectors.extend(" ".join(part.split()) for part in selectors.split(","))
+    reduced_animation_text = ", ".join(reduced_animation_selectors)
+    expect(
+        ".docs-sidebar" in reduced_animation_text and ".docs-sidebar *" in reduced_animation_text and "body.nav-open .nav-backdrop" in reduced_animation_text,
+        "nav focus: reduced-motion docs sidebar descendants and backdrop must disable opening animations",
     )
 
     expect(bool(site_js), "nav focus: assets/js/site.js missing")
@@ -4387,7 +4480,7 @@ def check_copy_feedback(scanned: dict[str, dict]) -> None:
             expect("copy-label" in inner and ">Copy<" in inner, f"{rel}: copy button missing copy-label markup")
             alert_ref = "#i-alert" if rel in REQUIRED_DOCS_PAGES else "#icon-alert"
             expect(alert_ref in inner, f"{rel}: copy error icon does not reference {alert_ref}")
-        if rel in MARKETING_PAGES:
+        if rel in MARKETING_PAGES and rel != "manager.html":
             expect(len(buttons) >= 1, f"{rel}: no copy buttons found")
         if rel == "docs/reference/catalog.html":
             expect(len(re.findall(r'<div class="module-using">', raw)) == 48, f"{rel}: expected 48 module-using rows")
@@ -5440,10 +5533,11 @@ def check_workflow_and_repo() -> None:
         "build.py", "check.py", "README.md",
         "templates/landing.html", "templates/site_shell.html", "templates/docs_page.html", "templates/icons.html",
         "templates/pages/language.html", "templates/pages/libraries.html", "templates/pages/performance.html",
-        "templates/pages/examples.html", "templates/pages/download.html",
+        "templates/pages/examples.html", "templates/pages/download.html", "templates/pages/manager.html",
         "static/css/base.css", "static/css/landing.css", "static/css/pages.css", "static/css/docs.css",
         "static/js/landing.js", "static/js/syntax.js", "static/js/site.js", "static/js/docs.js",
         "static/favicon.png", "static/img/nife-logo-dark.png", "static/img/nife-logo-light.png",
+        "static/img/manager/manager-dark.png", "static/img/manager/manager-light.png",
         "static/fonts/familjen-grotesk/font.css", "static/fonts/familjen-grotesk/latin.woff2",
         "static/fonts/familjen-grotesk/OFL.txt", "static/fonts/ibm-plex-mono/font.css",
         "static/fonts/ibm-plex-mono/plex-mono-400.woff2", "static/fonts/ibm-plex-mono/plex-mono-500.woff2",
@@ -5452,7 +5546,7 @@ def check_workflow_and_repo() -> None:
         expect((ROOT / rel).is_file(), f"repo: missing {rel}")
     template_rels = ["templates/landing.html", "templates/site_shell.html", "templates/docs_page.html",
                      "templates/pages/language.html", "templates/pages/libraries.html", "templates/pages/performance.html",
-                     "templates/pages/examples.html", "templates/pages/download.html"]
+                     "templates/pages/examples.html", "templates/pages/download.html", "templates/pages/manager.html"]
     for rel in template_rels:
         template_path = ROOT / rel
         if not template_path.is_file():
@@ -5474,8 +5568,9 @@ def check_workflow_and_repo() -> None:
         docs_text = docs_template.read_text(encoding="utf-8")
         expect("data-theme=" not in docs_text and "data-theme-toggle" not in docs_text, "repo: docs template must be fixed dark without theme toggle")
         expect("assets/js/theme.js" not in docs_text, "repo: docs template must not load removed theme.js")
-        for token in ("{{TITLE}}", "{{DESCRIPTION}}", "{{VERSION}}", "{{ROOT}}", "{{PAGE_ID}}", "{{ICONS}}", "{{SIDEBAR}}", "{{BREADCRUMB_CURRENT_ATTR}}", "{{BREADCRUMB_GROUP}}", "{{MOBILE_TOC}}", "{{BODY}}", "{{PREV_NEXT}}", "{{TOC}}", "{{GITHUB}}", "{{INSTALL_MANAGER}}"):
+        for token in ("{{TITLE}}", "{{DESCRIPTION}}", "{{VERSION}}", "{{ROOT}}", "{{PAGE_ID}}", "{{ICONS}}", "{{SIDEBAR}}", "{{BREADCRUMB_CURRENT_ATTR}}", "{{BREADCRUMB_GROUP}}", "{{MOBILE_TOC}}", "{{BODY}}", "{{PREV_NEXT}}", "{{TOC}}", "{{GITHUB}}"):
             expect(token in docs_text, f"repo: docs template placeholder missing: {token}")
+    expect(getattr(site_build, "INSTALL_MANAGER_VERSION", "") == MANAGER_VERSION, f"repo: build.py INSTALL_MANAGER_VERSION must be {MANAGER_VERSION}")
     expect(not (ROOT / "static" / "js" / "theme.js").exists(), "repo: removed static/js/theme.js still exists")
     workflow_path = ROOT / ".github" / "workflows" / "pages.yml"
     if expect(workflow_path.is_file(), "workflow: .github/workflows/pages.yml missing"):
@@ -5608,6 +5703,59 @@ def check_release_online(version: str) -> None:
             f"online: GitHub latest release resolves to {final_url.rsplit('/', 1)[-1]!r}, expected {tag!r}; build from stable Nife main",
         )
 
+    manager_tag = f"v{MANAGER_VERSION}"
+    manager_api_url = f"{MANAGER_RELEASE_API}/tags/{manager_tag}"
+    try:
+        status, _, body = http_request(manager_api_url, token=token, accept="application/vnd.github+json")
+    except HTTPError as error:
+        expect(False, f"online: manager GitHub release {manager_tag} returned HTTP {error.code}")
+        return
+    except (URLError, TimeoutError, OSError) as error:
+        expect(False, f"online: cannot reach GitHub API for manager {manager_tag}: {error}")
+        return
+    if not expect(status == 200, f"online: manager GitHub API returned HTTP {status} for {manager_tag}"):
+        return
+    try:
+        manager_release = json.loads(body.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+        expect(False, f"online: invalid GitHub API response for manager {manager_tag}: {error}")
+        return
+    expect(isinstance(manager_release, dict), f"online: unexpected manager release payload for {manager_tag}")
+    if isinstance(manager_release, dict):
+        expect(manager_release.get("tag_name") == manager_tag, f"online: manager release tag mismatch: {manager_release.get('tag_name')!r} != {manager_tag!r}")
+        expect(manager_release.get("draft") is False, f"online: manager GitHub release {manager_tag} is still a draft")
+        expect(manager_release.get("prerelease") is False, f"online: manager GitHub release {manager_tag} is marked prerelease")
+        expect(bool(manager_release.get("published_at")), f"online: manager GitHub release {manager_tag} has no published_at timestamp")
+        manager_assets = manager_release.get("assets") if isinstance(manager_release.get("assets"), list) else []
+        manager_assets_by_name = {asset.get("name"): asset for asset in manager_assets if isinstance(asset, dict)}
+        for filename in expected_manager_assets(MANAGER_VERSION):
+            expected_url = f"{MANAGER_RELEASE_DOWNLOAD_BASE}/{manager_tag}/{filename}"
+            asset = manager_assets_by_name.get(filename)
+            if not expect(asset is not None, f"online: manager release {manager_tag} is missing asset {filename}"):
+                continue
+            expect(asset.get("browser_download_url") == expected_url, f"online: manager asset {filename} has unexpected download URL {asset.get('browser_download_url')!r}")
+            try:
+                status, final_url, _ = http_request(expected_url, method="HEAD", accept="application/octet-stream")
+            except HTTPError as error:
+                expect(False, f"online: manager download {filename} returned HTTP {error.code}")
+                continue
+            except (URLError, TimeoutError, OSError) as error:
+                expect(False, f"online: cannot reach manager download {filename}: {error}")
+                continue
+            expect(status in (200, 206), f"online: manager download {filename} returned HTTP {status}")
+            expect(final_url.startswith("https://"), f"online: manager download {filename} redirected to non-HTTPS URL {final_url!r}")
+    manager_latest_url = f"https://github.com/{MANAGER_REPO}/releases/latest"
+    try:
+        status, final_url, _ = http_request(manager_latest_url, method="HEAD", accept="text/html")
+    except (HTTPError, URLError, TimeoutError, OSError) as error:
+        expect(False, f"online: cannot resolve latest manager GitHub release: {error}")
+    else:
+        expect(status == 200, f"online: latest manager release request returned HTTP {status}")
+        expect(
+            final_url.rstrip("/").endswith(f"/releases/tag/{manager_tag}"),
+            f"online: manager latest release resolves to {final_url.rsplit('/', 1)[-1]!r}, expected {manager_tag!r}",
+        )
+
 
 def main(argv: list[str] | None = None) -> int:
     global SITE
@@ -5673,7 +5821,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         summary_parts.append("standalone site checks")
     if args.online:
-        summary_parts.append(f"GitHub release v{version} assets verified online")
+        summary_parts.append(f"GitHub releases v{version} and manager v{MANAGER_VERSION} assets verified online")
     print(f"PASS: {passed} checks passed — " + "; ".join(summary_parts) + ".")
     return 0
 

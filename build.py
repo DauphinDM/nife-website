@@ -32,6 +32,17 @@ SOCIAL_IMAGE_URL = SITE_BASE_URL + "assets/img/screenshots/landscape.png"
 GITHUB = "https://github.com/DauphinDM/nife"
 BRANCH = "development"
 INSTALL_MANAGER = "https://github.com/DauphinDM/nife-installation-manager"
+INSTALL_MANAGER_VERSION = "0.2.0"
+MANAGER_RELEASE_PAGE = f"{INSTALL_MANAGER}/releases/tag/v{INSTALL_MANAGER_VERSION}"
+MANAGER_LATEST_RELEASE = f"{INSTALL_MANAGER}/releases/latest"
+MANAGER_DOWNLOAD_BASE = f"{INSTALL_MANAGER}/releases/download/v{INSTALL_MANAGER_VERSION}/"
+MANAGER_DOWNLOADS = {
+    "LINUX_TARBALL": MANAGER_DOWNLOAD_BASE + f"nife-installation-manager-{INSTALL_MANAGER_VERSION}-linux-x64.tar.gz",
+    "LINUX_APPIMAGE": MANAGER_DOWNLOAD_BASE + f"Nife-Installation-Manager-{INSTALL_MANAGER_VERSION}-x86_64.AppImage",
+    "WINDOWS_ZIP": MANAGER_DOWNLOAD_BASE + f"Nife-Installation-Manager-{INSTALL_MANAGER_VERSION}-windows-x64.zip",
+    "WINDOWS_SETUP": MANAGER_DOWNLOAD_BASE + f"Nife-Installation-Manager-Setup-{INSTALL_MANAGER_VERSION}.exe",
+    "SHA256SUMS": MANAGER_DOWNLOAD_BASE + "SHA256SUMS",
+}
 PACKAGES = "https://dauphindm.github.io/nife-packages/"
 ARC_NIFE = "https://github.com/DauphinDM/arc-nife"
 HOMEBREW = "https://github.com/DauphinDM/homebrew-nife"
@@ -442,6 +453,9 @@ def rewrite_url(raw: str, ctx: "LinkContext") -> str | None:
         normalized = posixpath.normpath(decoded.lstrip("/"))
     else:
         normalized = posixpath.normpath(posixpath.join(posixpath.dirname(ctx.source_path), decoded))
+    if normalized == "manager.html" or decoded in ("manager.html", "./manager.html"):
+        suffix = f"#{fragment}" if fragment else ""
+        return ctx.root + "manager.html" + suffix
     if normalized in (".", "") or normalized.startswith("../"):
         return github_blob(decoded.lstrip("/"), fragment)
     if fragment:
@@ -625,6 +639,17 @@ def sanitize_html(fragment: str, ctx: LinkContext) -> str:
     parser.feed(fragment)
     parser.close()
     return "".join(parser.parts).strip()
+
+
+DOWNLOAD_URL_RE = re.compile(
+    r"/releases/download/|\.(?:tar\.gz|tar\.bz2|tar\.xz|tgz|zip|7z|appimage|exe|msi|deb|rpm|pkg\.tar\.zst|dmg|sha256)$",
+    re.IGNORECASE,
+)
+
+
+def is_download_url(url: str) -> bool:
+    clean = url.split("#", 1)[0].split("?", 1)[0]
+    return bool(DOWNLOAD_URL_RE.search(clean))
 
 
 class MarkdownRenderer:
@@ -1040,7 +1065,12 @@ class MarkdownRenderer:
                     if url:
                         title_attr = f' title="{esc_attr(title)}"' if title else ""
                         external = bool(re.match(r"^https?://", url))
-                        target_attr = ' target="_blank" rel="noopener noreferrer"' if external else ""
+                        if external and is_download_url(url):
+                            target_attr = " download"
+                        elif external:
+                            target_attr = ' target="_blank" rel="noopener noreferrer"'
+                        else:
+                            target_attr = ""
                         output.append(f'<a href="{esc_attr(url)}"{title_attr}{target_attr}>{self.render_inline(label, in_link=True)}</a>')
                     else:
                         output.append(self.render_inline(label, in_link=True))
@@ -1050,7 +1080,8 @@ class MarkdownRenderer:
                 auto = re.match(r"^<(https?://[^>\s]+)>", text[i:])
                 if auto:
                     url = auto.group(1)
-                    output.append(f'<a href="{esc_attr(url)}" target="_blank" rel="noopener noreferrer">{esc(url)}</a>')
+                    link_attr = " download" if is_download_url(url) else ' target="_blank" rel="noopener noreferrer"'
+                    output.append(f'<a href="{esc_attr(url)}"{link_attr}>{esc(url)}</a>')
                     i += len(auto.group(0))
                     continue
                 tag_match = re.match(r"^</?([A-Za-z][A-Za-z0-9]*)(?:\s[^<>]*?)?/?>", text[i:])
@@ -2095,6 +2126,9 @@ def build_marketing_pages_html(nife_dir: Path) -> dict[str, str]:
         "RELEASE_PAGE": release_page,
         "RELEASE_LATEST": release_latest,
         "INSTALL_MANAGER": INSTALL_MANAGER,
+        "MANAGER_VERSION": INSTALL_MANAGER_VERSION,
+        "MANAGER_RELEASE_PAGE": MANAGER_RELEASE_PAGE,
+        "MANAGER_LATEST_RELEASE": MANAGER_LATEST_RELEASE,
         "PACKAGES": PACKAGES,
         "ARC_NIFE": ARC_NIFE,
         "HOMEBREW": HOMEBREW,
@@ -2108,6 +2142,8 @@ def build_marketing_pages_html(nife_dir: Path) -> dict[str, str]:
     }
     for key, url in downloads.items():
         values["DL_" + key] = url
+    for key, url in MANAGER_DOWNLOADS.items():
+        values["DL_MANAGER_" + key] = url
     shell = read_text(TEMPLATES_DIR / "site_shell.html")
     pages = [
         ("index.html", "landing.html", "home", "Nife | Systems programming, straight to the metal",
@@ -2122,6 +2158,8 @@ def build_marketing_pages_html(nife_dir: Path) -> dict[str, str]:
          "Nife examples: a software rasterizer, SDL2 window, OpenGL crystal, Vulkan scene, BMP tools, WAV synth, plus the .NET 10 engine plugin host and screenshots."),
         ("download.html", "pages/download.html", "download", "Download | Nife",
          "Download Nife for Linux x64 or Windows x64. Platform detection recommends the right build, with every Linux package, portable Windows ZIP, source archive and the Nife Installation Manager."),
+        ("manager.html", "pages/manager.html", "manager", "Installation Manager | Nife",
+         "Nife Installation Manager for Linux x64 and Windows x64: direct downloads, SHA-256 checksums, live releases, component selection and transactional install, repair and remove."),
     ]
     nav_current_ids = {
         "language": "LANGUAGE",
@@ -2129,6 +2167,7 @@ def build_marketing_pages_html(nife_dir: Path) -> dict[str, str]:
         "performance": "PERFORMANCE",
         "examples": "EXAMPLES",
         "download": "DOWNLOAD",
+        "manager": "MANAGER",
     }
     rendered_pages: dict[str, str] = {}
     for filename, template_rel, page_id, title, description in pages:

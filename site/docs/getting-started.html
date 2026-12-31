@@ -62,21 +62,20 @@
   <header class="site-header docs-header">
     <div class="container-wide header-inner">
       <button class="icon-btn docs-menu-toggle nav-toggle" type="button" data-nav-toggle aria-controls="docs-sidebar" aria-expanded="false" aria-label="Open documentation navigation" data-label-open="Open documentation navigation" data-label-close="Close documentation navigation">
-        <svg class="icon nav-icon-open" aria-hidden="true"><use href="#i-menu"/></svg>
-        <svg class="icon nav-icon-close" aria-hidden="true"><use href="#i-close"/></svg>
+        <img class="docs-menu-mark" src="../assets/favicon.png" width="64" height="64" alt="" aria-hidden="true">
+        <span class="docs-menu-label">Docs</span>
       </button>
       <a class="brand" href="../index.html" aria-label="Nife home" data-nav-inert>
         <img class="brand-logo" src="../assets/img/nife-logo-dark.png" alt="Nife" width="560" height="216">
       </a>
       <a class="docs-header-title" href="../docs/index.html" data-nav-inert>
         <span class="docs-title-label">Docs</span>
-        <span class="docs-title-version">v0.9.0</span>
       </a>
       <div class="header-spacer"></div>
       <nav class="docs-top-nav" aria-label="Site" data-nav-inert>
         <a href="../index.html">Home</a>
         <a href="../download.html">Download</a>
-        <a href="https://github.com/DauphinDM/nife-installation-manager/releases/latest">Manager</a>
+        <a href="../manager.html">Manager</a>
         <a href="../libraries.html">Libraries</a>
         <a href="https://github.com/DauphinDM/nife">GitHub</a>
       </nav>
@@ -93,7 +92,6 @@
     <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation">
       <div class="sidebar-head">
         <span class="sidebar-title">Documentation</span>
-        <span class="sidebar-version">v0.9.0</span>
         <button class="icon-btn sidebar-close" type="button" data-nav-close aria-label="Close documentation navigation">
           <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
         </button>
@@ -131,7 +129,7 @@
       <div class="sidebar-foot">
         <a href="https://github.com/DauphinDM/nife"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg> GitHub repository</a>
         <a href="../download.html"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Download v0.9.0</a>
-        <a href="https://github.com/DauphinDM/nife-installation-manager/releases/latest"><svg class="icon" aria-hidden="true"><use href="#i-external"/></svg> Installation Manager</a>
+        <a href="../manager.html"><svg class="icon" aria-hidden="true"><use href="#i-package"/></svg> Installation Manager</a>
       </div>
     </aside>
 
@@ -171,16 +169,16 @@
 <li><strong>Self-contained toolchain.</strong> Compiler, Neat helper, libraries, and examples build from one CMake tree. The CLI needs no runtime bootstrap.</li>
 </ul>
 <h2 id="install"><span class="heading-num">2</span> Install<a class="heading-anchor" href="#install" aria-label="Permalink to Install">#</a></h2>
-<p>Nife 0.9.0 is distributed through <a href="https://github.com/DauphinDM/nife/releases/tag/v0.9.0" target="_blank" rel="noopener noreferrer">GitHub Releases</a>, signed package repositories, Homebrew, Scoop, and Nix. Full installs include all <code>.nife</code> libraries. Windows binaries are not code-signed. For a desktop installer that can install, update, repair, and remove toolchains and components, use the <a href="https://github.com/DauphinDM/nife-installation-manager/releases/latest" target="_blank" rel="noopener noreferrer">Nife Installation Manager</a>.</p>
+<p>Nife 0.9.0 is distributed through <a href="https://github.com/DauphinDM/nife/releases/tag/v0.9.0" target="_blank" rel="noopener noreferrer">GitHub Releases</a>, signed package repositories, Homebrew, Scoop, and Nix. Full installs include all <code>.nife</code> libraries. Windows binaries are not code-signed. For a desktop installer that can install, update, repair, and remove toolchains and components, use the <a href="../manager.html">Nife Installation Manager</a>.</p>
 <div class="table-wrap" role="region" aria-label="Scrollable table" tabindex="0">
 <table>
 <thead>
 <tr><th scope="col">Platform</th><th scope="col">Downloads</th></tr>
 </thead>
 <tbody>
-<tr><td>Linux x64</td><td><a href="https://github.com/DauphinDM/nife/releases/download/v0.9.0/nife-0.9.0-linux-x64.tar.gz" target="_blank" rel="noopener noreferrer">tarball</a>, <a href="https://github.com/DauphinDM/nife/releases/download/v0.9.0/Nife-0.9.0-x86_64.AppImage" target="_blank" rel="noopener noreferrer">AppImage</a>, <a href="https://github.com/DauphinDM/nife/releases/download/v0.9.0/nife_0.9.0-1_amd64.deb" target="_blank" rel="noopener noreferrer"><code>.deb</code></a>, <a href="https://github.com/DauphinDM/nife/releases/download/v0.9.0/nife-0.9.0-1.x86_64.rpm" target="_blank" rel="noopener noreferrer"><code>.rpm</code></a>, <a href="https://github.com/DauphinDM/nife/releases/download/v0.9.0/nife-0.9.0-1-x86_64.pkg.tar.zst" target="_blank" rel="noopener noreferrer">Arch package</a></td></tr>
-<tr><td>Windows x64</td><td><a href="https://github.com/DauphinDM/nife/releases/download/v0.9.0/nife-0.9.0-windows-x64.zip" target="_blank" rel="noopener noreferrer">ZIP</a></td></tr>
-<tr><td>Source</td><td><a href="https://github.com/DauphinDM/nife/releases/download/v0.9.0/nife-0.9.0.tar.gz" target="_blank" rel="noopener noreferrer">tarball</a></td></tr>
+<tr><td>Linux x64</td><td><a href="https://github.com/DauphinDM/nife/releases/download/v0.9.0/nife-0.9.0-linux-x64.tar.gz" download>tarball</a>, <a href="https://github.com/DauphinDM/nife/releases/download/v0.9.0/Nife-0.9.0-x86_64.AppImage" download>AppImage</a>, <a href="https://github.com/DauphinDM/nife/releases/download/v0.9.0/nife_0.9.0-1_amd64.deb" download><code>.deb</code></a>, <a href="https://github.com/DauphinDM/nife/releases/download/v0.9.0/nife-0.9.0-1.x86_64.rpm" download><code>.rpm</code></a>, <a href="https://github.com/DauphinDM/nife/releases/download/v0.9.0/nife-0.9.0-1-x86_64.pkg.tar.zst" download>Arch package</a></td></tr>
+<tr><td>Windows x64</td><td><a href="https://github.com/DauphinDM/nife/releases/download/v0.9.0/nife-0.9.0-windows-x64.zip" download>ZIP</a></td></tr>
+<tr><td>Source</td><td><a href="https://github.com/DauphinDM/nife/releases/download/v0.9.0/nife-0.9.0.tar.gz" download>tarball</a></td></tr>
 </tbody>
 </table>
 </div>

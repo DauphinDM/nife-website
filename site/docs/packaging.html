@@ -62,21 +62,20 @@
   <header class="site-header docs-header">
     <div class="container-wide header-inner">
       <button class="icon-btn docs-menu-toggle nav-toggle" type="button" data-nav-toggle aria-controls="docs-sidebar" aria-expanded="false" aria-label="Open documentation navigation" data-label-open="Open documentation navigation" data-label-close="Close documentation navigation">
-        <svg class="icon nav-icon-open" aria-hidden="true"><use href="#i-menu"/></svg>
-        <svg class="icon nav-icon-close" aria-hidden="true"><use href="#i-close"/></svg>
+        <img class="docs-menu-mark" src="../assets/favicon.png" width="64" height="64" alt="" aria-hidden="true">
+        <span class="docs-menu-label">Docs</span>
       </button>
       <a class="brand" href="../index.html" aria-label="Nife home" data-nav-inert>
         <img class="brand-logo" src="../assets/img/nife-logo-dark.png" alt="Nife" width="560" height="216">
       </a>
       <a class="docs-header-title" href="../docs/index.html" data-nav-inert>
         <span class="docs-title-label">Docs</span>
-        <span class="docs-title-version">v0.9.0</span>
       </a>
       <div class="header-spacer"></div>
       <nav class="docs-top-nav" aria-label="Site" data-nav-inert>
         <a href="../index.html">Home</a>
         <a href="../download.html">Download</a>
-        <a href="https://github.com/DauphinDM/nife-installation-manager/releases/latest">Manager</a>
+        <a href="../manager.html">Manager</a>
         <a href="../libraries.html">Libraries</a>
         <a href="https://github.com/DauphinDM/nife">GitHub</a>
       </nav>
@@ -93,7 +92,6 @@
     <aside class="docs-sidebar" id="docs-sidebar" aria-label="Documentation navigation">
       <div class="sidebar-head">
         <span class="sidebar-title">Documentation</span>
-        <span class="sidebar-version">v0.9.0</span>
         <button class="icon-btn sidebar-close" type="button" data-nav-close aria-label="Close documentation navigation">
           <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
         </button>
@@ -131,7 +129,7 @@
       <div class="sidebar-foot">
         <a href="https://github.com/DauphinDM/nife"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg> GitHub repository</a>
         <a href="../download.html"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Download v0.9.0</a>
-        <a href="https://github.com/DauphinDM/nife-installation-manager/releases/latest"><svg class="icon" aria-hidden="true"><use href="#i-external"/></svg> Installation Manager</a>
+        <a href="../manager.html"><svg class="icon" aria-hidden="true"><use href="#i-package"/></svg> Installation Manager</a>
       </div>
     </aside>
 
@@ -177,7 +175,7 @@
 </div>
 <p>Use stable releases for projects and daily work. Use nightly builds only to test upcoming changes. Native Windows execution is still unverified; Windows binaries run under Wine in the project's test suite and are not code-signed.</p>
 <h2 id="choosing-libraries"><span class="heading-num">2</span> Choosing libraries<a class="heading-anchor" href="#choosing-libraries" aria-label="Permalink to Choosing libraries">#</a></h2>
-<p>Full Linux packages, a full CMake install, and the Windows portable ZIP include all 48 libraries. For a smaller install, choose components with the <a href="https://github.com/DauphinDM/nife-installation-manager/releases/latest" target="_blank" rel="noopener noreferrer">Nife Installation Manager</a> or CMake <code>--component</code> flags.</p>
+<p>Full Linux packages, a full CMake install, and the Windows portable ZIP include all 48 libraries. For a smaller install, choose components with the <a href="../manager.html">Nife Installation Manager</a> or CMake <code>--component</code> flags.</p>
 <p>Component selection is driven by <code>lib/catalog.json</code>: each module maps to a <code>lib-&lt;lowercase-name&gt;</code> component and includes its dependencies. For example, <code>lib-ppm</code> includes <code>Graphics</code>, and <code>lib-json</code> includes <code>Utf8</code>. Run <code>nifec --list-libs</code> to see the modules available in your install, then use their names directly in source, such as <code>using Ppm;</code>. The compiler loads required modules from <code>share/nife/lib</code> automatically.</p>
 <h2 id="package-managers-and-repositories"><span class="heading-num">3</span> Package managers and repositories<a class="heading-anchor" href="#package-managers-and-repositories" aria-label="Permalink to Package managers and repositories">#</a></h2>
 <div class="table-wrap" role="region" aria-label="Scrollable table" tabindex="0">
@@ -194,7 +192,7 @@
 </tbody>
 </table>
 </div>
-<p>The <a href="https://github.com/DauphinDM/nife-installation-manager/releases/latest" target="_blank" rel="noopener noreferrer">Installation Manager</a> is a separate desktop application that installs, updates, repairs, and removes Nife toolchains and components. It is not built or packaged inside Nife releases. Release and nightly workflows never publish AUR automatically; stable AUR publication remains on hold.</p>
+<p>The <a href="../manager.html">Installation Manager</a> is a separate desktop application that installs, updates, repairs, and removes Nife toolchains and components. It is not built or packaged inside Nife releases. Release and nightly workflows never publish AUR automatically; stable AUR publication remains on hold.</p>
 <p>The graphical examples need SDL2, OpenGL, and Vulkan at runtime. The engine host needs the .NET 10 SDK. The optional Neat helper uses GTK 3 on Linux and Win32 controls on Windows; WebFrame and embedded web views use WebKitGTK 4.1 on Linux and the installed WebView2 runtime on Windows.</p>
 <h2 id="license-and-signing"><span class="heading-num">4</span> License and signing<a class="heading-anchor" href="#license-and-signing" aria-label="Permalink to License and signing">#</a></h2>
 <p>The repository has no <code>LICENSE</code> file. <code>LicenseRef-Nife</code> is metadata, not a license grant. Windows binaries are not code-signed. Review the <a href="../docs/reference/limits.html#limits">Limits &amp; Status</a> page before adopting Nife for a project.</p>
