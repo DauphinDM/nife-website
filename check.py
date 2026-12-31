@@ -2751,6 +2751,69 @@ def _check_download_platform_self_tests(js: str) -> None:
         )
 
 
+def _landing_command_contract_problems(css: str, js: str) -> list[str]:
+    if not css:
+        return ["landing.css is missing"]
+    if not js:
+        return ["landing.js is missing"]
+    problems: list[str] = []
+    clean_css = re.sub(r"/\*[\s\S]*?\*/", "", css)
+    rules = re.findall(r"\.specimen-command\s+code\s*\{([^{}]*)\}", clean_css)
+    if not rules:
+        problems.append("landing command CSS rule missing")
+    else:
+        base_rule = rules[0]
+        if re.search(r"^[ \t]*white-space:\s*(?:pre-wrap|normal)\s*;", base_rule, re.M) is None:
+            problems.append("landing command code must wrap at desktop widths")
+        if re.search(r"^[ \t]*overflow-wrap:\s*(?:anywhere|break-word)\s*;", base_rule, re.M) is None:
+            problems.append("landing command code must break long command tokens")
+        if re.search(r"^[ \t]*overflow-x:\s*visible\s*;", base_rule, re.M) is None:
+            problems.append("landing command code must keep horizontal overflow visible")
+    for rule in rules:
+        if re.search(r"(?:^|[;{\s])overflow(?:-x)?\s*:\s*(?:auto|scroll|hidden|clip)\s*;", rule) is not None:
+            problems.append("landing command code must not clip or create a horizontally scrollable region")
+        if re.search(r"^[ \t]*white-space:\s*nowrap\s*;", rule, re.M) is not None:
+            problems.append("landing command code must not use nowrap")
+        if re.search(r"scrollbar-width\s*:", rule) is not None:
+            problems.append("landing command code must not hide scrollbars")
+    if re.search(r"\.specimen-command\s+code::-webkit-scrollbar", clean_css) is not None:
+        problems.append("landing command code must not hide webkit scrollbars")
+    set_target = js_function_body(js, "setTarget")
+    if not set_target:
+        problems.append("setTarget function missing")
+    elif re.search(r"commandEl\.textContent\s*=\s*data\.command\s*;[\s\S]*?commandEl\.scrollLeft\s*=\s*0\s*;", set_target) is None:
+        problems.append("setTarget must reset command scrollLeft after replacing the command text")
+    return problems
+
+
+def _check_landing_command_self_tests(css: str, js: str) -> None:
+    problems = _landing_command_contract_problems(css, js)
+    expect(not problems, "landing command self-test: committed landing CSS/JS must satisfy command contract: " + "; ".join(problems))
+    clean_css = re.sub(r"/\*[\s\S]*?\*/", "", css)
+    base_match = re.search(r"\.specimen-command\s+code\s*\{[^{}]*\}", clean_css)
+    if base_match is None:
+        return
+    base_rule = base_match.group(0)
+    no_wrap = base_rule.replace("white-space: pre-wrap;", "white-space: nowrap;", 1)
+    no_break = base_rule.replace("  overflow-wrap: anywhere;\n", "", 1)
+    scrollable = base_rule.replace("overflow-x: visible;", "overflow-x: auto;", 1)
+    mutations = [
+        ("missing command wrapping", css.replace(base_rule, no_wrap, 1), js, "must wrap at desktop widths"),
+        ("missing command word breaking", css.replace(base_rule, no_break, 1), js, "must break long command tokens"),
+        ("scrollable command code", css.replace(base_rule, scrollable, 1), js, "must not clip or create a horizontally scrollable region"),
+        ("missing scrollLeft reset", css, js.replace("      commandEl.scrollLeft = 0;\n", "", 1), "reset command scrollLeft"),
+    ]
+    for label, mutated_css, mutated_js, expected in mutations:
+        expect(mutated_css != css or mutated_js != js, f"landing command self-test: {label} mutation must apply")
+        if mutated_css == css and mutated_js == js:
+            continue
+        mutated_problems = _landing_command_contract_problems(mutated_css, mutated_js)
+        expect(
+            any(expected in problem for problem in mutated_problems),
+            f"landing command self-test: {label} mutation must fail command contract (got: {'; '.join(mutated_problems) or 'none'})",
+        )
+
+
 def check_marketing_pages(scanned: dict[str, dict]) -> str:
     for rel in MARKETING_PAGES:
         expect(rel in scanned, f"marketing: missing page {rel}")
@@ -2781,6 +2844,9 @@ def check_marketing_pages(scanned: dict[str, dict]) -> str:
     check_marketing_token_contrast(landing_css, pages_css)
     expect("prefers-reduced-motion" in landing_css and "prefers-reduced-motion" in landing_js, "marketing: reduced-motion guard missing")
     expect("pointer: fine" in landing_js, "marketing: fine-pointer parallax guard missing")
+    landing_command_problems = _landing_command_contract_problems(landing_css, landing_js)
+    expect(not landing_command_problems, "marketing: landing command contract failed: " + "; ".join(landing_command_problems))
+    _check_landing_command_self_tests(landing_css, landing_js)
     expect("tokenizeNife" in syntax_js and "highlightAll" in syntax_js and "tok-kw" in syntax_js, "marketing: shared Nife syntax highlighter missing")
     expect(".tok-kw" in pages_css and ".source-code .tok-kw" in pages_css and ".code-sheet .tok-kw" in pages_css, "marketing: landing syntax token colors missing")
     expect(
@@ -4998,10 +5064,24 @@ def _search_result_focus_contract_problems(js: str) -> list[str]:
             problems.append("same-page detection must require a nonempty hash")
         if re.search(r"document\.getElementById\s*\(\s*decodeFragment\s*\(\s*resolved\.hash\.slice\s*\(\s*1\s*\)\s*\)\s*\)", same_page) is None:
             problems.append("same-page detection must resolve the decoded hash target element")
-        if re.search(r"!\s*element\s*\|\|\s*!\s*hasLayout\s*\(\s*element\s*\)", same_page) is None:
-            problems.append("same-page detection must reject missing or unlaid-out targets")
+        if re.search(r"if\s*\(\s*!\s*element\s*\)\s*\{\s*return\s+null\s*;\s*\}", same_page) is None:
+            problems.append("same-page detection must reject missing targets")
+        if re.search(
+            r"if\s*\(\s*!\s*hasLayout\s*\(\s*element\s*\)\s*&&\s*resetCatalogFilter\s*\)\s*\{\s*resetCatalogFilter\s*\(\s*\)\s*;\s*\}\s*if\s*\(\s*!\s*hasLayout\s*\(\s*element\s*\)\s*\)\s*\{\s*return\s+null\s*;\s*\}",
+            same_page,
+        ) is None:
+            problems.append("same-page detection must clear an active catalog filter before rejecting an unlaid-out target")
         if re.search(r"return\s*\{\s*url\s*:\s*resolved\s*,\s*element\s*:\s*element\s*\}", same_page) is None:
             problems.append("same-page detection must return the resolved URL and target element")
+    reset_match = re.search(r"resetCatalogFilter\s*=\s*function\s*\([^)]*\)\s*\{", js)
+    reset_filter = _js_brace_body(js, reset_match.end() - 1) if reset_match else ""
+    if not reset_filter:
+        problems.append("resetCatalogFilter function missing")
+    else:
+        if re.search(r"catalogSearch\.value\s*=\s*\"\"\s*;", reset_filter) is None:
+            problems.append("resetCatalogFilter must clear the catalog search input")
+        if re.search(r"\bfilterCatalog\s*\(\s*\)\s*;", reset_filter) is None:
+            problems.append("resetCatalogFilter must reapply the catalog filter to restore groups and counts")
     focus = js_function_body(js, "focusNavigationTarget")
     if not focus:
         problems.append("focusNavigationTarget function missing")
@@ -5095,6 +5175,29 @@ def _check_search_result_focus_self_tests(js: str) -> None:
             "missing same-hash scroll",
             js.replace("          scrollToTargetInstantly(samePage.element);\n", "", 1),
             "scroll same-hash targets",
+        ),
+        (
+            "missing catalog filter clear",
+            js.replace(
+                "      if (!hasLayout(element) && resetCatalogFilter) {\n        resetCatalogFilter();\n      }\n",
+                "",
+                1,
+            ),
+            "clear an active catalog filter",
+        ),
+        (
+            "missing catalog input clear",
+            js.replace('      catalogSearch.value = "";\n', "", 1),
+            "clear the catalog search input",
+        ),
+        (
+            "missing catalog filter reapply",
+            js.replace(
+                '      catalogSearch.value = "";\n      filterCatalog();\n',
+                '      catalogSearch.value = "";\n',
+                1,
+            ),
+            "reapply the catalog filter",
         ),
     ]
     for label, mutated, expected in mutations:

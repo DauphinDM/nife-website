@@ -731,6 +731,7 @@
   }
 
   /* Catalog filter */
+  var resetCatalogFilter = null;
   var catalogSearch = document.querySelector("[data-catalog-search]");
   if (catalogSearch) {
     var moduleCards = Array.prototype.slice.call(document.querySelectorAll("[data-module-card]"));
@@ -814,6 +815,13 @@
       requestScrollUpdate();
     };
 
+    resetCatalogFilter = function () {
+      if (!catalogSearch.value) {
+        return;
+      }
+      catalogSearch.value = "";
+      filterCatalog();
+    };
     catalogSearch.addEventListener("input", filterCatalog);
     if (window.location.hash && window.location.hash.indexOf("#group-") === 0) {
       filterCatalog();
@@ -1120,7 +1128,13 @@
         return null;
       }
       var element = document.getElementById(decodeFragment(resolved.hash.slice(1)));
-      if (!element || !hasLayout(element)) {
+      if (!element) {
+        return null;
+      }
+      if (!hasLayout(element) && resetCatalogFilter) {
+        resetCatalogFilter();
+      }
+      if (!hasLayout(element)) {
         return null;
       }
       return { url: resolved, element: element };

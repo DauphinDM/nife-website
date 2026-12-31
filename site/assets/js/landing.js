@@ -395,6 +395,7 @@
     });
     if (commandEl) {
       commandEl.textContent = data.command;
+      commandEl.scrollLeft = 0;
     }
     if (formatEl) {
       formatEl.textContent = data.format;
