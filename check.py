@@ -3999,7 +3999,17 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
     expect(".docs-menu-mark" in docs_css_rules and ".docs-menu-label" not in docs_css_rules, "docs css: icon-only toggle mark styling missing")
     expect(re.search(r"\.docs-header\s+\.docs-menu-toggle\s*\{[^{}]*justify-content:\s*center", docs_css_rules) is not None, "docs css: icon-only docs toggle must center the mark")
     expect(".docs-title-version" not in docs_css_rules and ".sidebar-version" not in docs_css_rules, "docs css: unused version menu rules remain")
-    expect(".docs-home-link" in docs_css_rules and re.search(r"\.docs-home-link\s*\{[^{}]*border-radius:\s*var\(--r-pill\)", docs_css_rules) is not None, "docs css: small pill Home button styles missing")
+    home_link_css = re.search(r"\.docs-home-link\s*\{([^{}]*)\}", docs_css_rules)
+    expect(home_link_css is not None, "docs css: home glyph button styles missing")
+    if home_link_css is not None:
+        home_link_decls = home_link_css.group(1)
+        expect(
+            re.search(r"justify-content:\s*center", home_link_decls) is not None
+            and re.search(r"border-radius:\s*50%", home_link_decls) is not None
+            and re.search(r"width:\s*40px", home_link_decls) is not None
+            and re.search(r"height:\s*40px", home_link_decls) is not None,
+            "docs css: home button must be a centered circular glyph",
+        )
     expect("@keyframes docs-backdrop-in" in docs_css_rules and "body.nav-open .nav-backdrop" in docs_css_rules, "docs css: drawer backdrop opening animation missing")
     expect("cubic-bezier" in docs_css_rules and re.search(r"body\.nav-open\s+\.docs-sidebar\s+\.sidebar-group:nth-child\(7\)\s*\{[^{}]*transition-delay", docs_css_rules) is not None, "docs css: eased drawer slide/staggered sidebar reveal missing")
     prose_img_rule = re.search(r"\.prose\s+img\s*\{([^{}]*)\}", docs_css_rules)
@@ -4266,9 +4276,16 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
         expect("assets/css/transitions.css?v=" in raw, f"{rel}: versioned page transition stylesheet missing")
         expect("assets/css/docs.css?v=" in raw and "assets/css/base.css?v=" in raw, f"{rel}: versioned docs stylesheets missing")
         home_link_tag = re.search(r'<a class="docs-home-link" href="([^"]+)" aria-label="Back to Nife home"[^>]*>[\s\S]*?</a>', raw)
-        expect(home_link_tag is not None and home_link_tag.group(1) == f"{depth_prefix}index.html", f"{rel}: docs header must include a small Home link back to the Nife home page")
+        expect(home_link_tag is not None and home_link_tag.group(1) == f"{depth_prefix}index.html", f"{rel}: docs header must include a home glyph link back to the Nife home page")
         if home_link_tag is not None:
-            expect('#i-arrow-left' in home_link_tag.group(0) and ">Home<" in home_link_tag.group(0), f"{rel}: docs Home link must show arrow-left icon and Home label")
+            home_link_html = home_link_tag.group(0)
+            expect('#i-arrow-left' in home_link_html and home_link_html.count("<svg") == 1, f"{rel}: docs home glyph must render the left-arrow icon")
+            expect(">Home<" not in home_link_html and "<span" not in home_link_html, f"{rel}: docs home glyph must be icon-only with no text label")
+        if header_section is not None:
+            header_html = header_section.group(0)
+            search_pos = header_html.find('class="docs-search-trigger"')
+            home_pos = header_html.find('class="docs-home-link"')
+            expect(search_pos != -1 and home_pos > search_pos, f"{rel}: docs home glyph must sit to the right of the search trigger")
         expect("assets/fonts/familjen-grotesk/font.css" in raw and "assets/fonts/ibm-plex-mono/font.css" in raw, f"{rel}: missing local font CSS links")
         expect("{}" not in raw and "{{" not in raw, f"{rel}: unresolved template placeholder")
         expect(not re.search(r"\bTODO\b|\bTBD\b|Lorem ipsum", raw), f"{rel}: placeholder marker found")
