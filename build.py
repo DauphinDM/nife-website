@@ -2136,7 +2136,7 @@ def build_marketing_pages_html(nife_dir: Path) -> dict[str, str]:
         group_cards.append(
             f'<a class="group-card" data-library-group="{esc_attr(group["name"])}" href="docs/reference/catalog.html#{anchor}">\n'
             f'  <div class="group-card-top"><span class="group-name">{esc(group["name"])}</span>'
-            f'<span class="group-count">{len(group["modules"])} modules</span></div>\n'
+            f'<span class="group-count">{len(group["modules"])} {"module" if len(group["modules"]) == 1 else "modules"}</span></div>\n'
             f'  <span class="group-modules">{esc(names)}</span>\n'
             f'  {icon("arrow-right", "icon group-arrow")}\n'
             "</a>"

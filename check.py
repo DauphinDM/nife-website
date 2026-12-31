@@ -2639,6 +2639,89 @@ def check_discovery_metadata(scanned: dict[str, dict]) -> None:
         expect(meta.get("twitter:image") == [SOCIAL_IMAGE_URL], f"{rel}: twitter:image must be {SOCIAL_IMAGE_URL}")
 
 
+def _download_platform_contract_problems(js: str) -> list[str]:
+    problems: list[str] = []
+    if not js:
+        return ["landing.js is missing"]
+    match = re.search(r"\bvar\s+detectDownloadPlatform\s*=\s*function\s*\([^)]*\)\s*\{", js)
+    body = _js_brace_body(js, match.end() - 1) if match else ""
+    if not body:
+        return ["detectDownloadPlatform function missing"]
+    if re.search(r"navigator\.userAgent\s*\|\|\s*\"\"", body) is None or re.search(r"navigator\.platform\s*\|\|\s*\"\"", body) is None:
+        problems.append("detectDownloadPlatform must read userAgent and platform")
+    if re.search(r"\barchitectureText\s*=\s*userAgent\s*\+\s*\"\s*\"\s*\+\s*platformText\s*;", body) is None:
+        problems.append("detectDownloadPlatform must combine userAgent and platformText as architectureText")
+    non_x64 = re.search(r"\bnonX64\s*=\s*/([^\n/]+)/i\s*;", body)
+    if non_x64 is None:
+        problems.append("detectDownloadPlatform must define a nonX64 marker regex")
+    else:
+        for marker in ("aarch64", "arm64", "armv", "armhf", "armel", "i[3-6]86", "ppc", "s390", "riscv", "mips"):
+            if marker not in non_x64.group(1):
+                problems.append(f"detectDownloadPlatform nonX64 regex must reject {marker}")
+    x64 = re.search(r"\bx64\s*=\s*/([^\n/]+)/i\s*;", body)
+    if x64 is None:
+        problems.append("detectDownloadPlatform must define an x64 marker regex")
+    else:
+        markers = x64.group(1)
+        if not re.search(r"x86\[_-\]\?64", markers) or "amd64" not in markers or "x64" not in markers:
+            problems.append("detectDownloadPlatform x64 regex must accept x86-64/x86_64, amd64 and x64")
+    guard = re.search(r'if\s*\(\s*nonX64\.test\(\s*architectureText\s*\)\s*\)\s*\{\s*return\s+"other"\s*;\s*\}', body)
+    if guard is None:
+        problems.append("detectDownloadPlatform must reject non-x64 architectures as other before Linux detection")
+    if re.search(r'return\s+"linux"\s*;', body) is not None:
+        problems.append("detectDownloadPlatform must not recommend Linux without x64 evidence")
+    guarded_linux = re.findall(r'return\s+x64\.test\(\s*architectureText\s*\)\s*\?\s*"linux"\s*:\s*"other"\s*;', body)
+    if len(guarded_linux) < 2:
+        problems.append("detectDownloadPlatform must require x64 evidence in both userAgent and platform Linux branches")
+    linux_branch = re.search(r"if\s*\(\s*/Linux\|X11", body)
+    if guard is not None and linux_branch is not None and guard.start() > linux_branch.start():
+        problems.append("detectDownloadPlatform must reject non-x64 architectures before Linux detection")
+    ordering = (
+        ("Android/CrOS", r"if\s*\(\s*/Android\|iPhone\|iPad\|iPod\|CrOS/i\.test\(\s*userAgent\s*\)\s*\)"),
+        ("Windows userAgent", r"if\s*\(\s*/Windows\|Win32\|Win64/i\.test\(\s*userAgent\s*\)\s*\)"),
+        ("macOS userAgent", r"if\s*\(\s*/Macintosh\|Mac OS X\|Darwin/i\.test\(\s*userAgent\s*\)\s*\)"),
+        ("non-x64 architecture", r"if\s*\(\s*nonX64\.test\(\s*architectureText\s*\)\s*\)"),
+        ("Linux userAgent", r"if\s*\(\s*/Linux\|X11\|Ubuntu\|Fedora\|Debian\|Arch/i\.test\(\s*userAgent\s*\)\s*\)"),
+        ("Windows platform", r"if\s*\(\s*/Win/i\.test\(\s*platformText\s*\)\s*\)"),
+        ("macOS platform", r"if\s*\(\s*/Mac/i\.test\(\s*platformText\s*\)\s*\)"),
+        ("Linux platform", r"if\s*\(\s*/Linux\|X11/i\.test\(\s*platformText\s*\)\s*\)"),
+    )
+    offsets: list[int] = []
+    for label, pattern in ordering:
+        found = re.search(pattern, body)
+        if found is None:
+            problems.append(f"detectDownloadPlatform is missing the {label} branch")
+        else:
+            offsets.append(found.start())
+    if len(offsets) == len(ordering) and offsets != sorted(offsets):
+        problems.append("detectDownloadPlatform must keep existing platform ordering with non-x64 before Linux and x64 required on fallback")
+    return problems
+
+
+def _check_download_platform_self_tests(js: str) -> None:
+    problems = _download_platform_contract_problems(js)
+    expect(not problems, "download self-test: committed landing.js must satisfy platform-detection contract: " + "; ".join(problems))
+    guard = '      if (nonX64.test(architectureText)) {\n        return "other";\n      }\n'
+    ua_linux = '        return x64.test(architectureText) ? "linux" : "other";'
+    platform_linux = '      if (/Linux|X11/i.test(platformText)) {\n        return x64.test(architectureText) ? "linux" : "other";\n      }'
+    mutations = [
+        ("removed non-x64 guard", js.replace(guard, "", 1), "reject non-x64 architectures"),
+        ("removed aarch64 marker", js.replace("aarch64|", "", 1), "nonX64 regex must reject aarch64"),
+        ("removed amd64 marker", js.replace("|amd64", "", 1), "must accept x86-64/x86_64, amd64 and x64"),
+        ("unconditional Linux userAgent", js.replace(ua_linux, '        return "linux";', 1), "must not recommend Linux without x64 evidence"),
+        ("unconditional Linux platform", js.replace(platform_linux, '      if (/Linux|X11/i.test(platformText)) {\n        return "linux";\n      }', 1), "require x64 evidence in both userAgent and platform Linux branches"),
+    ]
+    for label, mutated, expected in mutations:
+        expect(mutated != js, f"download self-test: {label} mutation must apply")
+        if mutated == js:
+            continue
+        mutated_problems = _download_platform_contract_problems(mutated)
+        expect(
+            any(expected in problem for problem in mutated_problems),
+            f"download self-test: {label} mutation must fail platform-detection contract (got: {'; '.join(mutated_problems) or 'none'})",
+        )
+
+
 def check_marketing_pages(scanned: dict[str, dict]) -> str:
     for rel in MARKETING_PAGES:
         expect(rel in scanned, f"marketing: missing page {rel}")
@@ -2772,6 +2855,8 @@ def check_marketing_pages(scanned: dict[str, dict]) -> str:
         anchor = "docs/reference/catalog.html#group-" + site_build.slugify(group)
         expect(anchor in lib_hrefs, f"libraries: group link missing {anchor}")
     expect("docs/reference/catalog.html" in lib_hrefs and "docs/reference/libraries.html" in lib_hrefs, "libraries: catalog or API link missing")
+    expect('<span class="group-count">1 modules</span>' not in lib_raw, "libraries: singular group count must say '1 module'")
+    expect('<span class="group-count">1 module</span>' in lib_raw, "libraries: singular group count missing '1 module'")
     expect("48" in strip_html_text(lib_raw) and "10 groups" in strip_html_text(lib_raw), "libraries: 48 modules / 10 groups claim missing")
 
     # Performance page.
@@ -2808,6 +2893,9 @@ def check_marketing_pages(scanned: dict[str, dict]) -> str:
         expect(f'data-platform-select="{panel}"' in dl_raw, f"download: missing platform selector {panel}")
     expect('data-platform-status' in dl_raw, "download: platform detection status missing")
     expect("navigator.userAgent" in landing_js and "setPlatform" in landing_js and "detectDownloadPlatform" in landing_js, "download: platform detection JS missing")
+    download_platform_problems = _download_platform_contract_problems(landing_js)
+    expect(not download_platform_problems, "download: platform detection contract failed: " + "; ".join(download_platform_problems))
+    _check_download_platform_self_tests(landing_js)
     expect('role="group"' in dl_raw and 'aria-pressed="true"' in dl_raw, "download: platform selector ARIA missing")
     base = f"https://github.com/DauphinDM/nife/releases/download/v{version}/"
     expected_assets = expected_release_assets(version)
@@ -4629,6 +4717,12 @@ def _search_scroll_lock_contract_problems(js: str, css: str) -> list[str]:
             problems.append("closeSearch must clear any pending search focus timer")
         if re.search(r"searchReturnFocus", close_search) is None or re.search(r"focus\(\s*\{\s*preventScroll:\s*true\s*\}\s*\)", close_search) is None:
             problems.append("closeSearch must restore fallback focus with preventScroll")
+        fallback_close = re.search(
+            r"else\s*\{\s*dialog\.removeAttribute\(\s*\"open\"\s*\)\s*;\s*searchInput\.value\s*=\s*\"\"\s*;\s*runSearch\(\s*\"\"\s*\)\s*;\s*\}",
+            close_search,
+        )
+        if fallback_close is None:
+            problems.append("closeSearch fallback must clear the search query and reset results/status when dialog.close is unavailable")
     navigate = js_function_body(js, "navigateTo")
     if not navigate or re.search(r"\bcloseSearch\(\)\s*;", navigate) is None:
         problems.append("navigateTo must close the search dialog and release the scroll lock")
@@ -4675,6 +4769,9 @@ def _check_search_scroll_lock_self_tests(js: str, css: str) -> None:
     close_unlock = '      unlockPageScroll();\n      if (searchReturnFocus) {'
     close_no_unlock = js.replace(close_unlock, '      if (searchReturnFocus) {', 1)
     mutations.append(("missing closeSearch unlock", close_no_unlock, css, "closeSearch must unlock page scroll"))
+    fallback_reset = '      } else {\n        dialog.removeAttribute("open");\n        searchInput.value = "";\n        runSearch("");\n      }\n'
+    fallback_no_reset = '      } else {\n        dialog.removeAttribute("open");\n      }\n'
+    mutations.append(("missing fallback search reset", js.replace(fallback_reset, fallback_no_reset, 1), css, "closeSearch fallback must clear the search query and reset results/status"))
     navigate_old = "      var samePage = samePageNavigationTarget(target);\n      closeSearch();\n      if (samePage) {"
     navigate_new = "      var samePage = samePageNavigationTarget(target);\n      if (samePage) {"
     mutations.append(("missing navigateTo close", js.replace(navigate_old, navigate_new, 1), css, "navigateTo must close the search dialog"))

@@ -505,6 +505,9 @@
     var detectDownloadPlatform = function () {
       var userAgent = navigator.userAgent || "";
       var platformText = navigator.platform || "";
+      var architectureText = userAgent + " " + platformText;
+      var nonX64 = /\b(?:aarch64|arm64|armv[0-9a-z]*|armhf|armel|i[3-6]86|ppc64(?:le)?|ppc|s390x?|riscv(?:64)?|mips(?:64)?(?:el)?|ia64|sparc(?:64)?|loongarch(?:64)?)\b/i;
+      var x64 = /\b(?:x86[_-]?64|amd64|x64)\b/i;
       if (/Android|iPhone|iPad|iPod|CrOS/i.test(userAgent)) {
         return "other";
       }
@@ -514,8 +517,11 @@
       if (/Macintosh|Mac OS X|Darwin/i.test(userAgent)) {
         return "other";
       }
+      if (nonX64.test(architectureText)) {
+        return "other";
+      }
       if (/Linux|X11|Ubuntu|Fedora|Debian|Arch/i.test(userAgent)) {
-        return "linux";
+        return x64.test(architectureText) ? "linux" : "other";
       }
       if (/Win/i.test(platformText)) {
         return "windows";
@@ -524,7 +530,7 @@
         return "other";
       }
       if (/Linux|X11/i.test(platformText)) {
-        return "linux";
+        return x64.test(architectureText) ? "linux" : "other";
       }
       return "other";
     };

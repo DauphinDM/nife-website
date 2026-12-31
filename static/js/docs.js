@@ -1427,6 +1427,8 @@
         }
       } else {
         dialog.removeAttribute("open");
+        searchInput.value = "";
+        runSearch("");
       }
       unlockPageScroll();
       if (searchReturnFocus) {
