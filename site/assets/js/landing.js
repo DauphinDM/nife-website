@@ -62,7 +62,7 @@
       if (!body.classList.contains("nav-open")) {
         backdrop.hidden = true;
       }
-    }, 280);
+    }, 260);
   }
 
   function setNav(open, restoreFocus) {

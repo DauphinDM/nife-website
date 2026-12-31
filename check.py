@@ -2833,17 +2833,43 @@ def check_marketing_pages(scanned: dict[str, dict]) -> str:
     transitions_js = (SITE / "assets" / "js" / "transitions.js").read_text(encoding="utf-8") if (SITE / "assets" / "js" / "transitions.js").is_file() else ""
     expect("assets/css/transitions.css" in combined_raw and "assets/js/transitions.js" in combined_raw, "marketing: shared page transition assets missing from pages")
     docs_css_for_anim = (SITE / "assets" / "css" / "docs.css").read_text(encoding="utf-8") if (SITE / "assets" / "css" / "docs.css").is_file() else ""
+    site_nav_closed = re.search(r"\n  \.site-nav\s*\{([^{}]*)\}", landing_css)
+    site_nav_open = re.search(r"\n  body\.nav-open\s+\.site-nav\s*\{([^{}]*)\}", landing_css)
     expect(
-        re.search(r"body\.nav-open\s+\.site-nav\s*\{[^{}]*opacity:\s*1", landing_css) is not None
-        and re.search(r"body\.nav-open\s+\.site-nav\s*\{[^{}]*transform:\s*translateY\(0\)\s+scale\(1\)", landing_css) is not None
-        and re.search(r"\.site-nav\s*\{[^{}]*transform:\s*translateY\(-12px\)\s+scale\(0\.98\)", landing_css) is not None,
+        site_nav_closed is not None
+        and site_nav_open is not None
+        and re.search(r"opacity:\s*1", site_nav_open.group(1)) is not None
+        and re.search(r"transform:\s*translateY\(0\)", site_nav_open.group(1)) is not None
+        and re.search(r"transform:\s*translateY\(-24px\)", site_nav_closed.group(1)) is not None,
         "marketing css: mobile menu drop-down animation missing",
     )
+    if site_nav_closed is not None and site_nav_open is not None:
+        closed_decls = site_nav_closed.group(1)
+        open_decls = site_nav_open.group(1)
+        closed_transition = re.search(r"transition:\s*([^;]+);", closed_decls)
+        open_transition = re.search(r"transition:\s*([^;]+);", open_decls)
+        expect(
+            "will-change: transform, opacity" in closed_decls
+            and "clip-path" not in closed_decls
+            and "clip-path" not in open_decls
+            and closed_transition is not None
+            and open_transition is not None
+            and "transform" in closed_transition.group(1)
+            and "opacity" in closed_transition.group(1)
+            and "transform" in open_transition.group(1)
+            and "opacity" in open_transition.group(1),
+            "marketing css: menu animation must stay compositor-only (transform/opacity, no clip-path)",
+        )
+    nav_backdrop_rule = re.search(r"\.nav-backdrop\s*\{([^{}]*)\}", landing_css)
     expect(
-        re.search(r"\.site-nav\s*\{[^{}]*clip-path:\s*inset\(0 0 100% 0 round 22px\)", landing_css) is not None
-        and re.search(r"body\.nav-open\s+\.site-nav\s*\{[^{}]*clip-path:\s*inset\(0 0 0 0 round 22px\)", landing_css) is not None
-        and re.search(r"\.site-nav\s*\{[^{}]*transition:[^{}]*clip-path", landing_css) is not None,
-        "marketing css: menu surface wipe/open-close animation missing",
+        nav_backdrop_rule is not None
+        and "backdrop-filter" not in nav_backdrop_rule.group(1)
+        and re.search(r"transition:\s*opacity", nav_backdrop_rule.group(1)) is not None,
+        "marketing css: menu backdrop must fade opacity without a blur filter",
+    )
+    expect(
+        re.search(r"\.site-nav\s+a\s*\{[^{}]*will-change:\s*opacity,\s*transform", landing_css) is not None,
+        "marketing css: menu links must stay on compositor-only opacity/transform transitions",
     )
     expect(
         re.search(r"body\.nav-open\s+\.nav-backdrop\s*\{[^{}]*opacity:\s*1", landing_css) is not None
@@ -2883,7 +2909,7 @@ def check_marketing_pages(scanned: dict[str, dict]) -> str:
     expect("nife-fallback-out 200ms" in transitions_css and "LEAVE_MS = 200" in transitions_js, "transitions css/js: fallback unload animation duration mismatch")
     expect("prefers-reduced-motion" in transitions_css and "animation: none !important" in transitions_css, "transitions css: reduced-motion override missing")
     landing_reduce = landing_css[landing_css.rfind("@media (prefers-reduced-motion: reduce)"):]
-    expect(".site-nav" in landing_reduce and "transition: none !important" in landing_reduce and "clip-path: none !important" in landing_reduce, "marketing css: reduced-motion menu drop-down override missing")
+    expect(".site-nav" in landing_reduce and "transition: none !important" in landing_reduce and "transform: none !important" in landing_reduce, "marketing css: reduced-motion menu drop-down override missing")
     docs_reduce = docs_css_for_anim[docs_css_for_anim.rfind("@media (prefers-reduced-motion: reduce)"):]
     expect(".search-dialog[open]::backdrop" in docs_reduce and "animation: none !important" in docs_reduce and ".search-dialog::backdrop" in docs_reduce and "transition: none !important" in docs_reduce, "docs css: reduced-motion search backdrop override missing")
     expect("onpagereveal" in transitions_js and "startViewTransition" in transitions_js, "transitions js: native cross-document support detection missing")
