@@ -109,7 +109,7 @@
       window.location.assign(url.href);
     }
     function onAnimationEnd(animationEvent) {
-      if (animationEvent.target !== document.body) {
+      if (!animationEvent.target || !animationEvent.target.matches || !animationEvent.target.matches("main, .docs-shell, .site-footer")) {
         return;
       }
       root.removeEventListener("animationend", onAnimationEnd);

@@ -2905,7 +2905,20 @@ def check_marketing_pages(scanned: dict[str, dict]) -> str:
         "transitions css: page unload must finish before the delayed load entrance",
     )
     expect(re.search(r"::view-transition\s*\{[^{}]*background:", transitions_css) is not None, "transitions css: page transition unload backdrop missing")
-    expect("nife-fallback-in" in transitions_css and "nife-fallback-out" in transitions_css, "transitions css: fallback page animation missing")
+    expect(
+        "nife-fallback-in" in transitions_css
+        and "nife-fallback-out" in transitions_css
+        and re.search(r"html\.nife-page-enter\s+main", transitions_css) is not None
+        and re.search(r"html\.nife-page-leave\s+\.docs-shell", transitions_css) is not None,
+        "transitions css: fallback page animation missing or still fading the persistent header",
+    )
+    expect(
+        re.search(r"\.site-header\s*\{[^{}]*view-transition-name:\s*site-header", transitions_css) is not None
+        and re.search(r"::view-transition-group\(site-header\)\s*\{[^{}]*animation:\s*none", transitions_css) is not None
+        and re.search(r"::view-transition-old\(site-header\)\s*\{[^{}]*opacity:\s*0", transitions_css) is not None
+        and re.search(r"::view-transition-new\(site-header\)\s*\{[^{}]*animation:\s*none", transitions_css) is not None,
+        "transitions css: persistent site header view-transition contract missing",
+    )
     expect("nife-fallback-out 200ms" in transitions_css and "LEAVE_MS = 200" in transitions_js, "transitions css/js: fallback unload animation duration mismatch")
     expect("prefers-reduced-motion" in transitions_css and "animation: none !important" in transitions_css, "transitions css: reduced-motion override missing")
     landing_reduce = landing_css[landing_css.rfind("@media (prefers-reduced-motion: reduce)"):]

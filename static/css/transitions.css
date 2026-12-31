@@ -12,6 +12,26 @@ html {
   background: var(--ink, #0e0e11);
 }
 
+/* Keep the menu capsule fixed across page changes instead of unloading it with the page. */
+.site-header {
+  view-transition-name: site-header;
+}
+
+::view-transition-group(site-header) {
+  z-index: 10;
+  animation: none;
+}
+
+::view-transition-old(site-header) {
+  animation: none;
+  opacity: 0;
+}
+
+::view-transition-new(site-header) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 @keyframes nife-page-out {
   from {
     opacity: 1;
@@ -77,11 +97,15 @@ html {
   }
 }
 
-html.nife-page-enter body {
+html.nife-page-enter main,
+html.nife-page-enter .docs-shell,
+html.nife-page-enter .site-footer {
   animation: nife-fallback-in 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-html.nife-page-leave body {
+html.nife-page-leave main,
+html.nife-page-leave .docs-shell,
+html.nife-page-leave .site-footer {
   animation: nife-fallback-out 200ms cubic-bezier(0.4, 0, 1, 1) both;
   pointer-events: none;
 }
@@ -92,8 +116,12 @@ html.nife-page-leave body {
     animation: none !important;
   }
 
-  html.nife-page-enter body,
-  html.nife-page-leave body {
+  html.nife-page-enter main,
+  html.nife-page-enter .docs-shell,
+  html.nife-page-enter .site-footer,
+  html.nife-page-leave main,
+  html.nife-page-leave .docs-shell,
+  html.nife-page-leave .site-footer {
     animation: none !important;
   }
 }
