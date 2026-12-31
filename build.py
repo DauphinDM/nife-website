@@ -1455,7 +1455,7 @@ def build_catalog_html(root: str) -> str:
         sections.append(
             f'<section class="catalog-group" data-catalog-group data-group="{esc_attr(group["raw"])}">\n'
             f'  <div class="catalog-group-head"><h2 id="{heading_id}">{esc(group["name"])}</h2>'
-            f'<span class="catalog-group-count">{len(group["modules"])} modules</span>'
+            f'<span class="catalog-group-count">{len(group["modules"])} {"module" if len(group["modules"]) == 1 else "modules"}</span>'
             f'<p>{esc(GROUP_DESCRIPTIONS.get(group["raw"], ""))}</p></div>\n'
             f'  <div class="module-list">\n' + "\n".join(entries) + "\n  </div>\n"
             "</section>"

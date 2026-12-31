@@ -4040,6 +4040,7 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
             for legacy in ('class="catalog-chip', 'class="catalog-chips', 'class="module-grid', 'class="module-card', 'class="badge', 'class="callout'):
                 expect(legacy not in raw, f"{rel}: legacy catalog markup remains: {legacy}")
             expect(raw.count("data-module-card") == 48, f"{rel}: expected 48 module entries, found {raw.count('data-module-card')}")
+            expect('<span class="catalog-group-count">1 modules</span>' not in raw, f"{rel}: singular catalog group count must say '1 module'")
             catalog_cards = _catalog_card_records(raw)
             expect(len(catalog_cards) == 48, f"{rel}: expected 48 catalog data-search cards, found {len(catalog_cards)}")
             catalog_search_problems = _catalog_search_blob_problems(catalog_cards)
