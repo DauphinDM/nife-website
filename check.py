@@ -2655,7 +2655,7 @@ def _download_platform_contract_problems(js: str) -> list[str]:
     if non_x64 is None:
         problems.append("detectDownloadPlatform must define a nonX64 marker regex")
     else:
-        for marker in ("aarch64", "arm64", "armv", "armhf", "armel", "i[3-6]86", "ppc", "s390", "riscv", "mips"):
+        for marker in ("aarch64", "arm64", "armv", "armhf", "armel", "i[3-6]86", "x86", "32-bit", "wow64", "ppc", "s390", "riscv", "mips"):
             if marker not in non_x64.group(1):
                 problems.append(f"detectDownloadPlatform nonX64 regex must reject {marker}")
     x64 = re.search(r"\bx64\s*=\s*/([^\n/]+)/i\s*;", body)
@@ -2665,22 +2665,42 @@ def _download_platform_contract_problems(js: str) -> list[str]:
         markers = x64.group(1)
         if not re.search(r"x86\[_-\]\?64", markers) or "amd64" not in markers or "x64" not in markers:
             problems.append("detectDownloadPlatform x64 regex must accept x86-64/x86_64, amd64 and x64")
+    windows_x64 = re.search(r"\bwindowsX64\s*=\s*/([^\n/]+)/i\s*;", body)
+    if windows_x64 is None:
+        problems.append("detectDownloadPlatform must define a windowsX64 marker regex")
+    else:
+        windows_markers = windows_x64.group(1)
+        if (
+            "Win64" not in windows_markers
+            or not re.search(r"x86\[_-\]\?64", windows_markers)
+            or "amd64" not in windows_markers
+            or "x64" not in windows_markers
+        ):
+            problems.append("detectDownloadPlatform windowsX64 regex must accept Win64, x86-64/x86_64, amd64 and x64")
     guard = re.search(r'if\s*\(\s*nonX64\.test\(\s*architectureText\s*\)\s*\)\s*\{\s*return\s+"other"\s*;\s*\}', body)
     if guard is None:
-        problems.append("detectDownloadPlatform must reject non-x64 architectures as other before Linux detection")
+        problems.append("detectDownloadPlatform must reject non-x64 architectures as other before Windows and Linux detection")
     if re.search(r'return\s+"linux"\s*;', body) is not None:
         problems.append("detectDownloadPlatform must not recommend Linux without x64 evidence")
     guarded_linux = re.findall(r'return\s+x64\.test\(\s*architectureText\s*\)\s*\?\s*"linux"\s*:\s*"other"\s*;', body)
     if len(guarded_linux) < 2:
         problems.append("detectDownloadPlatform must require x64 evidence in both userAgent and platform Linux branches")
+    if re.search(r'return\s+"windows"\s*;', body) is not None:
+        problems.append("detectDownloadPlatform must not recommend Windows without x64 evidence")
+    guarded_windows = re.findall(r'return\s+windowsX64\.test\(\s*architectureText\s*\)\s*\?\s*"windows"\s*:\s*"other"\s*;', body)
+    if len(guarded_windows) < 2:
+        problems.append("detectDownloadPlatform must require x64 evidence in both userAgent and platform Windows branches")
+    windows_branch = re.search(r"if\s*\(\s*/Windows\|Win32\|Win64", body)
+    if guard is not None and windows_branch is not None and guard.start() > windows_branch.start():
+        problems.append("detectDownloadPlatform must reject non-x64 architectures before Windows detection")
     linux_branch = re.search(r"if\s*\(\s*/Linux\|X11", body)
     if guard is not None and linux_branch is not None and guard.start() > linux_branch.start():
         problems.append("detectDownloadPlatform must reject non-x64 architectures before Linux detection")
     ordering = (
         ("Android/CrOS", r"if\s*\(\s*/Android\|iPhone\|iPad\|iPod\|CrOS/i\.test\(\s*userAgent\s*\)\s*\)"),
+        ("non-x64 architecture", r"if\s*\(\s*nonX64\.test\(\s*architectureText\s*\)\s*\)"),
         ("Windows userAgent", r"if\s*\(\s*/Windows\|Win32\|Win64/i\.test\(\s*userAgent\s*\)\s*\)"),
         ("macOS userAgent", r"if\s*\(\s*/Macintosh\|Mac OS X\|Darwin/i\.test\(\s*userAgent\s*\)\s*\)"),
-        ("non-x64 architecture", r"if\s*\(\s*nonX64\.test\(\s*architectureText\s*\)\s*\)"),
         ("Linux userAgent", r"if\s*\(\s*/Linux\|X11\|Ubuntu\|Fedora\|Debian\|Arch/i\.test\(\s*userAgent\s*\)\s*\)"),
         ("Windows platform", r"if\s*\(\s*/Win/i\.test\(\s*platformText\s*\)\s*\)"),
         ("macOS platform", r"if\s*\(\s*/Mac/i\.test\(\s*platformText\s*\)\s*\)"),
@@ -2694,7 +2714,7 @@ def _download_platform_contract_problems(js: str) -> list[str]:
         else:
             offsets.append(found.start())
     if len(offsets) == len(ordering) and offsets != sorted(offsets):
-        problems.append("detectDownloadPlatform must keep existing platform ordering with non-x64 before Linux and x64 required on fallback")
+        problems.append("detectDownloadPlatform must keep platform ordering with non-x64 before Windows/Linux and x64 required on fallback")
     return problems
 
 
@@ -2704,12 +2724,21 @@ def _check_download_platform_self_tests(js: str) -> None:
     guard = '      if (nonX64.test(architectureText)) {\n        return "other";\n      }\n'
     ua_linux = '        return x64.test(architectureText) ? "linux" : "other";'
     platform_linux = '      if (/Linux|X11/i.test(platformText)) {\n        return x64.test(architectureText) ? "linux" : "other";\n      }'
+    ua_windows = '        return windowsX64.test(architectureText) ? "windows" : "other";'
+    platform_windows = '      if (/Win/i.test(platformText)) {\n        return windowsX64.test(architectureText) ? "windows" : "other";\n      }'
+    windows_branch = '      if (/Windows|Win32|Win64/i.test(userAgent)) {\n        return windowsX64.test(architectureText) ? "windows" : "other";\n      }\n'
+    moved_guard = js.replace(guard, "", 1).replace(windows_branch, windows_branch + guard, 1)
     mutations = [
         ("removed non-x64 guard", js.replace(guard, "", 1), "reject non-x64 architectures"),
+        ("moved non-x64 guard after Windows", moved_guard, "reject non-x64 architectures before Windows detection"),
         ("removed aarch64 marker", js.replace("aarch64|", "", 1), "nonX64 regex must reject aarch64"),
+        ("removed wow64 marker", js.replace("wow64|", "", 1), "nonX64 regex must reject wow64"),
         ("removed amd64 marker", js.replace("|amd64", "", 1), "must accept x86-64/x86_64, amd64 and x64"),
+        ("removed Win64 marker", js.replace("Win64|x64|amd64", "x64|amd64", 1), "windowsX64 regex must accept Win64"),
         ("unconditional Linux userAgent", js.replace(ua_linux, '        return "linux";', 1), "must not recommend Linux without x64 evidence"),
         ("unconditional Linux platform", js.replace(platform_linux, '      if (/Linux|X11/i.test(platformText)) {\n        return "linux";\n      }', 1), "require x64 evidence in both userAgent and platform Linux branches"),
+        ("unconditional Windows userAgent", js.replace(ua_windows, '        return "windows";', 1), "must not recommend Windows without x64 evidence"),
+        ("unconditional Windows platform", js.replace(platform_windows, '      if (/Win/i.test(platformText)) {\n        return "windows";\n      }', 1), "require x64 evidence in both userAgent and platform Windows branches"),
     ]
     for label, mutated, expected in mutations:
         expect(mutated != js, f"download self-test: {label} mutation must apply")
@@ -4695,6 +4724,12 @@ def _search_scroll_lock_contract_problems(js: str, css: str) -> list[str]:
             problems.append("openSearch must unlock a cancelled drawer handoff before returning")
         show_modal = re.search(r"\bshowModal\s*\(\s*\)", open_search)
         fallback_open = re.search(r"setAttribute\(\s*\"open\"\s*,\s*\"\"\s*\)", open_search)
+        fallback_guard = re.search(
+            r"if\s*\(\s*!\s*dialog\.hasAttribute\(\s*\"open\"\s*\)\s*\)\s*\{\s*searchReturnFocus\s*=\s*document\.activeElement\s*;\s*dialog\.setAttribute\(\s*\"open\"\s*,\s*\"\"\s*\)\s*;\s*\}",
+            open_search,
+        )
+        if fallback_guard is None or len(re.findall(r"\bsearchReturnFocus\s*=", open_search)) != 1:
+            problems.append("openSearch fallback must set return focus and open only when the dialog is closed")
         final_locks = [m for m in re.finditer(r"\blockPageScroll\(\)\s*;", open_search) if close_call is not None and m.start() > close_call.start()]
         if not final_locks:
             problems.append("openSearch must lock page scroll after the drawer check")
@@ -4772,6 +4807,9 @@ def _check_search_scroll_lock_self_tests(js: str, css: str) -> None:
     fallback_reset = '      } else {\n        dialog.removeAttribute("open");\n        searchInput.value = "";\n        runSearch("");\n      }\n'
     fallback_no_reset = '      } else {\n        dialog.removeAttribute("open");\n      }\n'
     mutations.append(("missing fallback search reset", js.replace(fallback_reset, fallback_no_reset, 1), css, "closeSearch fallback must clear the search query and reset results/status"))
+    fallback_guard = '      } else if (!dialog.hasAttribute("open")) {\n        searchReturnFocus = document.activeElement;\n        dialog.setAttribute("open", "");\n      }\n'
+    fallback_overwrite = '      } else {\n        searchReturnFocus = document.activeElement;\n        dialog.setAttribute("open", "");\n      }\n'
+    mutations.append(("fallback reopen overwrites return focus", js.replace(fallback_guard, fallback_overwrite, 1), css, "openSearch fallback must set return focus and open only when the dialog is closed"))
     navigate_old = "      var samePage = samePageNavigationTarget(target);\n      closeSearch();\n      if (samePage) {"
     navigate_new = "      var samePage = samePageNavigationTarget(target);\n      if (samePage) {"
     mutations.append(("missing navigateTo close", js.replace(navigate_old, navigate_new, 1), css, "navigateTo must close the search dialog"))

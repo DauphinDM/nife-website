@@ -1384,7 +1384,7 @@
         if (!dialog.open) {
           dialog.showModal();
         }
-      } else {
+      } else if (!dialog.hasAttribute("open")) {
         searchReturnFocus = document.activeElement;
         dialog.setAttribute("open", "");
       }

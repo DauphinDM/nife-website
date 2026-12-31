@@ -506,25 +506,26 @@
       var userAgent = navigator.userAgent || "";
       var platformText = navigator.platform || "";
       var architectureText = userAgent + " " + platformText;
-      var nonX64 = /\b(?:aarch64|arm64|armv[0-9a-z]*|armhf|armel|i[3-6]86|ppc64(?:le)?|ppc|s390x?|riscv(?:64)?|mips(?:64)?(?:el)?|ia64|sparc(?:64)?|loongarch(?:64)?)\b/i;
+      var nonX64 = /\b(?:aarch64|arm64|armv[0-9a-z]*|armhf|armel|i[3-6]86|x86(?![-_]?64)|x86[-_]32|32-bit|wow64|ppc64(?:le)?|ppc|s390x?|riscv(?:64)?|mips(?:64)?(?:el)?|ia64|sparc(?:64)?|loongarch(?:64)?)\b/i;
       var x64 = /\b(?:x86[_-]?64|amd64|x64)\b/i;
+      var windowsX64 = /\b(?:Win64|x64|amd64|x86[_-]?64)\b/i;
       if (/Android|iPhone|iPad|iPod|CrOS/i.test(userAgent)) {
         return "other";
       }
-      if (/Windows|Win32|Win64/i.test(userAgent)) {
-        return "windows";
-      }
-      if (/Macintosh|Mac OS X|Darwin/i.test(userAgent)) {
+      if (nonX64.test(architectureText)) {
         return "other";
       }
-      if (nonX64.test(architectureText)) {
+      if (/Windows|Win32|Win64/i.test(userAgent)) {
+        return windowsX64.test(architectureText) ? "windows" : "other";
+      }
+      if (/Macintosh|Mac OS X|Darwin/i.test(userAgent)) {
         return "other";
       }
       if (/Linux|X11|Ubuntu|Fedora|Debian|Arch/i.test(userAgent)) {
         return x64.test(architectureText) ? "linux" : "other";
       }
       if (/Win/i.test(platformText)) {
-        return "windows";
+        return windowsX64.test(architectureText) ? "windows" : "other";
       }
       if (/Mac/i.test(platformText)) {
         return "other";
