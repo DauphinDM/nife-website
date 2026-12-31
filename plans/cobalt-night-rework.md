@@ -1127,3 +1127,9 @@ Goal: every marketing and docs copy action reports success or failure visibly an
 - At 761-1040px the docs header showed both the full Nife logo lockup and the Nife-icon `Docs` sidebar toggle, duplicating the mark. Moved `.docs-header .brand { display: none }` (with the header title) into the `max-width: 1040px` drawer breakpoint and set symmetric 10px header padding there; desktop above 1040px keeps the full logo + `Docs` title, and <=1040px shows the icon/Docs toggle + search/top-nav only.
 - Updated `check.py` contract to require the brand hidden in the 1040px block, README wording, and Playwright breakpoint assertions at 1040/1041px plus all prior 276 checks green.
 - Verification: build 7 marketing/16 docs; `python3 check.py --nife-dir /tmp/opencode/nife-stable --online` -> 10311 passed; standalone -> 9029 passed; Playwright -> `checks=276 failures=0`.
+
+## Follow-up fix: docs toggle is icon-only and Docs title sits beside it
+
+- Removed the `Docs` label from inside the sidebar toggle; the button is now a circular Nife-favicon icon button. The separate `Docs` title link stays to its right at every width and is no longer hidden below 1040px; only the full logo hides at that breakpoint. Added `?v=0.9.0` to the docs stylesheet URL so browsers fetch the refreshed header CSS.
+- Updated `check.py` template/CSS contracts (toggle contains only the image, no `.docs-menu-label`, Docs title visible beside toggle, brand hidden at 1040px) and README wording.
+- Verification: build 7 marketing/16 docs; `python3 check.py --nife-dir /tmp/opencode/nife-stable --online` -> `PASS: 10360 checks passed`; standalone -> `PASS: 9078 checks passed`; Playwright -> `checks=279 failures=0` including 1040/1041px breakpoint, title right-of-toggle placement and icon-only toggle checks.
