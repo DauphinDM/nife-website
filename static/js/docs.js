@@ -1105,12 +1105,60 @@
       setSelected(selectedIndex + delta);
     }
 
+    function samePageNavigationTarget(target) {
+      var resolved;
+      try {
+        resolved = new URL(target, window.location.href);
+      } catch (error) {
+        return null;
+      }
+      if (
+        resolved.hash.length < 2
+        || resolved.pathname !== window.location.pathname
+        || resolved.search !== window.location.search
+      ) {
+        return null;
+      }
+      var element = document.getElementById(decodeFragment(resolved.hash.slice(1)));
+      if (!element || !hasLayout(element)) {
+        return null;
+      }
+      return { url: resolved, element: element };
+    }
+
+    function focusNavigationTarget(element) {
+      if (!element || typeof element.focus !== "function") {
+        return;
+      }
+      if (!element.hasAttribute("tabindex")) {
+        element.setAttribute("tabindex", "-1");
+      }
+      try {
+        element.focus({ preventScroll: true });
+      } catch (error) {
+        element.focus();
+      }
+    }
+
     function navigateTo(entry) {
       if (!entry) {
         return;
       }
       var target = pageRoot + entry.url;
+      var samePage = samePageNavigationTarget(target);
       closeSearch();
+      if (samePage) {
+        var sameHash = window.location.hash === samePage.url.hash;
+        if (!sameHash) {
+          window.location.hash = samePage.url.hash;
+        }
+        syncHashTarget();
+        if (sameHash) {
+          scrollToTargetInstantly(samePage.element);
+        }
+        focusNavigationTarget(samePage.element);
+        return;
+      }
       window.location.href = target;
     }
 

@@ -4675,8 +4675,8 @@ def _check_search_scroll_lock_self_tests(js: str, css: str) -> None:
     close_unlock = '      unlockPageScroll();\n      if (searchReturnFocus) {'
     close_no_unlock = js.replace(close_unlock, '      if (searchReturnFocus) {', 1)
     mutations.append(("missing closeSearch unlock", close_no_unlock, css, "closeSearch must unlock page scroll"))
-    navigate_old = "      var target = pageRoot + entry.url;\n      closeSearch();\n      window.location.href = target;"
-    navigate_new = "      var target = pageRoot + entry.url;\n      window.location.href = target;"
+    navigate_old = "      var samePage = samePageNavigationTarget(target);\n      closeSearch();\n      if (samePage) {"
+    navigate_new = "      var samePage = samePageNavigationTarget(target);\n      if (samePage) {"
     mutations.append(("missing navigateTo close", js.replace(navigate_old, navigate_new, 1), css, "navigateTo must close the search dialog"))
     unlock_guard = "    function unlockPageScroll() {\n      if (!searchScrollLocked) {\n        return;\n      }\n      searchScrollLocked = false;"
     unlock_no_guard = "    function unlockPageScroll() {\n      searchScrollLocked = false;"
@@ -4841,6 +4841,138 @@ def _check_search_tab_trap_self_tests(js: str) -> None:
         )
 
 
+def _search_result_focus_contract_problems(js: str) -> list[str]:
+    problems: list[str] = []
+    if not js:
+        return ["docs.js is missing"]
+    navigate = js_function_body(js, "navigateTo")
+    if not navigate:
+        problems.append("navigateTo function missing")
+        return problems
+    same_page = js_function_body(js, "samePageNavigationTarget")
+    if not same_page:
+        problems.append("samePageNavigationTarget function missing")
+    else:
+        if re.search(r"new\s+URL\s*\(\s*target\s*,\s*window\.location\.href\s*\)", same_page) is None:
+            problems.append("same-page detection must resolve target against window.location.href")
+        if re.search(r"resolved\.pathname\s*!==\s*window\.location\.pathname", same_page) is None:
+            problems.append("same-page detection must compare resolved pathname with current pathname")
+        if re.search(r"resolved\.search\s*!==\s*window\.location\.search", same_page) is None:
+            problems.append("same-page detection must compare resolved search with current search")
+        if re.search(r"resolved\.hash\.length\s*<\s*2", same_page) is None:
+            problems.append("same-page detection must require a nonempty hash")
+        if re.search(r"document\.getElementById\s*\(\s*decodeFragment\s*\(\s*resolved\.hash\.slice\s*\(\s*1\s*\)\s*\)\s*\)", same_page) is None:
+            problems.append("same-page detection must resolve the decoded hash target element")
+        if re.search(r"!\s*element\s*\|\|\s*!\s*hasLayout\s*\(\s*element\s*\)", same_page) is None:
+            problems.append("same-page detection must reject missing or unlaid-out targets")
+        if re.search(r"return\s*\{\s*url\s*:\s*resolved\s*,\s*element\s*:\s*element\s*\}", same_page) is None:
+            problems.append("same-page detection must return the resolved URL and target element")
+    focus = js_function_body(js, "focusNavigationTarget")
+    if not focus:
+        problems.append("focusNavigationTarget function missing")
+    else:
+        if re.search(r'!\s*element\.hasAttribute\(\s*"tabindex"\s*\)', focus) is None or re.search(r'element\.setAttribute\(\s*"tabindex"\s*,\s*"-1"\s*\)', focus) is None:
+            problems.append("focusNavigationTarget must add tabindex=-1 when the target lacks tabindex")
+        if re.search(r"element\.focus\(\s*\{\s*preventScroll\s*:\s*true\s*\}\s*\)", focus) is None:
+            problems.append("focusNavigationTarget must focus the target with preventScroll")
+        if re.search(r"catch\s*\([^)]*\)\s*\{\s*element\.focus\(\s*\)\s*;\s*\}", focus) is None:
+            problems.append("focusNavigationTarget must fall back to plain focus()")
+    same_call = re.search(r"\bsamePageNavigationTarget\s*\(\s*target\s*\)\s*;", navigate)
+    if same_call is None:
+        problems.append("navigateTo must detect same-page targets before closing search")
+    close_call = re.search(r"\bcloseSearch\s*\(\s*\)\s*;", navigate)
+    if same_call is not None and close_call is not None and same_call.start() > close_call.start():
+        problems.append("navigateTo must detect same-page targets before closing search")
+    same_hash = re.search(r"var\s+sameHash\s*=\s*window\.location\.hash\s*===\s*samePage\.url\.hash\s*;", navigate)
+    hash_update = re.search(r"window\.location\.hash\s*=\s*samePage\.url\.hash\s*;", navigate)
+    sync_call = re.search(r"\bsyncHashTarget\s*\(\s*\)\s*;", navigate)
+    instant_scroll = re.search(r"\bscrollToTargetInstantly\s*\(\s*samePage\.element\s*\)\s*;", navigate)
+    focus_call = re.search(r"\bfocusNavigationTarget\s*\(\s*samePage\.element\s*\)\s*;", navigate)
+    focus_return = re.search(r"\bfocusNavigationTarget\s*\(\s*samePage\.element\s*\)\s*;\s*return\s*;", navigate)
+    cross_nav = re.search(r"window\.location\.href\s*=\s*target\s*;", navigate)
+    if same_hash is None or hash_update is None:
+        problems.append("navigateTo must update the same-page hash only when it differs")
+    if sync_call is None:
+        problems.append("navigateTo must run syncHashTarget for same-page navigation")
+    if instant_scroll is None:
+        problems.append("navigateTo must scroll same-hash targets without relying on a hashchange")
+    if focus_call is None:
+        problems.append("navigateTo must focus the same-page target after navigation")
+    elif focus_return is None:
+        problems.append("navigateTo must return after focusing the same-page target")
+    if close_call is not None and focus_call is not None and focus_call.start() < close_call.start():
+        problems.append("navigateTo must focus the same-page target after closeSearch restoration")
+    if sync_call is not None and focus_call is not None and focus_call.start() < sync_call.start():
+        problems.append("navigateTo must focus the same-page target after syncHashTarget")
+    if cross_nav is None:
+        problems.append("navigateTo must keep full navigation for cross-page and missing targets")
+    elif focus_call is not None and cross_nav.start() < focus_call.start():
+        problems.append("navigateTo must keep full navigation outside the same-page branch")
+    return problems
+
+
+def _check_search_result_focus_self_tests(js: str) -> None:
+    problems = _search_result_focus_contract_problems(js)
+    expect(not problems, "search self-test: committed docs.js must satisfy result-focus contract: " + "; ".join(problems))
+    focus_call = "        focusNavigationTarget(samePage.element);\n"
+    mutations = [
+        (
+            "removed same-page focus call",
+            js.replace(focus_call, "", 1),
+            "focus the same-page target",
+        ),
+        (
+            "missing pathname comparison",
+            js.replace("        || resolved.pathname !== window.location.pathname\n", "", 1),
+            "compare resolved pathname",
+        ),
+        (
+            "missing search comparison",
+            js.replace("        || resolved.search !== window.location.search\n", "", 1),
+            "compare resolved search",
+        ),
+        (
+            "missing nonempty hash guard",
+            js.replace("        resolved.hash.length < 2\n        || ", "", 1),
+            "require a nonempty hash",
+        ),
+        (
+            "missing tabindex fallback",
+            js.replace('        element.setAttribute("tabindex", "-1");\n', "", 1),
+            "add tabindex=-1",
+        ),
+        (
+            "missing preventScroll",
+            js.replace("element.focus({ preventScroll: true });", "element.focus();", 1),
+            "preventScroll",
+        ),
+        (
+            "missing syncHashTarget",
+            js.replace("        syncHashTarget();\n", "", 1),
+            "run syncHashTarget",
+        ),
+        (
+            "missing hash update",
+            js.replace("          window.location.hash = samePage.url.hash;\n", "", 1),
+            "update the same-page hash",
+        ),
+        (
+            "missing same-hash scroll",
+            js.replace("          scrollToTargetInstantly(samePage.element);\n", "", 1),
+            "scroll same-hash targets",
+        ),
+    ]
+    for label, mutated, expected in mutations:
+        expect(mutated != js, f"search self-test: {label} mutation must apply")
+        if mutated == js:
+            continue
+        mutated_problems = _search_result_focus_contract_problems(mutated)
+        expect(
+            any(expected in problem for problem in mutated_problems),
+            f"search self-test: {label} mutation must fail result-focus contract (got: {'; '.join(mutated_problems) or 'none'})",
+        )
+
+
 def check_search_index(scanned: dict[str, dict]) -> None:
     index_path = SITE / "assets" / "search-index.json"
     expect(index_path.is_file(), "search: assets/search-index.json missing")
@@ -4911,6 +5043,9 @@ def check_search_index(scanned: dict[str, dict]) -> None:
     tab_trap_problems = _search_tab_trap_contract_problems(js)
     expect(not tab_trap_problems, "search: dialog Tab trap contract failed: " + "; ".join(tab_trap_problems))
     _check_search_tab_trap_self_tests(js)
+    result_focus_problems = _search_result_focus_contract_problems(js)
+    expect(not result_focus_problems, "search: result focus contract failed: " + "; ".join(result_focus_problems))
+    _check_search_result_focus_self_tests(js)
 
 
 def check_source_sections(nife_dir: Path, landing_version: str) -> None:
