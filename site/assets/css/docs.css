@@ -1,5 +1,28 @@
 /* Nife documentation: fixed Cobalt Night ink night reading room. */
 
+body.nav-open,
+body.search-open {
+  overflow-anchor: none;
+  padding-right: var(--scroll-lock-compensation, 0px);
+}
+
+body.search-open {
+  overflow: hidden;
+}
+
+body.nav-open .site-header,
+body.search-open .site-header {
+  width: min(var(--content-max), calc(100% - 32px - var(--scroll-lock-compensation, 0px)));
+  transform: translateX(calc(-50% - var(--scroll-lock-compensation, 0px) / 2));
+}
+
+@media (max-width: 760px) {
+  body.nav-open .site-header,
+  body.search-open .site-header {
+    width: min(var(--content-max), calc(100% - 24px - var(--scroll-lock-compensation, 0px)));
+  }
+}
+
 .docs-page {
   --bg: var(--ink);
   --bg-alt: var(--ink-soft);
@@ -2500,6 +2523,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  body,
   .docs-sidebar,
   .docs-sidebar *,
   body.nav-open .docs-sidebar,

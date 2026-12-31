@@ -4370,7 +4370,7 @@ def _search_drawer_close_contract_problems(js: str) -> list[str]:
         elif close_call.start() > show_modal.start():
             problems.append("openSearch must call closeOpenDrawer() before showModal()")
         still_open_guard = re.search(
-            r"if\s*\(\s*document\.body\.classList\.contains\(\s*\"nav-open\"\s*\)\s*\)\s*\{\s*return\s*;\s*\}",
+            r"if\s*\(\s*document\.body\.classList\.contains\(\s*\"nav-open\"\s*\)\s*\)\s*\{\s*(?:unlockPageScroll\(\)\s*;\s*)?return\s*;\s*\}",
             open_search,
         )
         if still_open_guard is None:
@@ -4403,7 +4403,7 @@ def _check_search_drawer_close_self_tests(js: str) -> None:
     problems = _search_drawer_close_contract_problems(js)
     expect(not problems, "search self-test: committed docs.js must satisfy drawer-close contract: " + "; ".join(problems))
     guard = re.search(
-        r"\n[ \t]*closeOpenDrawer\(\);\s*\n[ \t]*if\s*\(\s*document\.body\.classList\.contains\(\s*\"nav-open\"\s*\)\s*\)\s*\{\s*return\s*;\s*\}\s*\n",
+        r"\n[ \t]*closeOpenDrawer\(\);\s*\n[ \t]*if\s*\(\s*document\.body\.classList\.contains\(\s*\"nav-open\"\s*\)\s*\)\s*\{\s*(?:unlockPageScroll\(\)\s*;\s*)?return\s*;\s*\}\s*\n",
         js,
     )
     expect(guard is not None, "search self-test: openSearch drawer guard must be present to mutate")
@@ -4416,6 +4416,241 @@ def _check_search_drawer_close_self_tests(js: str) -> None:
             "search self-test: removing openSearch drawer guard must fail drawer-close contract (got: "
             + ("; ".join(mutated_problems) or "none")
             + ")",
+        )
+
+
+def _search_scroll_lock_contract_problems(js: str, css: str) -> list[str]:
+    problems: list[str] = []
+    if not js:
+        return ["docs.js is missing"]
+    if not css:
+        problems.append("docs.css is missing")
+    else:
+        clean_css = re.sub(r"/\*[\s\S]*?\*/", "", css)
+        shared_rule = re.search(r"body\.nav-open\s*,\s*body\.search-open\s*\{([^{}]*)\}", clean_css)
+        if shared_rule is None:
+            problems.append("docs css: shared nav-open/search-open scroll lock rule missing")
+        else:
+            shared = shared_rule.group(1)
+            if re.search(r"^[ \t]*overflow-anchor:\s*none\s*;", shared, re.M) is None:
+                problems.append("docs css: shared scroll locks must disable scroll anchoring")
+            if re.search(r"^[ \t]*padding-right:\s*var\(\s*--scroll-lock-compensation\s*,\s*0px\s*\)\s*;", shared, re.M) is None:
+                problems.append("docs css: shared scroll locks must compensate scrollbar width with --scroll-lock-compensation")
+        search_blocks = re.findall(r"body\.search-open\s*\{([^{}]*)\}", clean_css)
+        search_decls = "\n".join(search_blocks)
+        if re.search(r"^[ \t]*overflow:\s*hidden\s*;", search_decls, re.M) is None:
+            problems.append("docs css: body.search-open must set overflow: hidden")
+        if re.search(r"^[ \t]*overflow-anchor:\s*none\s*;", search_decls, re.M) is None:
+            problems.append("docs css: body.search-open must keep scroll anchoring disabled")
+        if re.search(r"^[ \t]*padding-right:\s*var\(\s*--scroll-lock-compensation\s*,\s*0px\s*\)\s*;", search_decls, re.M) is None:
+            problems.append("docs css: body.search-open must keep scrollbar compensation")
+        header_rule = re.search(r"body\.nav-open\s+\.site-header\s*,\s*body\.search-open\s+\.site-header\s*\{([^{}]*)\}", clean_css)
+        if header_rule is None:
+            problems.append("docs css: shared fixed-header scrollbar compensation rule missing")
+        else:
+            header_css = header_rule.group(1)
+            if re.search(r"^[ \t]*width:\s*min\([^;]*--scroll-lock-compensation", header_css, re.M) is None:
+                problems.append("docs css: fixed header width must compensate scrollbar width")
+            if re.search(r"^[ \t]*transform:\s*translateX\([^;]*--scroll-lock-compensation", header_css, re.M) is None:
+                problems.append("docs css: fixed header center must compensate scrollbar width")
+        mobile_header = re.search(r"@media\s*\(\s*max-width:\s*760px\s*\)\s*\{([\s\S]*?)\n\}", clean_css)
+        if (
+            mobile_header is None
+            or re.search(r"body\.nav-open\s+\.site-header\s*,\s*body\.search-open\s+\.site-header", mobile_header.group(1)) is None
+            or re.search(r"calc\([^;]*24px[^;]*--scroll-lock-compensation", mobile_header.group(1)) is None
+        ):
+            problems.append("docs css: mobile fixed-header compensation must preserve its 24px inset")
+        if re.search(r"@media\s*\(\s*prefers-reduced-motion:\s*reduce\s*\)\s*\{\s*body\s*,", clean_css) is None:
+            problems.append("docs css: reduced-motion rules must disable body transitions for the scroll lock")
+
+    scrollbar = js_function_body(js, "pageScrollbarWidth")
+    if not scrollbar:
+        problems.append("pageScrollbarWidth function missing")
+    else:
+        if re.search(r"window\.innerWidth\s*-\s*root\.clientWidth", scrollbar) is None:
+            problems.append("pageScrollbarWidth must measure window.innerWidth - root.clientWidth")
+        if "root.scrollHeight <= window.innerHeight" not in scrollbar:
+            problems.append("pageScrollbarWidth must skip compensation for non-scrollable pages")
+        if re.search(r"document\.createElement\(\s*\"div\"\s*\)", scrollbar) is None or re.search(r"probe\.offsetWidth\s*-\s*probe\.clientWidth", scrollbar) is None:
+            problems.append("pageScrollbarWidth must probe scrollbar thickness while a drawer hides the page scrollbar")
+    lock = js_function_body(js, "lockPageScroll")
+    if not lock:
+        problems.append("lockPageScroll function missing")
+    else:
+        if re.search(r"if\s*\(\s*searchScrollLocked\s*\)\s*\{\s*return\s*;\s*\}", lock) is None:
+            problems.append("lockPageScroll must be guarded so repeated opens keep one lock state")
+        if "pageScrollbarWidth()" not in lock:
+            problems.append("lockPageScroll must measure page scrollbar width")
+        if re.search(r"style\.setProperty\(\s*\"--scroll-lock-compensation\"", lock) is None:
+            problems.append("lockPageScroll must publish --scroll-lock-compensation")
+        if re.search(r"classList\.add\(\s*\"search-open\"\s*\)", lock) is None:
+            problems.append("lockPageScroll must add body.search-open")
+        if re.search(r"scrollTo|scrollIntoView|\.focus\s*\(|style\.overflow", lock):
+            problems.append("lockPageScroll must not scroll, focus or set inline overflow")
+    unlock = js_function_body(js, "unlockPageScroll")
+    if not unlock:
+        problems.append("unlockPageScroll function missing")
+    else:
+        if re.search(r"if\s*\(\s*!\s*searchScrollLocked\s*\)\s*\{\s*return\s*;\s*\}", unlock) is None:
+            problems.append("unlockPageScroll must be idempotent for repeated or late close paths")
+        if re.search(r"classList\.remove\(\s*\"search-open\"\s*\)", unlock) is None:
+            problems.append("unlockPageScroll must remove only body.search-open")
+        if re.search(
+            r"if\s*\(\s*!\s*document\.body\.classList\.contains\(\s*\"nav-open\"\s*\)\s*\)\s*\{\s*document\.body\.style\.removeProperty\(\s*\"--scroll-lock-compensation\"\s*\)\s*;\s*\}",
+            unlock,
+        ) is None:
+            problems.append("unlockPageScroll must keep the drawer's scroll compensation")
+        if re.search(r"classList\.(?:remove|toggle)\(\s*\"nav-open\"", unlock):
+            problems.append("unlockPageScroll must not remove drawer nav-open state")
+        if re.search(r"style\.overflow|scrollTo|scrollIntoView|\.focus\s*\(", unlock):
+            problems.append("unlockPageScroll must not remove body overflow directly, restore scroll or focus")
+    drawer_sync = js_function_body(js, "syncDrawerScrollLock")
+    if not drawer_sync:
+        problems.append("syncDrawerScrollLock function missing")
+    else:
+        if re.search(r"classList\.contains\(\s*\"nav-open\"\s*\)", drawer_sync) is None or re.search(r"classList\.contains\(\s*\"search-open\"\s*\)", drawer_sync) is None:
+            problems.append("syncDrawerScrollLock must track both nav-open and search-open owners")
+        if "pageScrollbarWidth()" not in drawer_sync or "--scroll-lock-compensation" not in drawer_sync:
+            problems.append("syncDrawerScrollLock must publish the shared --scroll-lock-compensation variable")
+        if re.search(r"classList\.(?:remove|toggle)\(\s*\"nav-open\"|style\.overflow|scrollTo|scrollIntoView|\.focus\s*\(", drawer_sync):
+            problems.append("syncDrawerScrollLock must not alter drawer state, inline overflow, scroll or focus")
+    if re.search(r"new\s+MutationObserver\(\s*syncDrawerScrollLock\s*\)\.observe\(\s*document\.body\s*,\s*\{[^{}]*attributeFilter\s*:\s*\[\s*\"class\"\s*\]", js) is None:
+        problems.append("drawer scroll lock must observe body class changes")
+    if re.search(r"(?:^|\n)\s*syncDrawerScrollLock\(\)\s*;", js) is None:
+        problems.append("drawer scroll lock must sync once on setup")
+    focus_input = js_function_body(js, "focusSearchInput")
+    if not focus_input:
+        problems.append("focusSearchInput function missing")
+    else:
+        if "dialog.hasAttribute(\"open\")" not in focus_input:
+            problems.append("focusSearchInput must skip focus when the dialog closed before the timer")
+        if re.search(r"searchInput\.focus\(\s*\{\s*preventScroll:\s*true\s*\}\s*\)", focus_input) is None:
+            problems.append("focusSearchInput must focus with preventScroll")
+    open_search = js_function_body(js, "openSearch")
+    if not open_search:
+        problems.append("openSearch function missing")
+    else:
+        close_call = re.search(r"\bcloseOpenDrawer\(\)\s*;", open_search)
+        handoff_lock = re.search(r"if\s*\(\s*drawerOpen\s*\)\s*\{\s*lockPageScroll\(\)\s*;\s*\}", open_search)
+        if handoff_lock is None or close_call is None or handoff_lock.start() > close_call.start():
+            problems.append("openSearch must lock page scroll before closeOpenDrawer() so the drawer handoff cannot jump")
+        cancelled = re.search(
+            r"if\s*\(\s*document\.body\.classList\.contains\(\s*\"nav-open\"\s*\)\s*\)\s*\{\s*unlockPageScroll\(\)\s*;\s*return\s*;\s*\}",
+            open_search,
+        )
+        if cancelled is None:
+            problems.append("openSearch must unlock a cancelled drawer handoff before returning")
+        show_modal = re.search(r"\bshowModal\s*\(\s*\)", open_search)
+        fallback_open = re.search(r"setAttribute\(\s*\"open\"\s*,\s*\"\"\s*\)", open_search)
+        final_locks = [m for m in re.finditer(r"\blockPageScroll\(\)\s*;", open_search) if close_call is not None and m.start() > close_call.start()]
+        if not final_locks:
+            problems.append("openSearch must lock page scroll after the drawer check")
+        else:
+            if show_modal is None or final_locks[0].start() > show_modal.start():
+                problems.append("openSearch must lock page scroll before showModal()")
+            if fallback_open is None or final_locks[0].start() > fallback_open.start():
+                problems.append("openSearch must lock page scroll before the fallback open path")
+    close_search = js_function_body(js, "closeSearch")
+    if not close_search:
+        problems.append("closeSearch function missing")
+    else:
+        unlock_call = re.search(r"\bunlockPageScroll\(\)\s*;", close_search)
+        close_call = re.search(r"dialog\.close\(\)|removeAttribute\(\s*\"open\"\s*\)", close_search)
+        if unlock_call is None:
+            problems.append("closeSearch must unlock page scroll")
+        elif close_call is not None and unlock_call.start() < close_call.start():
+            problems.append("closeSearch must unlock page scroll after closing the dialog")
+        if "searchFocusTimer" not in close_search:
+            problems.append("closeSearch must clear any pending search focus timer")
+        if re.search(r"searchReturnFocus", close_search) is None or re.search(r"focus\(\s*\{\s*preventScroll:\s*true\s*\}\s*\)", close_search) is None:
+            problems.append("closeSearch must restore fallback focus with preventScroll")
+    navigate = js_function_body(js, "navigateTo")
+    if not navigate or re.search(r"\bcloseSearch\(\)\s*;", navigate) is None:
+        problems.append("navigateTo must close the search dialog and release the scroll lock")
+    close_match = re.search(r'dialog\.addEventListener\(\s*"close"\s*,\s*function\s*\([^)]*\)\s*\{', js)
+    close_body = _js_brace_body(js, close_match.end() - 1) if close_match else ""
+    if not close_body:
+        problems.append("search close event handler missing")
+    else:
+        if re.search(r"if\s*\(\s*dialog\.open\s*\)\s*\{\s*return\s*;\s*\}", close_body) is None:
+            problems.append("search close event must ignore stale close events while the dialog is open again")
+        if "unlockPageScroll()" not in close_body:
+            problems.append("search close event must release the scroll lock")
+    cancel_match = re.search(r'dialog\.addEventListener\(\s*"cancel"\s*,\s*function\s*\([^)]*\)\s*\{', js)
+    cancel_body = _js_brace_body(js, cancel_match.end() - 1) if cancel_match else ""
+    if not cancel_body:
+        problems.append("search cancel event handler missing")
+    elif "unlockPageScroll()" not in cancel_body:
+        problems.append("search cancel event must release the scroll lock so Escape unlocks immediately")
+    key_match = re.search(r'document\.addEventListener\(\s*"keydown"\s*,\s*function\s*\([^)]*\)\s*\{', js)
+    key_body = _js_brace_body(js, key_match.end() - 1) if key_match else ""
+    if not key_body:
+        problems.append("document keydown handler missing")
+    elif re.search(
+        r'event\.key\s*===\s*"Escape"[\s\S]*?dialog\.hasAttribute\(\s*"open"\s*\)[\s\S]*?typeof dialog\.showModal\s*!==\s*"function"[\s\S]*?\bcloseSearch\(\)\s*;',
+        key_body,
+    ) is None:
+        problems.append("fallback search dialog must close on Escape through closeSearch()")
+    return problems
+
+
+def _check_search_scroll_lock_self_tests(js: str, css: str) -> None:
+    problems = _search_scroll_lock_contract_problems(js, css)
+    expect(not problems, "search self-test: committed docs.js/css must satisfy scroll-lock contract: " + "; ".join(problems))
+    mutations: list[tuple[str, str, str, str]] = []
+    open_pre = "      if (drawerOpen) {\n        lockPageScroll();\n      }\n      closeOpenDrawer();"
+    open_no_pre = js.replace(open_pre, "      closeOpenDrawer();", 1)
+    mutations.append(("missing handoff pre-lock", open_no_pre, css, "openSearch must lock page scroll before closeOpenDrawer()"))
+    open_guard = '      if (document.body.classList.contains("nav-open")) {\n        unlockPageScroll();\n        return;\n      }'
+    open_no_unlock = js.replace(open_guard, '      if (document.body.classList.contains("nav-open")) {\n        return;\n      }', 1)
+    mutations.append(("missing cancelled handoff unlock", open_no_unlock, css, "openSearch must unlock a cancelled drawer handoff"))
+    open_lock = '      lockPageScroll();\n      if (typeof dialog.showModal === "function") {'
+    open_no_lock = js.replace(open_lock, '      if (typeof dialog.showModal === "function") {', 1)
+    mutations.append(("missing openSearch lock", open_no_lock, css, "openSearch must lock page scroll after the drawer check"))
+    close_unlock = '      unlockPageScroll();\n      if (searchReturnFocus) {'
+    close_no_unlock = js.replace(close_unlock, '      if (searchReturnFocus) {', 1)
+    mutations.append(("missing closeSearch unlock", close_no_unlock, css, "closeSearch must unlock page scroll"))
+    navigate_old = "      var target = pageRoot + entry.url;\n      closeSearch();\n      window.location.href = target;"
+    navigate_new = "      var target = pageRoot + entry.url;\n      window.location.href = target;"
+    mutations.append(("missing navigateTo close", js.replace(navigate_old, navigate_new, 1), css, "navigateTo must close the search dialog"))
+    unlock_guard = "    function unlockPageScroll() {\n      if (!searchScrollLocked) {\n        return;\n      }\n      searchScrollLocked = false;"
+    unlock_no_guard = "    function unlockPageScroll() {\n      searchScrollLocked = false;"
+    mutations.append(("missing unlock idempotence", js.replace(unlock_guard, unlock_no_guard, 1), css, "unlockPageScroll must be idempotent"))
+    drawer_keep = '      if (!document.body.classList.contains("nav-open")) {\n        document.body.style.removeProperty("--scroll-lock-compensation");\n      }'
+    drawer_drop = '      document.body.style.removeProperty("--scroll-lock-compensation");'
+    mutations.append(("unlock clears drawer compensation", js.replace(drawer_keep, drawer_drop, 1), css, "unlockPageScroll must keep the drawer's scroll compensation"))
+    unlock_remove = '      document.body.classList.remove("search-open");'
+    unlock_strip = '      document.body.classList.remove("search-open");\n      document.body.classList.remove("nav-open");'
+    mutations.append(("unlock strips drawer nav-open", js.replace(unlock_remove, unlock_strip, 1), css, "unlockPageScroll must not remove drawer nav-open state"))
+    close_guard_old = '    dialog.addEventListener("close", function () {\n      if (dialog.open) {\n        return;\n      }\n      unlockPageScroll();'
+    close_guard_new = '    dialog.addEventListener("close", function () {\n      unlockPageScroll();'
+    mutations.append(("missing stale close guard", js.replace(close_guard_old, close_guard_new, 1), css, "search close event must ignore stale close events"))
+    cancel_old = '    dialog.addEventListener("cancel", function () {\n      window.clearTimeout(searchFocusTimer);\n      searchFocusTimer = 0;\n      unlockPageScroll();\n      searchInput.value = "";\n    });'
+    cancel_new = '    dialog.addEventListener("cancel", function () {\n      window.clearTimeout(searchFocusTimer);\n      searchFocusTimer = 0;\n      searchInput.value = "";\n    });'
+    mutations.append(("missing cancel unlock", js.replace(cancel_old, cancel_new, 1), css, "search cancel event must release the scroll lock"))
+    drawer_sync_old = '    function syncDrawerScrollLock() {'
+    drawer_sync_new = '    function disabledDrawerSync() {'
+    mutations.append(("missing drawer sync function", js.replace(drawer_sync_old, drawer_sync_new, 1), css, "syncDrawerScrollLock function missing"))
+    mutation_css_shared = "  overflow-anchor: none;\n  padding-right: var(--scroll-lock-compensation, 0px);\n}\n\nbody.search-open"
+    mutation_css_shared_new = "  overflow-anchor: none;\n}\n\nbody.search-open"
+    mutations.append(("missing CSS scrollbar compensation", js, css.replace(mutation_css_shared, mutation_css_shared_new, 1), "scrollbar compensation"))
+    mutation_css_hidden = "body.search-open {\n  overflow: hidden;\n}"
+    mutation_css_hidden_new = "body.search-open {\n  overflow: visible;\n}"
+    mutations.append(("CSS lock overflow visible", js, css.replace(mutation_css_hidden, mutation_css_hidden_new, 1), "overflow: hidden"))
+    mutation_css_header = "  transform: translateX(calc(-50% - var(--scroll-lock-compensation, 0px) / 2));"
+    mutation_css_header_new = "  transform: translateX(-50%);"
+    mutations.append(("missing header center compensation", js, css.replace(mutation_css_header, mutation_css_header_new, 1), "fixed header center must compensate"))
+    mutation_css_reduced = "@media (prefers-reduced-motion: reduce) {\n  body,\n"
+    mutation_css_reduced_new = "@media (prefers-reduced-motion: reduce) {\n"
+    mutations.append(("missing reduced-motion body transition reset", js, css.replace(mutation_css_reduced, mutation_css_reduced_new, 1), "reduced-motion rules must disable body transitions"))
+    for label, mutated_js, mutated_css, expected in mutations:
+        expect(mutated_js != js or mutated_css != css, f"search self-test: {label} mutation must apply")
+        if mutated_js == js and mutated_css == css:
+            continue
+        mutated_problems = _search_scroll_lock_contract_problems(mutated_js, mutated_css)
+        expect(
+            any(expected in problem for problem in mutated_problems),
+            f"search self-test: {label} mutation must fail scroll-lock contract (got: {'; '.join(mutated_problems) or 'none'})",
         )
 
 
@@ -4482,6 +4717,10 @@ def check_search_index(scanned: dict[str, dict]) -> None:
     drawer_close_problems = _search_drawer_close_contract_problems(js)
     expect(not drawer_close_problems, "search: drawer close contract failed: " + "; ".join(drawer_close_problems))
     _check_search_drawer_close_self_tests(js)
+    scroll_lock_css = (SITE / "assets" / "css" / "docs.css").read_text(encoding="utf-8") if (SITE / "assets" / "css" / "docs.css").is_file() else ""
+    scroll_lock_problems = _search_scroll_lock_contract_problems(js, scroll_lock_css)
+    expect(not scroll_lock_problems, "search: scroll lock contract failed: " + "; ".join(scroll_lock_problems))
+    _check_search_scroll_lock_self_tests(js, scroll_lock_css)
 
 
 def check_source_sections(nife_dir: Path, landing_version: str) -> None:
