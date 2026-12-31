@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import os
@@ -2005,6 +2006,7 @@ def render_docs_pages() -> list[tuple[dict, str, str]]:
         values = {
             "ICONS": icons,
             "VERSION": VERSION,
+            "ASSET_VERSION": static_asset_version(),
             "GITHUB": GITHUB,
             "INSTALL_MANAGER": INSTALL_MANAGER,
             "ROOT": root,
@@ -2035,6 +2037,18 @@ def fill_template(template: str, values: dict[str, str]) -> str:
     for key, value in values.items():
         result = result.replace("{{" + key + "}}", str(value))
     return result
+
+
+def static_asset_version() -> str:
+    digest = hashlib.sha256()
+    for path in sorted(STATIC_DIR.rglob("*")):
+        if not path.is_file():
+            continue
+        digest.update(path.relative_to(STATIC_DIR).as_posix().encode("utf-8"))
+        digest.update(b"\0")
+        digest.update(path.read_bytes())
+        digest.update(b"\0")
+    return digest.hexdigest()[:10]
 
 
 def site_page_url(site_path: str) -> str:
@@ -2122,6 +2136,7 @@ def build_marketing_pages_html(nife_dir: Path) -> dict[str, str]:
     values = {
         "ICONS": icons,
         "VERSION": VERSION,
+        "ASSET_VERSION": static_asset_version(),
         "GITHUB": GITHUB,
         "RELEASE_PAGE": release_page,
         "RELEASE_LATEST": release_latest,

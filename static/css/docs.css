@@ -161,6 +161,41 @@ body.search-open .site-header {
   color: var(--bone);
 }
 
+.docs-home-link {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 11px 0 9px;
+  border: 1px solid rgba(244, 240, 230, 0.16);
+  border-radius: var(--r-pill);
+  background: rgba(244, 240, 230, 0.04);
+  color: rgba(244, 240, 230, 0.8);
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: var(--label-weight);
+  line-height: 1;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s var(--ease-out),
+    border-color 0.2s var(--ease-out),
+    color 0.2s var(--ease-out);
+}
+
+.docs-home-link:hover,
+.docs-home-link:focus-visible {
+  border-color: rgba(244, 240, 230, 0.34);
+  background: rgba(244, 240, 230, 0.12);
+  color: var(--bone);
+}
+
+.docs-home-link .icon {
+  width: 14px;
+  height: 14px;
+}
+
 .docs-top-nav {
   display: flex;
   align-items: center;
@@ -2390,6 +2425,12 @@ body.nav-open .nav-backdrop {
     height: 24px;
   }
 
+  .docs-home-link {
+    height: 30px;
+    padding: 0 9px 0 7px;
+    font-size: 0.78rem;
+  }
+
   .sidebar-group a {
     padding: 9px 10px;
     font-size: 0.9rem;
@@ -2521,6 +2562,7 @@ body.nav-open .nav-backdrop {
   body.nav-open .docs-sidebar,
   .toc-mobile summary .toc-chevron,
   .docs-search-trigger,
+  .docs-home-link,
   .sidebar-group a,
   .prose a.doc-index-row,
   .prose .doc-index-more .icon,

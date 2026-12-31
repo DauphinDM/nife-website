@@ -2829,6 +2829,17 @@ def check_marketing_pages(scanned: dict[str, dict]) -> str:
     syntax_js = (SITE / "assets" / "js" / "syntax.js").read_text(encoding="utf-8") if (SITE / "assets" / "js" / "syntax.js").is_file() else ""
     landing_css = (SITE / "assets" / "css" / "landing.css").read_text(encoding="utf-8") if (SITE / "assets" / "css" / "landing.css").is_file() else ""
     pages_css = (SITE / "assets" / "css" / "pages.css").read_text(encoding="utf-8") if (SITE / "assets" / "css" / "pages.css").is_file() else ""
+    transitions_css = (SITE / "assets" / "css" / "transitions.css").read_text(encoding="utf-8") if (SITE / "assets" / "css" / "transitions.css").is_file() else ""
+    transitions_js = (SITE / "assets" / "js" / "transitions.js").read_text(encoding="utf-8") if (SITE / "assets" / "js" / "transitions.js").is_file() else ""
+    expect("assets/css/transitions.css" in combined_raw and "assets/js/transitions.js" in combined_raw, "marketing: shared page transition assets missing from pages")
+    expect("@view-transition" in transitions_css and "navigation: auto" in transitions_css, "transitions css: cross-document view transition rule missing")
+    expect("::view-transition-old(root)" in transitions_css and "::view-transition-new(root)" in transitions_css, "transitions css: root view transition selectors missing")
+    expect("nife-fallback-in" in transitions_css and "nife-fallback-out" in transitions_css, "transitions css: fallback page animation missing")
+    expect("prefers-reduced-motion" in transitions_css and "animation: none !important" in transitions_css, "transitions css: reduced-motion override missing")
+    expect("onpagereveal" in transitions_js and "startViewTransition" in transitions_js, "transitions js: native cross-document support detection missing")
+    expect("nife-page-enter" in transitions_js and "nife-page-leave" in transitions_js, "transitions js: fallback page classes missing")
+    expect("prefers-reduced-motion" in transitions_js and "hasAttribute(\"download\")" in transitions_js, "transitions js: reduced-motion or download link guard missing")
+    expect("url.origin !== window.location.origin" in transitions_js, "transitions js: external link guard missing")
     check_language_cobalt_contrast(landing_css, pages_css)
     check_marketing_token_contrast(landing_css, pages_css)
     expect("prefers-reduced-motion" in landing_css and "prefers-reduced-motion" in landing_js, "marketing: reduced-motion guard missing")
@@ -2873,9 +2884,11 @@ def check_marketing_pages(scanned: dict[str, dict]) -> str:
         expect(all(current == "page" for _, current in header_parser.links if current is not None), f"{rel}: header aria-current value must be page")
         missing_current = [href for href, current in header_parser.links if current is None and href in expected_current]
         expect(not missing_current, f"{rel}: expected header links missing aria-current: {missing_current}")
-        expect("assets/js/syntax.js" in raw and "assets/js/landing.js" in raw, f"{rel}: missing local marketing JS")
+        expect("assets/js/syntax.js" in raw and "assets/js/landing.js" in raw and "assets/js/transitions.js" in raw, f"{rel}: missing local marketing JS")
+        expect("assets/js/transitions.js?v=" in raw, f"{rel}: versioned page transition script missing")
         expect("assets/js/theme.js" not in raw and "assets/js/docs.js" not in raw and "assets/js/site.js" not in raw, f"{rel}: marketing page must not depend on docs/theme JS")
-        expect("assets/css/landing.css" in raw and "assets/css/pages.css" in raw, f"{rel}: missing local marketing CSS")
+        expect("assets/css/landing.css" in raw and "assets/css/pages.css" in raw and "assets/css/transitions.css" in raw, f"{rel}: missing local marketing CSS")
+        expect("assets/css/transitions.css?v=" in raw, f"{rel}: versioned page transition stylesheet missing")
         expect("assets/fonts/familjen-grotesk/font.css" in raw and "assets/fonts/ibm-plex-mono/font.css" in raw, f"{rel}: local font CSS links missing")
         expect('rel="icon" href="assets/favicon.png"' in raw, f"{rel}: real-logo favicon PNG missing")
         expect("assets/favicon.svg" not in raw, f"{rel}: legacy SVG favicon still linked")
@@ -3986,6 +3999,7 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
     expect(".docs-menu-mark" in docs_css_rules and ".docs-menu-label" not in docs_css_rules, "docs css: icon-only toggle mark styling missing")
     expect(re.search(r"\.docs-header\s+\.docs-menu-toggle\s*\{[^{}]*justify-content:\s*center", docs_css_rules) is not None, "docs css: icon-only docs toggle must center the mark")
     expect(".docs-title-version" not in docs_css_rules and ".sidebar-version" not in docs_css_rules, "docs css: unused version menu rules remain")
+    expect(".docs-home-link" in docs_css_rules and re.search(r"\.docs-home-link\s*\{[^{}]*border-radius:\s*var\(--r-pill\)", docs_css_rules) is not None, "docs css: small pill Home button styles missing")
     expect("@keyframes docs-backdrop-in" in docs_css_rules and "body.nav-open .nav-backdrop" in docs_css_rules, "docs css: drawer backdrop opening animation missing")
     expect("cubic-bezier" in docs_css_rules and re.search(r"body\.nav-open\s+\.docs-sidebar\s+\.sidebar-group:nth-child\(7\)\s*\{[^{}]*transition-delay", docs_css_rules) is not None, "docs css: eased drawer slide/staggered sidebar reveal missing")
     prose_img_rule = re.search(r"\.prose\s+img\s*\{([^{}]*)\}", docs_css_rules)
@@ -4246,8 +4260,15 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
         expect("class=\"eyebrow" not in raw and "class=\"source-badge" not in raw, f"{rel}: legacy eyebrow or source badge remains")
         for legacy in ("class=\"badge", "class=\"doc-stats", "class=\"doc-stat", "class=\"doc-card", "class=\"catalog-chip", "class=\"catalog-chips", "class=\"module-grid", "class=\"module-card", "i-sun", "i-moon", "theme-icon-sun", "theme-icon-moon"):
             expect(legacy not in raw, f"{rel}: legacy docs markup remains: {legacy}")
-        expect("assets/js/syntax.js" in raw and "assets/js/site.js" in raw and "assets/js/docs.js" in raw, f"{rel}: missing local JS")
-        expect("assets/css/base.css" in raw and "assets/css/docs.css" in raw, f"{rel}: missing local CSS")
+        expect("assets/js/syntax.js" in raw and "assets/js/site.js" in raw and "assets/js/docs.js" in raw and "assets/js/transitions.js" in raw, f"{rel}: missing local JS")
+        expect("assets/js/transitions.js?v=" in raw, f"{rel}: versioned page transition script missing")
+        expect("assets/css/base.css" in raw and "assets/css/docs.css" in raw and "assets/css/transitions.css" in raw, f"{rel}: missing local CSS")
+        expect("assets/css/transitions.css?v=" in raw, f"{rel}: versioned page transition stylesheet missing")
+        expect("assets/css/docs.css?v=" in raw and "assets/css/base.css?v=" in raw, f"{rel}: versioned docs stylesheets missing")
+        home_link_tag = re.search(r'<a class="docs-home-link" href="([^"]+)" aria-label="Back to Nife home"[^>]*>[\s\S]*?</a>', raw)
+        expect(home_link_tag is not None and home_link_tag.group(1) == f"{depth_prefix}index.html", f"{rel}: docs header must include a small Home link back to the Nife home page")
+        if home_link_tag is not None:
+            expect('#i-arrow-left' in home_link_tag.group(0) and ">Home<" in home_link_tag.group(0), f"{rel}: docs Home link must show arrow-left icon and Home label")
         expect("assets/fonts/familjen-grotesk/font.css" in raw and "assets/fonts/ibm-plex-mono/font.css" in raw, f"{rel}: missing local font CSS links")
         expect("{}" not in raw and "{{" not in raw, f"{rel}: unresolved template placeholder")
         expect(not re.search(r"\bTODO\b|\bTBD\b|Lorem ipsum", raw), f"{rel}: placeholder marker found")
@@ -5540,8 +5561,8 @@ def check_workflow_and_repo() -> None:
         "templates/landing.html", "templates/site_shell.html", "templates/docs_page.html", "templates/icons.html",
         "templates/pages/language.html", "templates/pages/libraries.html", "templates/pages/performance.html",
         "templates/pages/examples.html", "templates/pages/download.html", "templates/pages/manager.html",
-        "static/css/base.css", "static/css/landing.css", "static/css/pages.css", "static/css/docs.css",
-        "static/js/landing.js", "static/js/syntax.js", "static/js/site.js", "static/js/docs.js",
+        "static/css/base.css", "static/css/landing.css", "static/css/pages.css", "static/css/docs.css", "static/css/transitions.css",
+        "static/js/landing.js", "static/js/syntax.js", "static/js/site.js", "static/js/docs.js", "static/js/transitions.js",
         "static/favicon.png", "static/img/nife-logo-dark.png", "static/img/nife-logo-light.png",
         "static/img/manager/manager-dark.png", "static/img/manager/manager-light.png",
         "static/fonts/familjen-grotesk/font.css", "static/fonts/familjen-grotesk/latin.woff2",
@@ -5574,8 +5595,9 @@ def check_workflow_and_repo() -> None:
         docs_text = docs_template.read_text(encoding="utf-8")
         expect("data-theme=" not in docs_text and "data-theme-toggle" not in docs_text, "repo: docs template must be fixed dark without theme toggle")
         expect("assets/js/theme.js" not in docs_text, "repo: docs template must not load removed theme.js")
-        for token in ("{{TITLE}}", "{{DESCRIPTION}}", "{{VERSION}}", "{{ROOT}}", "{{PAGE_ID}}", "{{ICONS}}", "{{SIDEBAR}}", "{{BREADCRUMB_CURRENT_ATTR}}", "{{BREADCRUMB_GROUP}}", "{{MOBILE_TOC}}", "{{BODY}}", "{{PREV_NEXT}}", "{{TOC}}", "{{GITHUB}}"):
+        for token in ("{{TITLE}}", "{{DESCRIPTION}}", "{{VERSION}}", "{{ASSET_VERSION}}", "{{ROOT}}", "{{PAGE_ID}}", "{{ICONS}}", "{{SIDEBAR}}", "{{BREADCRUMB_CURRENT_ATTR}}", "{{BREADCRUMB_GROUP}}", "{{MOBILE_TOC}}", "{{BODY}}", "{{PREV_NEXT}}", "{{TOC}}", "{{GITHUB}}"):
             expect(token in docs_text, f"repo: docs template placeholder missing: {token}")
+        expect("{{ASSET_VERSION}}" in docs_text and "assets/js/transitions.js" in docs_text and "assets/css/transitions.css" in docs_text, "repo: docs template must load versioned page transitions")
     expect(getattr(site_build, "INSTALL_MANAGER_VERSION", "") == MANAGER_VERSION, f"repo: build.py INSTALL_MANAGER_VERSION must be {MANAGER_VERSION}")
     expect(not (ROOT / "static" / "js" / "theme.js").exists(), "repo: removed static/js/theme.js still exists")
     workflow_path = ROOT / ".github" / "workflows" / "pages.yml"
