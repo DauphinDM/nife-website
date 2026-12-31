@@ -3689,6 +3689,67 @@ def _check_sidebar_reveal_self_tests(js: str) -> None:
         )
 
 
+def _toc_link_click_context(js: str) -> tuple[str, str]:
+    if not js:
+        return "", ""
+    for loop in re.finditer(r"tocLinks\.forEach\(\s*function\s*\(\s*(\w+)\s*\)\s*\{", js):
+        loop_body = _js_brace_body(js, loop.end() - 1)
+        candidate = re.search(
+            rf"{re.escape(loop.group(1))}\.addEventListener\(\s*[\"']click[\"']\s*,\s*function\s*\(\s*(\w+)\s*\)\s*\{{",
+            loop_body,
+        )
+        if candidate is not None:
+            return loop.group(1), _js_brace_body(loop_body, candidate.end() - 1)
+    return "", ""
+
+
+def _mobile_toc_close_contract_problems(js: str) -> list[str]:
+    problems: list[str] = []
+    if not js:
+        return ["docs.js is missing"]
+    link_var, callback = _toc_link_click_context(js)
+    if not callback:
+        return ["TOC link click handler missing"]
+    guard = re.search(r"if\s*\([^)]*defaultPrevented[^)]*\)\s*\{\s*return\s*;\s*\}", callback)
+    if guard is None:
+        problems.append("TOC link click handler must ignore modified and non-primary clicks before closing the mobile TOC")
+        after_guard = callback
+    else:
+        after_guard = callback[guard.end():]
+    close_var = re.search(
+        rf"(\w+)\s*=\s*{re.escape(link_var)}\.closest\(\s*[\"'](?:details)?\.toc-mobile[\"']\s*\)\s*;",
+        after_guard,
+    )
+    if close_var is None:
+        problems.append("mobile TOC clicks must close the containing .toc-mobile details")
+    elif re.search(rf"\b{re.escape(close_var.group(1))}\.open\s*=\s*false\s*;", after_guard[close_var.end():]) is None:
+        problems.append("mobile TOC clicks must set the containing details open to false")
+    return problems
+
+
+def _check_mobile_toc_close_self_tests(js: str) -> None:
+    problems = _mobile_toc_close_contract_problems(js)
+    expect(not problems, "mobile TOC close self-test: committed docs.js must satisfy close contract: " + "; ".join(problems))
+    _link_var, callback = _toc_link_click_context(js)
+    close_assignment = re.search(r"\w+\.open\s*=\s*false\s*;", callback)
+    expect(close_assignment is not None, "mobile TOC close self-test: link click close assignment must be present to mutate")
+    if close_assignment is not None:
+        mutated_callback = callback[:close_assignment.start()] + callback[close_assignment.end():]
+        mutated = js.replace(callback, mutated_callback, 1)
+        expect(mutated != js, "mobile TOC close self-test: removing close assignment mutation must apply")
+        mutated_problems = _mobile_toc_close_contract_problems(mutated)
+        expect(
+            any(
+                phrase in problem
+                for problem in mutated_problems
+                for phrase in ("must set the containing details open to false", "must close the containing .toc-mobile details")
+            ),
+            "mobile TOC close self-test: removing close assignment must fail close contract (got: "
+            + ("; ".join(mutated_problems) or "none")
+            + ")",
+        )
+
+
 def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
     docs_css_path = SITE / "assets" / "css" / "docs.css"
     docs_css = docs_css_path.read_text(encoding="utf-8") if docs_css_path.is_file() else ""
@@ -3804,6 +3865,9 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
     sync_hash_body = js_function_body(docs_js, "syncHashTarget")
     click_handler = re.search(r"tocLinks\.forEach\(\s*function\s*\(link\)\s*\{\s*link\.addEventListener\(\s*\"click\"[\s\S]*?function\s+syncHashTarget", docs_js)
     expect(click_handler is not None and re.search(r"hasLayout\(\s*tocTargetById\(\s*id\s*\)\s*\)[\s\S]*?applyActive\(\s*id\s*\)", click_handler.group(0)) is not None, "docs js: TOC clicks must require target layout before applyActive")
+    mobile_toc_problems = _mobile_toc_close_contract_problems(docs_js)
+    expect(not mobile_toc_problems, "docs js: mobile TOC close contract failed: " + "; ".join(mobile_toc_problems))
+    _check_mobile_toc_close_self_tests(docs_js)
     expect(re.search(r"hasLayout\(\s*tocTargetById\(\s*id\s*\)\s*\)[\s\S]*?applyActive\(\s*id\s*\)", sync_hash_body) is not None, "docs js: hash sync must require target layout before applyActive")
     land_hash_body = js_function_body(docs_js, "landInitialHashTarget")
     reland_hash_body = js_function_body(docs_js, "relandInitialHashTarget")

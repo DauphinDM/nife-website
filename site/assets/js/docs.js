@@ -515,6 +515,10 @@
       var id = linkTargetId(link);
       if (seenIds[id] && hasLayout(tocTargetById(id))) {
         applyActive(id);
+        var details = link.closest(".toc-mobile");
+        if (details) {
+          details.open = false;
+        }
       }
     });
   });
