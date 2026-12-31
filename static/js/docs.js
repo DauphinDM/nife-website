@@ -1233,6 +1233,76 @@
       );
     }
 
+    var searchTabFocusableSelector = 'a[href], area[href], button, input, select, textarea, iframe, object, embed, summary, [contenteditable], [tabindex]';
+
+    function searchFocusableControls() {
+      var nodes = dialog.querySelectorAll(searchTabFocusableSelector);
+      var controls = [];
+      for (var i = 0; i < nodes.length; i += 1) {
+        var node = nodes[i];
+        if (node.disabled || (typeof node.matches === "function" && node.matches(":disabled"))) {
+          continue;
+        }
+        if (node.tabIndex < 0 || node.getClientRects().length === 0) {
+          continue;
+        }
+        var visibility = window.getComputedStyle(node).visibility;
+        if (visibility === "hidden" || visibility === "collapse") {
+          continue;
+        }
+        if (typeof node.closest === "function" && node.closest("[inert]")) {
+          continue;
+        }
+        controls.push(node);
+      }
+      return controls;
+    }
+
+    function focusSearchControl(element) {
+      try {
+        element.focus({ preventScroll: true });
+      } catch (error) {
+        element.focus();
+      }
+    }
+
+    function handleSearchTabKeydown(event) {
+      if (!dialog.hasAttribute("open") || event.defaultPrevented) {
+        return;
+      }
+      if (
+        event.key !== "Tab"
+        || event.altKey
+        || event.ctrlKey
+        || event.metaKey
+        || event.isComposing
+        || event.keyCode === 229
+      ) {
+        return;
+      }
+      var controls = searchFocusableControls();
+      if (!controls.length) {
+        event.preventDefault();
+        if (!dialog.hasAttribute("tabindex")) {
+          dialog.setAttribute("tabindex", "-1");
+        }
+        focusSearchControl(dialog);
+        return;
+      }
+      var current = controls.indexOf(document.activeElement);
+      if (event.shiftKey) {
+        if (current <= 0) {
+          event.preventDefault();
+          focusSearchControl(controls[controls.length - 1]);
+        }
+        return;
+      }
+      if (current === -1 || current === controls.length - 1) {
+        event.preventDefault();
+        focusSearchControl(controls[0]);
+      }
+    }
+
     function closeOpenDrawer() {
       if (!document.body.classList.contains("nav-open")) {
         return;
@@ -1326,6 +1396,8 @@
     if (searchClose) {
       searchClose.addEventListener("click", closeSearch);
     }
+    dialog.addEventListener("keydown", handleSearchTabKeydown);
+    document.addEventListener("keydown", handleSearchTabKeydown);
     dialog.addEventListener("click", function (event) {
       if (event.target === dialog) {
         closeSearch();

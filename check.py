@@ -4654,6 +4654,128 @@ def _check_search_scroll_lock_self_tests(js: str, css: str) -> None:
         )
 
 
+def _search_tab_trap_contract_problems(js: str) -> list[str]:
+    problems: list[str] = []
+    if not js:
+        return ["docs.js is missing"]
+    selector_match = re.search(r"var\s+searchTabFocusableSelector\s*=\s*['\"]([^'\"]+)['\"]", js)
+    controls_fn = js_function_body(js, "searchFocusableControls")
+    if not controls_fn:
+        problems.append("searchFocusableControls function missing")
+    else:
+        if selector_match is None:
+            problems.append("searchFocusableControls must define a focusable selector")
+        else:
+            selector = selector_match.group(1)
+            for token in ("a[href]", "button", "input", "select", "textarea", "[tabindex]"):
+                if token not in selector:
+                    problems.append(f"searchFocusableControls selector must include {token}")
+        if re.search(r"dialog\.querySelectorAll\s*\(\s*searchTabFocusableSelector\s*\)", controls_fn) is None:
+            problems.append("searchFocusableControls must query the live dialog")
+        if re.search(r'matches\(\s*":disabled"\s*\)', controls_fn) is None:
+            problems.append("searchFocusableControls must skip disabled controls")
+        if "getClientRects" not in controls_fn:
+            problems.append("searchFocusableControls must skip unrendered controls")
+        if "visibility" not in controls_fn or "hidden" not in controls_fn:
+            problems.append("searchFocusableControls must skip hidden controls")
+        if re.search(r"tabIndex\s*<\s*0", controls_fn) is None:
+            problems.append("searchFocusableControls must skip negative tabindex controls")
+        if re.search(r'closest\(\s*"\[inert\]"\s*\)', controls_fn) is None:
+            problems.append("searchFocusableControls must skip inert controls")
+    handler = js_function_body(js, "handleSearchTabKeydown")
+    if not handler:
+        problems.append("handleSearchTabKeydown function missing")
+    else:
+        if re.search(r'!\s*dialog\.hasAttribute\(\s*"open"\s*\)', handler) is None:
+            problems.append("handleSearchTabKeydown must ignore a closed dialog")
+        if re.search(r'event\.key\s*!==\s*"Tab"', handler) is None:
+            problems.append("handleSearchTabKeydown must only intercept Tab")
+        for token in ("altKey", "ctrlKey", "metaKey", "isComposing"):
+            if token not in handler:
+                problems.append(f"handleSearchTabKeydown must ignore modified/IME keys ({token})")
+        if re.search(r"keyCode\s*===\s*229", handler) is None:
+            problems.append("handleSearchTabKeydown must ignore IME composition keyCode 229")
+        if "defaultPrevented" not in handler:
+            problems.append("handleSearchTabKeydown must respect already-handled keydown events")
+        if re.search(r"var\s+controls\s*=\s*searchFocusableControls\s*\(\s*\)", handler) is None:
+            problems.append("handleSearchTabKeydown must compute visible controls on each keydown")
+        if (
+            re.search(r"!\s*controls\.length", handler) is None
+            or re.search(r"focusSearchControl\s*\(\s*dialog\s*\)", handler) is None
+            or re.search(r'setAttribute\(\s*"tabindex"\s*,\s*"-1"\s*\)', handler) is None
+        ):
+            problems.append("handleSearchTabKeydown must fall back to focusing the dialog when no controls are visible")
+        if (
+            "event.shiftKey" not in handler
+            or re.search(r"if\s*\(\s*current\s*<=\s*0\s*\)", handler) is None
+            or "controls[controls.length - 1]" not in handler
+        ):
+            problems.append("handleSearchTabKeydown must wrap Shift+Tab from the first control to the last")
+        if (
+            re.search(r"current\s*===\s*-1\s*\|\|\s*current\s*===\s*controls\.length\s*-\s*1", handler) is None
+            or "controls[0]" not in handler
+        ):
+            problems.append("handleSearchTabKeydown must wrap Tab from the last or out-of-scope focus to the first")
+        if "event.preventDefault()" not in handler:
+            problems.append("handleSearchTabKeydown must intercept wrapping Tab presses")
+    if re.search(r'dialog\.addEventListener\(\s*"keydown"\s*,\s*handleSearchTabKeydown\s*\)', js) is None:
+        problems.append("dialog keydown listener must use handleSearchTabKeydown")
+    if re.search(r'document\.addEventListener\(\s*"keydown"\s*,\s*handleSearchTabKeydown\s*\)', js) is None:
+        problems.append("document keydown fallback must use handleSearchTabKeydown")
+    return problems
+
+
+def _check_search_tab_trap_self_tests(js: str) -> None:
+    problems = _search_tab_trap_contract_problems(js)
+    expect(not problems, "search self-test: committed docs.js must satisfy dialog Tab trap contract: " + "; ".join(problems))
+    mutations = [
+        (
+            "removed dialog Tab listener",
+            js.replace('    dialog.addEventListener("keydown", handleSearchTabKeydown);\n', "", 1),
+            "dialog keydown listener",
+        ),
+        (
+            "removed document Tab fallback",
+            js.replace('    document.addEventListener("keydown", handleSearchTabKeydown);\n', "", 1),
+            "document keydown fallback",
+        ),
+        (
+            "cached controls",
+            js.replace("var controls = searchFocusableControls();", "var controls = [];", 1),
+            "compute visible controls on each keydown",
+        ),
+        (
+            "missing forward wrap",
+            js.replace("if (current === -1 || current === controls.length - 1) {", "if (current === -1) {", 1),
+            "wrap Tab from the last",
+        ),
+        (
+            "missing reverse wrap",
+            js.replace("if (current <= 0) {", "if (current <= -1) {", 1),
+            "wrap Shift+Tab from the first",
+        ),
+        (
+            "missing no-controls fallback",
+            js.replace('dialog.setAttribute("tabindex", "-1");', "// removed fallback tabindex", 1),
+            "fall back to focusing the dialog",
+        ),
+        (
+            "missing IME guard",
+            js.replace("        || event.isComposing\n", "", 1),
+            "isComposing",
+        ),
+    ]
+    for label, mutated, expected in mutations:
+        expect(mutated != js, f"search self-test: {label} mutation must apply")
+        if mutated == js:
+            continue
+        mutated_problems = _search_tab_trap_contract_problems(mutated)
+        expect(
+            any(expected in problem for problem in mutated_problems),
+            f"search self-test: {label} mutation must fail dialog Tab trap contract (got: {'; '.join(mutated_problems) or 'none'})",
+        )
+
+
 def check_search_index(scanned: dict[str, dict]) -> None:
     index_path = SITE / "assets" / "search-index.json"
     expect(index_path.is_file(), "search: assets/search-index.json missing")
@@ -4721,6 +4843,9 @@ def check_search_index(scanned: dict[str, dict]) -> None:
     scroll_lock_problems = _search_scroll_lock_contract_problems(js, scroll_lock_css)
     expect(not scroll_lock_problems, "search: scroll lock contract failed: " + "; ".join(scroll_lock_problems))
     _check_search_scroll_lock_self_tests(js, scroll_lock_css)
+    tab_trap_problems = _search_tab_trap_contract_problems(js)
+    expect(not tab_trap_problems, "search: dialog Tab trap contract failed: " + "; ".join(tab_trap_problems))
+    _check_search_tab_trap_self_tests(js)
 
 
 def check_source_sections(nife_dir: Path, landing_version: str) -> None:
