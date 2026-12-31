@@ -266,19 +266,19 @@ body.search-open .site-header {
 
 .docs-page .nav-backdrop {
   z-index: 108;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s var(--ease-out);
 }
 
 body.nav-open .nav-backdrop {
-  animation: docs-backdrop-in 0.34s var(--ease-out) both;
+  opacity: 1;
+  pointer-events: auto;
 }
 
-@keyframes docs-backdrop-in {
-  from {
+@starting-style {
+  body.nav-open .nav-backdrop {
     opacity: 0;
-  }
-
-  to {
-    opacity: 1;
   }
 }
 
@@ -1840,44 +1840,57 @@ body.nav-open .nav-backdrop {
   color: var(--ink);
   color-scheme: light;
   box-shadow: var(--shadow-dialog);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-22px) scale(0.96);
+  transform-origin: top center;
+  transition:
+    opacity 0.18s var(--ease-out),
+    transform 0.24s cubic-bezier(0.4, 0, 0.2, 1),
+    overlay 0.24s allow-discrete,
+    display 0.24s allow-discrete;
 }
 
 .search-dialog::backdrop {
   background: rgba(8, 8, 12, 0.78);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
+  opacity: 0;
+  transition:
+    opacity 0.22s var(--ease-out),
+    overlay 0.24s allow-discrete,
+    display 0.24s allow-discrete;
 }
 
 .search-dialog[open] {
   display: flex;
   flex-direction: column;
-  transform-origin: top center;
-  animation: search-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 0.2s var(--ease-out),
+    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    overlay 0.34s allow-discrete,
+    display 0.34s allow-discrete;
 }
 
 .search-dialog[open]::backdrop {
-  animation: search-backdrop-in 0.26s var(--ease-out) both;
+  opacity: 1;
+  transition:
+    opacity 0.26s var(--ease-out),
+    overlay 0.28s allow-discrete,
+    display 0.28s allow-discrete;
 }
 
-@keyframes search-in {
-  from {
+@starting-style {
+  .search-dialog[open] {
     opacity: 0;
     transform: translateY(-22px) scale(0.96);
   }
 
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes search-backdrop-in {
-  from {
+  .search-dialog[open]::backdrop {
     opacity: 0;
-  }
-
-  to {
-    opacity: 1;
   }
 }
 
@@ -2584,7 +2597,10 @@ body.nav-open .nav-backdrop {
   .sidebar-group a,
   .prose a.doc-index-row,
   .prose .doc-index-more .icon,
-  .copy-btn {
+  .copy-btn,
+  .search-dialog,
+  .search-dialog::backdrop,
+  .docs-page .nav-backdrop {
     transition: none !important;
   }
 

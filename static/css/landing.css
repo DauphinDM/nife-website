@@ -583,24 +583,24 @@ body.nav-open .nav-icon-close {
   background: rgba(8, 8, 12, 0.62);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s var(--ease-out);
 }
 
 .nav-backdrop[hidden] {
   display: none;
 }
 
-@keyframes site-backdrop-in {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
+body.nav-open .nav-backdrop {
+  opacity: 1;
+  pointer-events: auto;
 }
 
-body.nav-open .nav-backdrop {
-  animation: site-backdrop-in 0.28s var(--ease-out) both;
+@starting-style {
+  body.nav-open .nav-backdrop {
+    opacity: 0;
+  }
 }
 
 .hero {
@@ -2531,22 +2531,26 @@ body.nav-open .nav-backdrop {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
+    clip-path: inset(0 0 100% 0 round 22px);
     transform: translateY(-12px) scale(0.98);
     transform-origin: top center;
     transition:
-      opacity 0.18s var(--ease-out),
-      transform 0.24s var(--ease-out),
-      visibility 0s linear 0.24s;
+      opacity 0.16s var(--ease-out),
+      transform 0.22s var(--ease-out),
+      clip-path 0.26s cubic-bezier(0.4, 0, 0.2, 1),
+      visibility 0s linear 0.26s;
   }
 
   body.nav-open .site-nav {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
+    clip-path: inset(0 0 0 0 round 22px);
     transform: translateY(0) scale(1);
     transition:
-      opacity 0.22s var(--ease-out),
-      transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.18s var(--ease-out),
+      transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      clip-path 0.34s cubic-bezier(0.22, 1, 0.36, 1),
       visibility 0s linear 0s;
   }
 
@@ -3067,6 +3071,7 @@ body.nav-open .nav-backdrop {
     animation: none !important;
     transform: none !important;
     transition: none !important;
+    clip-path: none !important;
   }
 
   .btn,

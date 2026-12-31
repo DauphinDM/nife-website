@@ -10,7 +10,7 @@
   }
 
   var ENTER_MS = 320;
-  var LEAVE_MS = 170;
+  var LEAVE_MS = 200;
   var leaveTimer = 0;
   var enterTimer = 0;
   var leaving = false;

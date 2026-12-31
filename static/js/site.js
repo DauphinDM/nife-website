@@ -11,6 +11,8 @@
   var navDrawer = navToggle ? document.getElementById(navToggle.getAttribute("aria-controls") || "") : null;
   var isDocsNav = body.classList.contains("docs-page");
   var navFocusableSelector = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  var reduceMotionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  var navBackdropHideTimer = 0;
   var lastNavTrigger = null;
   var navOpenGeneration = 0;
   var navDrawerTabindexAdded = false;
@@ -30,6 +32,33 @@
       scope.push(navToggle);
     }
     return scope.concat(visibleFocusable(navDrawer));
+  }
+
+  function setNavBackdropsVisible(visible) {
+    if (navBackdropHideTimer) {
+      window.clearTimeout(navBackdropHideTimer);
+      navBackdropHideTimer = 0;
+    }
+    if (visible) {
+      navBackdrops.forEach(function (backdrop) {
+        backdrop.hidden = false;
+      });
+      return;
+    }
+    if (reduceMotionQuery && reduceMotionQuery.matches) {
+      navBackdrops.forEach(function (backdrop) {
+        backdrop.hidden = true;
+      });
+      return;
+    }
+    navBackdropHideTimer = window.setTimeout(function () {
+      navBackdropHideTimer = 0;
+      if (!body.classList.contains("nav-open")) {
+        navBackdrops.forEach(function (backdrop) {
+          backdrop.hidden = true;
+        });
+      }
+    }, 340);
   }
 
   function initialNavFocus() {
@@ -170,9 +199,7 @@
         button.setAttribute("aria-label", label);
       }
     });
-    navBackdrops.forEach(function (backdrop) {
-      backdrop.hidden = !open;
-    });
+    setNavBackdropsVisible(open);
     if (open) {
       scheduleInitialNavFocus();
     } else if (restoreFocus !== false) {

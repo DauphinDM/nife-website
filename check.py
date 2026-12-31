@@ -2832,26 +2832,60 @@ def check_marketing_pages(scanned: dict[str, dict]) -> str:
     transitions_css = (SITE / "assets" / "css" / "transitions.css").read_text(encoding="utf-8") if (SITE / "assets" / "css" / "transitions.css").is_file() else ""
     transitions_js = (SITE / "assets" / "js" / "transitions.js").read_text(encoding="utf-8") if (SITE / "assets" / "js" / "transitions.js").is_file() else ""
     expect("assets/css/transitions.css" in combined_raw and "assets/js/transitions.js" in combined_raw, "marketing: shared page transition assets missing from pages")
+    docs_css_for_anim = (SITE / "assets" / "css" / "docs.css").read_text(encoding="utf-8") if (SITE / "assets" / "css" / "docs.css").is_file() else ""
     expect(
         re.search(r"body\.nav-open\s+\.site-nav\s*\{[^{}]*opacity:\s*1", landing_css) is not None
         and re.search(r"body\.nav-open\s+\.site-nav\s*\{[^{}]*transform:\s*translateY\(0\)\s+scale\(1\)", landing_css) is not None
         and re.search(r"\.site-nav\s*\{[^{}]*transform:\s*translateY\(-12px\)\s+scale\(0\.98\)", landing_css) is not None,
         "marketing css: mobile menu drop-down animation missing",
     )
-    expect("@keyframes site-backdrop-in" in landing_css and "body.nav-open .nav-backdrop" in landing_css, "marketing css: menu backdrop fade animation missing")
     expect(
-        re.search(r"@keyframes\s+search-in\s*\{[^{}]*from\s*\{[^{}]*translateY\(-22px\)\s+scale\(0\.96\)", docs_css_for_anim := ((SITE / "assets" / "css" / "docs.css").read_text(encoding="utf-8") if (SITE / "assets" / "css" / "docs.css").is_file() else "")) is not None,
-        "docs css: search dialog drop-down animation missing",
+        re.search(r"\.site-nav\s*\{[^{}]*clip-path:\s*inset\(0 0 100% 0 round 22px\)", landing_css) is not None
+        and re.search(r"body\.nav-open\s+\.site-nav\s*\{[^{}]*clip-path:\s*inset\(0 0 0 0 round 22px\)", landing_css) is not None
+        and re.search(r"\.site-nav\s*\{[^{}]*transition:[^{}]*clip-path", landing_css) is not None,
+        "marketing css: menu surface wipe/open-close animation missing",
     )
-    expect("search-backdrop-in" in docs_css_for_anim and ".search-dialog[open]::backdrop" in docs_css_for_anim, "docs css: search backdrop fade animation missing")
+    expect(
+        re.search(r"body\.nav-open\s+\.nav-backdrop\s*\{[^{}]*opacity:\s*1", landing_css) is not None
+        and re.search(r"@starting-style\s*\{[^{}]*body\.nav-open\s+\.nav-backdrop\s*\{[^{}]*opacity:\s*0", landing_css) is not None,
+        "marketing css: menu backdrop fade open/close animation missing",
+    )
+    expect(
+        re.search(r"\.nav-backdrop\s*\{[^{}]*opacity:\s*0", landing_css) is not None
+        and re.search(r"\.nav-backdrop\s*\{[^{}]*transition:\s*opacity", landing_css) is not None,
+        "marketing css: menu backdrop close fade missing",
+    )
+    landing_js_anim = (SITE / "assets" / "js" / "landing.js").read_text(encoding="utf-8") if (SITE / "assets" / "js" / "landing.js").is_file() else ""
+    expect("backdropHideTimer" in landing_js_anim and "prefers-reduced-motion" in landing_js_anim, "marketing js: delayed menu backdrop hide/reduced-motion guard missing")
+    expect(
+        re.search(r"\.search-dialog\s*\{[^{}]*transform:\s*translateY\(-22px\)\s+scale\(0\.96\)", docs_css_for_anim) is not None
+        and re.search(r"@starting-style\s*\{[\s\S]*?\.search-dialog\[open\]\s*\{[^{}]*transform:\s*translateY\(-22px\)\s+scale\(0\.96\)", docs_css_for_anim) is not None
+        and re.search(r"\.search-dialog\[open\]\s*\{[^{}]*transform:\s*translateY\(0\)\s+scale\(1\)", docs_css_for_anim) is not None,
+        "docs css: search dialog drop-down open/close animation missing",
+    )
+    expect(
+        "allow-discrete" in docs_css_for_anim
+        and re.search(r"\.search-dialog\s*\{[^{}]*transition:[^{}]*opacity", docs_css_for_anim) is not None
+        and re.search(r"\.search-dialog::backdrop\s*\{[^{}]*transition:[^{}]*opacity", docs_css_for_anim) is not None,
+        "docs css: search dialog/backdrop close transition missing",
+    )
+    docs_js_anim = (SITE / "assets" / "js" / "site.js").read_text(encoding="utf-8") if (SITE / "assets" / "js" / "site.js").is_file() else ""
+    expect("navBackdropHideTimer" in docs_js_anim and "prefers-reduced-motion" in docs_js_anim, "docs js: delayed drawer backdrop hide/reduced-motion guard missing")
     expect("@view-transition" in transitions_css and "navigation: auto" in transitions_css, "transitions css: cross-document view transition rule missing")
     expect("::view-transition-old(root)" in transitions_css and "::view-transition-new(root)" in transitions_css, "transitions css: root view transition selectors missing")
+    expect(
+        re.search(r"::view-transition-old\(root\)\s*\{[^{}]*animation-name:\s*nife-page-out[^{}]*animation-duration:\s*200ms", transitions_css) is not None
+        and re.search(r"::view-transition-new\(root\)\s*\{[^{}]*animation-name:\s*nife-page-in[^{}]*animation-delay:\s*160ms", transitions_css) is not None,
+        "transitions css: page unload must finish before the delayed load entrance",
+    )
+    expect(re.search(r"::view-transition\s*\{[^{}]*background:", transitions_css) is not None, "transitions css: page transition unload backdrop missing")
     expect("nife-fallback-in" in transitions_css and "nife-fallback-out" in transitions_css, "transitions css: fallback page animation missing")
+    expect("nife-fallback-out 200ms" in transitions_css and "LEAVE_MS = 200" in transitions_js, "transitions css/js: fallback unload animation duration mismatch")
     expect("prefers-reduced-motion" in transitions_css and "animation: none !important" in transitions_css, "transitions css: reduced-motion override missing")
     landing_reduce = landing_css[landing_css.rfind("@media (prefers-reduced-motion: reduce)"):]
-    expect(".site-nav" in landing_reduce and "transition: none !important" in landing_reduce, "marketing css: reduced-motion menu drop-down override missing")
+    expect(".site-nav" in landing_reduce and "transition: none !important" in landing_reduce and "clip-path: none !important" in landing_reduce, "marketing css: reduced-motion menu drop-down override missing")
     docs_reduce = docs_css_for_anim[docs_css_for_anim.rfind("@media (prefers-reduced-motion: reduce)"):]
-    expect(".search-dialog[open]::backdrop" in docs_reduce and "animation: none !important" in docs_reduce, "docs css: reduced-motion search backdrop override missing")
+    expect(".search-dialog[open]::backdrop" in docs_reduce and "animation: none !important" in docs_reduce and ".search-dialog::backdrop" in docs_reduce and "transition: none !important" in docs_reduce, "docs css: reduced-motion search backdrop override missing")
     expect("onpagereveal" in transitions_js and "startViewTransition" in transitions_js, "transitions js: native cross-document support detection missing")
     expect("nife-page-enter" in transitions_js and "nife-page-leave" in transitions_js, "transitions js: fallback page classes missing")
     expect("prefers-reduced-motion" in transitions_js and "hasAttribute(\"download\")" in transitions_js, "transitions js: reduced-motion or download link guard missing")
@@ -3124,7 +3158,7 @@ def _docs_disabled_catalog_link_contrasts(docs_css: str, base_css: str) -> dict[
 def _docs_search_contrast_targets() -> dict[str, _CssElement]:
     html = _css_element("html", states=("root",))
     body = _css_element("body", ("docs-page",), parent=html)
-    dialog = _css_element("dialog", ("search-dialog",), element_id="search-dialog", parent=body)
+    dialog = _css_element("dialog", ("search-dialog",), element_id="search-dialog", parent=body, attributes=(("open", ""),))
     box = _css_element("div", ("search-box",), parent=dialog)
     form = _css_element("form", ("search-form",), parent=box)
     search_input = _css_element("input", parent=form, states=("focus", "focus-visible"))
@@ -4026,7 +4060,11 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
             and re.search(r"height:\s*40px", home_link_decls) is not None,
             "docs css: home button must be a centered circular glyph",
         )
-    expect("@keyframes docs-backdrop-in" in docs_css_rules and "body.nav-open .nav-backdrop" in docs_css_rules, "docs css: drawer backdrop opening animation missing")
+    expect(
+        re.search(r"body\.nav-open\s+\.nav-backdrop\s*\{[^{}]*opacity:\s*1", docs_css_rules) is not None
+        and re.search(r"@starting-style\s*\{[^{}]*body\.nav-open\s+\.nav-backdrop\s*\{[^{}]*opacity:\s*0", docs_css_rules) is not None,
+        "docs css: drawer backdrop open/close animation missing",
+    )
     expect("cubic-bezier" in docs_css_rules and re.search(r"body\.nav-open\s+\.docs-sidebar\s+\.sidebar-group:nth-child\(7\)\s*\{[^{}]*transition-delay", docs_css_rules) is not None, "docs css: eased drawer slide/staggered sidebar reveal missing")
     prose_img_rule = re.search(r"\.prose\s+img\s*\{([^{}]*)\}", docs_css_rules)
     prose_img_css = prose_img_rule.group(1) if prose_img_rule else ""

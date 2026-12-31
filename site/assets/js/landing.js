@@ -7,6 +7,8 @@
   var backdrop = document.querySelector("[data-nav-close]");
   var navInertNodes = Array.prototype.slice.call(document.querySelectorAll("[data-nav-inert]"));
   var navLabel = toggle ? toggle.querySelector("[data-nav-label]") : null;
+  var reduceMotionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  var backdropHideTimer = 0;
   var lastTrigger = null;
 
   function setInert(on) {
@@ -39,6 +41,30 @@
     return (toggle ? [toggle] : []).concat(focusableIn(drawer));
   }
 
+  function setBackdropVisible(visible) {
+    if (!backdrop) {
+      return;
+    }
+    if (backdropHideTimer) {
+      window.clearTimeout(backdropHideTimer);
+      backdropHideTimer = 0;
+    }
+    if (visible) {
+      backdrop.hidden = false;
+      return;
+    }
+    if (reduceMotionQuery && reduceMotionQuery.matches) {
+      backdrop.hidden = true;
+      return;
+    }
+    backdropHideTimer = window.setTimeout(function () {
+      backdropHideTimer = 0;
+      if (!body.classList.contains("nav-open")) {
+        backdrop.hidden = true;
+      }
+    }, 280);
+  }
+
   function setNav(open, restoreFocus) {
     if (!toggle || !drawer) {
       return;
@@ -54,9 +80,7 @@
       if (navLabel) {
         navLabel.textContent = "Close";
       }
-      if (backdrop) {
-        backdrop.hidden = false;
-      }
+      setBackdropVisible(true);
       setInert(true);
       window.setTimeout(function () {
         if (!body.classList.contains("nav-open")) {
@@ -78,9 +102,7 @@
       if (navLabel) {
         navLabel.textContent = "Menu";
       }
-      if (backdrop) {
-        backdrop.hidden = true;
-      }
+      setBackdropVisible(false);
       setInert(false);
       if (restoreFocus !== false) {
         var restoreTarget = lastTrigger && lastTrigger !== body ? lastTrigger : toggle;
