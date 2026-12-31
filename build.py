@@ -24,6 +24,7 @@ DEFAULT_NIFE_DIR = ROOT.parent / "nife"
 OUT_DIR = ROOT / "site"
 TEMPLATES_DIR = ROOT / "templates"
 STATIC_DIR = ROOT / "static"
+DOCS_CONTENT_DIR = ROOT / "content"
 SITE_NAME = "Nife"
 SITE_BASE_URL = "https://dauphindm.github.io/nife-website/"
 SITE_SITEMAP_URL = SITE_BASE_URL + "sitemap.xml"
@@ -50,12 +51,15 @@ PAGE_BY_ID: dict[str, dict] = {}
 PAGE_ORDER: list[str] = []
 
 NAV_GROUPS = [
-    ("Start here", ["home", "getting-started"]),
-    ("Language", ["language", "built-ins", "rules"]),
-    ("Reference", ["libraries", "catalog", "abi", "readme", "limits"]),
-    ("Guides", ["examples", "engine", "cli", "packaging", "packaging-linux", "packaging-windows", "release-guide", "performance"]),
-    ("Internals", ["compiler", "testing", "changelog", "neat", "shaders"]),
+    ("Overview", ["home"]),
+    ("1 · Getting started", ["getting-started", "cli"]),
+    ("2 · Language", ["language", "built-ins", "rules"]),
+    ("3 · Standard library", ["libraries", "catalog", "abi"]),
+    ("4 · Guides", ["examples", "neat", "engine", "packaging", "performance"]),
+    ("5 · Reference", ["limits", "changelog"]),
 ]
+
+PAGE_NUMBERS: dict[str, int] = {}
 
 GROUP_ORDER = ["core", "Math", "Geometry", "Text & paths", "Binary", "Collections", "containers", "Data formats", "Media", "Graphics"]
 GROUP_DISPLAY = {"core": "Core", "containers": "Containers"}
@@ -113,6 +117,13 @@ def read_nife(rel_path: str) -> str:
     path = NIFE_DIR / rel_path
     if not path.is_file():
         raise BuildError(f"missing Nife source file: {path}")
+    return read_text(path)
+
+
+def read_docs(rel_path: str) -> str:
+    path = DOCS_CONTENT_DIR / rel_path
+    if not path.is_file():
+        raise BuildError(f"missing website docs source file: {path}")
     return read_text(path)
 
 
@@ -1471,69 +1482,41 @@ def build_catalog_html(root: str) -> str:
         f'<p class="catalog-status" data-catalog-status aria-live="polite">Showing {total} of {total} modules in {len(groups)} groups.</p>\n'
         + "\n".join(sections) +
         '\n<div class="catalog-empty" data-catalog-empty>No modules match that filter. Try a module name, group, or a word from its description.</div>\n'
-        '<div class="catalog-sources">'
-        '<h2 id="catalog-source">Source and layout</h2>'
-        '<p>The catalog is generated from <code>lib/catalog.json</code>. Each entry links to its <code>lib/&lt;Name&gt;.nife</code> source in the Nife repository. Packaging uses the same catalog to build <code>lib-&lt;lowercase-name&gt;</code> components and include module dependencies.</p>'
-        "</div>"
     )
 
 
 def build_docs_home_html(root: str, total_modules: int, total_groups: int) -> str:
-    def row(title: str, desc: str, href: str, more: str) -> str:
+    def row(num: int, title: str, desc: str, href: str, more: str) -> str:
         return (
             f'<a class="doc-index-row" href="{esc_attr(href)}">'
-            f'<span class="doc-index-title">{esc(title)}</span>'
+            f'<span class="doc-index-title"><span class="doc-index-num">{num:02d}</span> {esc(title)}</span>'
             f'<span class="doc-index-desc">{esc(desc)}</span>'
             f'<span class="doc-index-more">{esc(more)} {icon("arrow-right")}</span>'
             "</a>"
         )
 
     start_rows = "\n".join([
-        row("Getting Started", "Install Nife from a release or build it from source, then compile your first program for Linux or Windows.", page_url(root, "docs/getting-started.html"), "Install & quick start"),
-        row("Language Guide", "Ownership, matching, values and aggregates, generics and constants, operators, imports, delegates, closures and C interop.", page_url(root, "docs/language/index.html"), "Read the guide"),
-        row("Built-ins & Standard Library", "Compiler built-ins and the complete library API: Stack, Option/Result, text, math, geometry, data formats, media, graphics, WebFrame, Neat, OpenGL and Vulkan.", page_url(root, "docs/reference/libraries.html"), "Library reference"),
-        row("Standard Library Catalog", f"Browse all {total_modules} modules in {total_groups} groups with descriptions, dependencies and using directives.", page_url(root, "docs/reference/catalog.html"), "Open catalog browser"),
+        row(1, "Getting Started", "Install Nife from a release or package manager, then compile and run your first program for Linux x64 or Windows x64.", page_url(root, "docs/getting-started.html"), "Install & quick start"),
+        row(2, "Command Line", "Build debug and release binaries, choose a target, discover installed libraries and read compiler diagnostics.", page_url(root, "docs/cli.html"), "nifec reference"),
+        row(3, "Language Guide", "Ownership, control flow, values and aggregates, generics and constants, operators, imports, closures and C interop.", page_url(root, "docs/language/index.html"), "Read the guide"),
+        row(4, "Built-ins", "Args, Str, Buffer, bit reinterpretation, Console and File operations with exact bounds and failure rules.", page_url(root, "docs/language/built-ins.html"), "Built-in reference"),
     ])
     deeper_rows = "\n".join([
-        row("Language Rules & Edge Cases", "The implementation-level rules for bindings, loops, constants, operators, closures, ownership, views, structs, enums, generics, interfaces and FFI.", page_url(root, "docs/language/rules.html"), "Read every rule"),
-        row("Compiler Built-ins", "Args, Str, Buffer, bit reinterpretation, Console and File calls with bounds, failure and exit-code semantics.", page_url(root, "docs/language/built-ins.html"), "Built-in reference"),
-        row("Examples", "Landscape rasterizer, SDL2 preview, OpenGL crystal, Vulkan scene, BMP utility, wc, codec, stats, terrain, tone and generics.", page_url(root, "docs/examples.html"), "Build the examples"),
-        row("Engine & Plugin ABI", "The .NET 10 C# host, its eight C-ABI gameplay exports, headless verification, controls and Unity P/Invoke integration.", page_url(root, "docs/engine.html"), "Engine guide"),
-        row("CLI", "nifec flags, target selection, shared libraries, library discovery, exit codes and diagnostics.", page_url(root, "docs/cli.html"), "Command line"),
-        row("Packaging & Release Guide", "Local builds, library components, signed package repositories, installers, release channels and signing caveats.", page_url(root, "docs/packaging.html"), "Packaging guide"),
-        row("Performance & Benchmarks", "Baseline-to-current medians, the deterministic bench harness and the Pass 73 head-to-head numbers against Rust.", page_url(root, "docs/performance.html"), "Performance notes"),
-        row("Compiler Source", "Source map, compilation pipeline, runtime routines, ELF64/PE32+ emitters and compiler limits.", page_url(root, "docs/compiler.html"), "Compiler internals"),
-        row("Testing", "CTest targets, integration fixtures, Linux/Windows/Wine checks, installer tests, WebFrame/Neat checks and Vulkan/OpenGL tests.", page_url(root, "docs/testing.html"), "Test reference"),
-        row("Changelog", "Unreleased work and every release through v" + VERSION + ", including added features, fixes, performance and tests.", page_url(root, "docs/changelog.html"), "Release history"),
-        row("Limits & Status", "Documented language, compiler and ABI limits, engine demo limitations, native Windows verification status and license/signing notes.", page_url(root, "docs/reference/limits.html"), "Read the limits"),
-        row("Neat UI", "XML/CSS markup, native GTK 3/Win32 helper, runtime bridge and tooling notes.", page_url(root, "docs/neat.html"), "Neat reference"),
-        row("Vulkan Shaders", "GLSL 450 shader pair, push-constant layout and SPIR-V regeneration commands.", page_url(root, "docs/shaders.html"), "Shader notes"),
+        row(5, "Language Rules & Edge Cases", "The implementation-level rules and diagnostics behind bindings, loops, constants, delegates, ownership, views, structs, enums, generics, interfaces and FFI.", page_url(root, "docs/language/rules.html"), "Read every rule"),
+        row(6, "Libraries & API", "The complete reusable library reference: Stack, Option/Result, text, math, geometry, data formats, media, WebFrame, Neat, OpenGL and Vulkan.", page_url(root, "docs/reference/libraries.html"), "Library reference"),
+        row(7, "Standard Library Catalog", f"Browse all {total_modules} modules in {total_groups} groups with descriptions, dependencies and using directives.", page_url(root, "docs/reference/catalog.html"), "Open catalog browser"),
+        row(8, "Shared Libraries & ABI", "C-ABI exports, native calls and the exact ELF64 and PE32+ output formats.", page_url(root, "docs/reference/abi.html"), "ABI reference"),
+        row(9, "Examples", "Eleven runnable programs: software rasterizer, SDL2 window, OpenGL, Vulkan, BMP utility, wc, codec, stats, terrain, tone and generics.", page_url(root, "docs/examples.html"), "Build the examples"),
+        row(10, "Neat UI", "XML/CSS markup, native GTK 3 and Win32 helpers, the runtime bridge and browser-preview tooling.", page_url(root, "docs/neat.html"), "Neat reference"),
+        row(11, "Engine & Plugin ABI", "The .NET 10 C# host, its eight C-ABI gameplay exports, headless verification, controls and Unity P/Invoke integration.", page_url(root, "docs/engine.html"), "Engine guide"),
+        row(12, "Installation & Packages", "Release channels, selecting libraries, package repositories, Homebrew, Scoop and Nix, plus signing caveats.", page_url(root, "docs/packaging.html"), "Installation guide"),
+        row(13, "Performance & Benchmarks", "Baseline-to-current medians, the deterministic benchmark harness and the Pass 73 comparison with Rust.", page_url(root, "docs/performance.html"), "Performance notes"),
+        row(14, "Limits & Status", "Documented language, compiler and ABI limits, engine demo limitations, native Windows verification status and licensing notes.", page_url(root, "docs/reference/limits.html"), "Read the limits"),
+        row(15, "Changelog", "Unreleased work and every release through v" + VERSION + ", including features, fixes, performance and tests.", page_url(root, "docs/changelog.html"), "Release history"),
     ])
-    source_links = [
-        ("README.md", "docs/reference/readme.html"),
-        ("lib/README.md", "docs/reference/libraries.html"),
-        ("lib/catalog.json", "docs/reference/catalog.html"),
-        ("examples/README.md", "docs/examples.html"),
-        ("engine/README.md", "docs/engine.html"),
-        ("packaging/README.md", "docs/packaging.html"),
-        ("packaging/linux/README.md", "docs/packaging-linux.html"),
-        ("packaging/windows/README.md", "docs/packaging-windows.html"),
-        ("RELEASE_GUIDE.md", "docs/release-guide.html"),
-        ("tests/README.md", "docs/testing.html"),
-        ("src/README.md", "docs/compiler.html"),
-        ("CHANGELOG.md", "docs/changelog.html"),
-        ("tools/neat/README.md", "docs/neat.html"),
-        ("shaders/README.md", "docs/shaders.html"),
-    ]
-    sources_list = "".join(
-        f'<li><a href="{page_url(root, target)}">{esc(source)}</a>'
-        f'<a class="source-repo" href="{github_blob(source)}" target="_blank" rel="noopener noreferrer" '
-        f'aria-label="Open {esc_attr(source)} in the Nife repository">GitHub source {icon("external")}</a></li>'
-        for source, target in source_links
-    )
     return (
         '<div class="docs-home">\n'
-        '  <p class="docs-home-lead"><strong>Everything about Nife, in one place.</strong> Start with Getting Started, go deep in the language and library references, then use the search button in the header, or press <kbd>/</kbd> on any docs page, to search titles, headings and full text across all pages.</p>\n'
+        '  <p class="docs-home-lead"><strong>Everything about Nife, in one place.</strong> Start with Getting Started, learn the language, look up a library module, then use the search button in the header or press <kbd>/</kbd> on any docs page to search titles, headings and full text across all pages.</p>\n'
         '  <p class="docs-home-meta">'
         f'<span><strong>v{esc(VERSION)}</strong> stable release</span>'
         f'<span><strong>{total_modules}</strong> modules in {total_groups} groups</span>'
@@ -1544,17 +1527,13 @@ def build_docs_home_html(root: str, total_modules: int, total_groups: int) -> st
         '<h2 id="start-here">Start here</h2>\n'
         f'<div class="doc-index">\n{start_rows}\n</div>\n'
         '<h2 id="go-deeper">Go deeper</h2>\n'
-        f'<div class="doc-index">\n{deeper_rows}\n</div>\n'
-        '<h2 id="sources">Content sources</h2>\n'
-        '<p>Every page on this docs site is generated from checked-in Nife repository content: Markdown guides, the library catalog, and verified snippets from the README. The links below show where each major page comes from.</p>\n'
-        '<ul class="source-list">\n' + sources_list + "\n</ul>"
+        f'<div class="doc-index">\n{deeper_rows}\n</div>'
     )
 
-
 def build_curated_pages() -> None:
-    readme = read_nife("README.md")
-    lib_readme = read_nife("lib/README.md")
-    tests_readme = read_nife("tests/README.md")
+    readme = read_docs("README.md")
+    lib_readme = read_docs("lib/README.md")
+    tests_readme = read_docs("tests/README.md")
     total_modules = len(CATALOG)
     total_groups = len(catalog_groups())
 
@@ -1566,48 +1545,69 @@ def build_curated_pages() -> None:
     specs.append({
         "id": "home", "path": "docs/index.html", "nav": "Docs Home",
         "title": "Nife documentation",
-        "description": "Everything about Nife: getting started, the language, built-ins, all 48 libraries, examples, engine, CLI, packaging, performance, compiler internals and changelog.",
-        "eyebrow": "Documentation", "group_label": "Start here", "sources": [], "html": build_docs_home_html,
-        "toc_levels": (2,),
+        "description": "Everything about Nife: getting started, the command line, the language, built-ins, all 48 libraries, examples, Neat, the engine plugin, installation, performance, limits and changelog.",
+        "eyebrow": "Documentation", "group_label": "Overview", "sources": [], "html": build_docs_home_html,
+        "number_levels": (), "toc_levels": (2,),
     })
 
     specs.append({
         "id": "getting-started", "path": "docs/getting-started.html", "nav": "Getting Started",
         "title": "Getting started with Nife",
-        "description": f"Install Nife {VERSION} from a release or build it from source, then compile and run your first program for Linux x64 or Windows x64.",
-        "eyebrow": "Start here", "group_label": "Start here", "sources": ["README.md"],
+        "description": f"Install Nife {VERSION} from a release or package manager, then compile and run your first program for Linux x64 or Windows x64.",
+        "eyebrow": "Getting started", "group_label": "1 · Getting started", "sources": ["README.md"],
         "pre_html": lambda root: pre_for(root,
             '<aside class="doc-note">' + icon("download") +
             f'<p><strong>In a hurry?</strong> Grab Nife {esc(VERSION)} from the <a href="{root}download.html">download page</a>, then follow the quick start below. Source builds need CMake 3.20+ and a C++20 compiler.</p></aside>'
         ),
         "parts": [{"source": "README.md", "markdown": extract_between(readme, "Why Nife?", "Language")}],
-        "toc_levels": (2,),
+        "number_levels": (2, 3), "toc_levels": (2, 3),
+    })
+
+    cli_commands = "\n".join([
+        "./build/nifec --target linux-x64 -o hello hello.nife",
+        "./build/nifec --target windows-x64 -o hello.exe hello.nife",
+        "./build/nifec --shared --target linux-x64 -o libgameplay.so engine/gameplay.nife",
+        "./build/nifec --lib-dir lib --target windows-x64 -o inspect.exe inspect.nife",
+        "./build/nifec --list-libs",
+    ])
+    specs.append({
+        "id": "cli", "path": "docs/cli.html", "nav": "Command Line",
+        "title": "Command line",
+        "description": "nifec usage, required flags, library discovery, shared output mode, exit codes and diagnostics.",
+        "eyebrow": "Getting started · Toolchain", "group_label": "1 · Getting started", "sources": ["README.md"],
+        "pre_html": lambda root: pre_for(root,
+            '<aside class="doc-note">' + icon("terminal") +
+            f'<p><strong>One driver, two targets.</strong> <code>--target</code> and <code>-o</code> are required. Libraries auto-load from <code>using</code> directives; see <a href="{root}docs/packaging.html">Installation &amp; Packages</a> for installing selected parts and <a href="{root}docs/getting-started.html#quick-start">Quick start</a> for a first build.</p></aside>\n'
+            + render_code_block(cli_commands, "sh", "sh · common nifec invocations")
+        ),
+        "parts": [{"source": "README.md", "markdown": extract_section(readme, "Command line")}],
+        "number_levels": (2, 3), "toc_levels": (2, 3),
     })
 
     specs.append({
         "id": "language", "path": "docs/language/index.html", "nav": "Language Guide",
         "title": "Language guide",
         "description": "Nife's language guide: memory and ownership, control flow and matching, values and aggregates, generics and constants, operators, imports, delegates, closures and C interop.",
-        "eyebrow": "Language", "group_label": "Language", "sources": ["README.md"],
+        "eyebrow": "Language", "group_label": "2 · Language", "sources": ["README.md"],
         "pre_html": lambda root: pre_for(root,
             '<aside class="doc-note">' + icon("book") +
-            f'<p><strong>How to read this guide.</strong> These sections cover the language surface with compiling examples. For compiler built-ins see <a href="{root}docs/language/built-ins.html">Built-ins</a>; for the implementation-level rules and edge cases see <a href="{root}docs/language/rules.html">Language Rules</a>; for every library API see the <a href="{root}docs/reference/libraries.html">Libraries &amp; API reference</a>.</p></aside>'
+            f'<p><strong>How to read this guide.</strong> These chapters cover the language surface with compiling examples. For compiler built-ins see <a href="{root}docs/language/built-ins.html">Built-ins</a>; for the detailed semantics see <a href="{root}docs/language/rules.html">Language Rules</a>; for every library API see the <a href="{root}docs/reference/libraries.html">Libraries &amp; API reference</a>.</p></aside>'
         ),
         "parts": [{"source": "README.md", "markdown": shift_headings(strip_leading_heading(extract_section(readme, "Language")), 3, 2)}],
-        "toc_levels": (2, 3),
+        "number_levels": (2, 3), "toc_levels": (2, 3),
     })
 
     specs.append({
         "id": "built-ins", "path": "docs/language/built-ins.html", "nav": "Built-ins",
         "title": "Built-ins",
         "description": "Compiler built-in calls available through using std: Args, Str, Buffer, bit reinterpretation, Console and File operations, with exact bounds, failure and exit-code rules.",
-        "eyebrow": "Language · Built-ins", "group_label": "Language", "sources": ["lib/README.md"],
+        "eyebrow": "Language · Built-ins", "group_label": "2 · Language", "sources": ["lib/README.md"],
         "pre_html": lambda root: pre_for(root,
             '<aside class="doc-note" id="built-ins">' + icon("code") +
             '<p><strong><code>std</code> is built in.</strong> Add <code>using std;</code> to a file to call the built-ins by name, or write <code>std.Console.WriteLine(...)</code> without a using directive.</p></aside>'
         ),
         "parts": [{"source": "lib/README.md", "markdown": shift_headings(strip_leading_heading(extract_section(lib_readme, "Built-ins")), 3, 2)}],
-        "toc_levels": (2,),
+        "number_levels": (2, 3), "toc_levels": (2, 3),
     })
 
     rules_raw = extract_section(lib_readme, "Language rules worth knowing")
@@ -1628,34 +1628,34 @@ def build_curated_pages() -> None:
         "id": "rules", "path": "docs/language/rules.html", "nav": "Language Rules",
         "title": "Language rules & edge cases",
         "description": "The detailed rules behind Nife's semantics: bindings, loops, imports, constants, operators, closures, ownership, views, structs, enums, generics, interfaces and FFI.",
-        "eyebrow": "Language · Rules reference", "group_label": "Language", "sources": ["lib/README.md"],
+        "eyebrow": "Language · Rules reference", "group_label": "2 · Language", "sources": ["lib/README.md"],
         "pre_html": lambda root: pre_for(root,
             '<h2 id="language-rules-worth-knowing">Language rules worth knowing</h2>'
             '<p>These are the implementation-level rules, diagnostics and edge cases for Nife ' + esc(VERSION) + '. Every rule links directly; use the page outline or full-text search to jump to a topic.</p>'
         ),
         "parts": [{"source": "lib/README.md", "markdown": rules_markdown}],
-        "toc_levels": (2, 3),
+        "number_levels": (2, 3), "toc_levels": (2, 3),
     })
 
     specs.append({
         "id": "libraries", "path": "docs/reference/libraries.html", "nav": "Libraries & API",
         "title": "Libraries & API",
         "description": "The complete reusable library reference: Stack, Option/Result and try, text, math, geometry, binary data, collections, data formats, media, Graphics, Window, WebFrame, Neat, OpenGL and Vulkan.",
-        "eyebrow": "Reference · Standard library", "group_label": "Reference", "sources": ["lib/README.md"],
+        "eyebrow": "Standard library · API", "group_label": "3 · Standard library", "sources": ["lib/README.md"],
         "pre_html": lambda root: pre_for(root,
             '<aside class="doc-note">' + icon("layers") +
             f'<p><strong>Looking for a specific module?</strong> The <a href="{root}docs/reference/catalog.html">Standard Library Catalog</a> lists all {total_modules} modules in {total_groups} groups with dependencies and <code>using</code> directives. Compiler built-ins live in <a href="{root}docs/language/built-ins.html">Built-ins</a>.</p></aside>'
         ),
         "parts": [{"source": "lib/README.md", "markdown": extract_section(lib_readme, "Reusable libraries")}],
-        "toc_levels": (2, 3, 4),
+        "number_levels": (2, 3, 4), "toc_levels": (2, 3, 4),
     })
 
     specs.append({
         "id": "catalog", "path": "docs/reference/catalog.html", "nav": "Library Catalog",
         "title": "Standard library catalog",
         "description": f"Browse all {total_modules} Nife library modules across {total_groups} groups. See each module's purpose, dependencies and using directive; filter by name, group or description.",
-        "eyebrow": "Reference · Catalog", "group_label": "Reference", "sources": ["lib/catalog.json"],
-        "html": lambda root: build_catalog_html(root), "toc_levels": (2,),
+        "eyebrow": "Standard library · Catalog", "group_label": "3 · Standard library", "sources": ["lib/catalog.json"],
+        "html": lambda root: build_catalog_html(root), "number_levels": (2,), "toc_levels": (2,),
     })
 
     abi_markdown = "\n\n".join([
@@ -1667,116 +1667,49 @@ def build_curated_pages() -> None:
         "id": "abi", "path": "docs/reference/abi.html", "nav": "Shared Libraries & ABI",
         "title": "Shared libraries, native calls & output formats",
         "description": "Nife's C-ABI exports, shared library layout, native extern calls, numeric-only struct rules and exact ELF64 / PE32+ output formats.",
-        "eyebrow": "Reference · C ABI & output", "group_label": "Reference", "sources": ["lib/README.md"],
+        "eyebrow": "Standard library · ABI & output", "group_label": "3 · Standard library", "sources": ["lib/README.md"],
         "pre_html": lambda root: pre_for(root,
             '<aside class="doc-note">' + icon("cube") +
             f'<p><strong>Crossing the C boundary.</strong> Shared libraries use the platform C ABI with scalar and numeric-only struct signatures. See the <a href="{root}docs/engine.html">Engine &amp; plugin ABI</a> guide for a complete C# host and the <a href="{root}docs/reference/limits.html">Limits &amp; Status</a> page for unsupported ABI cases.</p></aside>'
         ),
         "parts": [{"source": "lib/README.md", "markdown": abi_markdown}],
-        "toc_levels": (2,),
-    })
-
-    specs.append({
-        "id": "readme", "path": "docs/reference/readme.html", "nav": "Full README",
-        "title": "Full README",
-        "description": "The complete Nife README: overview, install, quick start, language summary, libraries, examples, engine plugin, performance, command line, tests, limits and documentation index.",
-        "eyebrow": "Reference · Repository overview", "group_label": "Reference", "sources": ["README.md"],
-        "parts": [{"source": "README.md", "markdown": strip_readme_hero(readme)}],
-        "toc_levels": (2, 3),
-    })
-
-    limits_markdown_parts = [
-        {"source": "README.md", "markdown": extract_section(readme, "Limits")},
-        {"source": "src/README.md", "markdown": extract_section(read_nife("src/README.md"), "Known limits")},
-        {"source": "engine/README.md", "markdown": extract_section(read_nife("engine/README.md"), "Limitations")},
-        {"source": "packaging/README.md", "markdown": extract_section(read_nife("packaging/README.md"), "License and signing")},
-    ]
-    specs.append({
-        "id": "limits", "path": "docs/reference/limits.html", "nav": "Limits & Status",
-        "title": "Limits & status",
-        "description": f"The documented limits of Nife {VERSION}: unsupported language and compiler features, ABI boundaries, unverified native Windows execution, engine demo limits and missing license file.",
-        "eyebrow": "Reference · Honest caveats", "group_label": "Reference",
-        "sources": ["README.md", "src/README.md", "engine/README.md", "packaging/README.md"],
-        "pre_html": lambda root: pre_for(root,
-            '<aside class="doc-note doc-note-warn">' + icon("shield") +
-            f'<p><strong>Read before adopting.</strong> Nife documents its limits beside its features. These sections are reproduced directly from the repository README files: language and ABI limits, compiler implementation limits, engine demo limitations, and licensing/signing notes.</p></aside>'
-        ),
-        "parts": limits_markdown_parts, "toc_levels": (2,),
+        "number_levels": (2, 3), "toc_levels": (2, 3),
     })
 
     specs.append({
         "id": "examples", "path": "docs/examples.html", "nav": "Examples",
         "title": "Examples",
         "description": "Build and run all eleven Nife examples: software rasterizer, SDL2 window, OpenGL, Vulkan, BMP utility, wc, codec, stats, terrain, tone and generics.",
-        "eyebrow": "Guides · Examples", "group_label": "Guides", "sources": ["examples/README.md"],
-        "parts": [{"source": "examples/README.md", "markdown": strip_h1(read_nife("examples/README.md"))}],
-        "toc_levels": (2,),
+        "eyebrow": "Guides · Examples", "group_label": "4 · Guides", "sources": ["examples/README.md"],
+        "parts": [{"source": "examples/README.md", "markdown": strip_h1(read_docs("examples/README.md"))}],
+        "number_levels": (2, 3), "toc_levels": (2, 3),
+    })
+
+    specs.append({
+        "id": "neat", "path": "docs/neat.html", "nav": "Neat UI",
+        "title": "Neat UI markup & runtime",
+        "description": "Neat's XML markup, native CSS subset, runtime bridge and GTK 3 / Win32 helper, plus validation and browser-preview tooling.",
+        "eyebrow": "Guides · Native UI", "group_label": "4 · Guides", "sources": ["tools/neat/README.md"],
+        "parts": [{"source": "tools/neat/README.md", "markdown": strip_h1(read_docs("tools/neat/README.md"))}],
+        "number_levels": (2, 3), "toc_levels": (2, 3),
     })
 
     specs.append({
         "id": "engine", "path": "docs/engine.html", "nav": "Engine Plugin",
         "title": "Engine & plugin ABI",
         "description": "The .NET 10 C# host that loads a Nife gameplay shared library, validates its eight C-ABI exports, renders 12 entities and documents Unity P/Invoke integration.",
-        "eyebrow": "Guides · Interop", "group_label": "Guides", "sources": ["engine/README.md"],
-        "parts": [{"source": "engine/README.md", "markdown": strip_h1(read_nife("engine/README.md"))}],
-        "toc_levels": (2, 3),
-    })
-
-    cli_commands = "\n".join([
-        "./build/nifec --target linux-x64 -o hello hello.nife",
-        "./build/nifec --target windows-x64 -o hello.exe hello.nife",
-        "./build/nifec --shared --target linux-x64 -o libgameplay.so engine/gameplay.nife",
-        "./build/nifec --lib-dir lib --target windows-x64 -o inspect.exe inspect.nife",
-        "./build/nifec --list-libs",
-    ])
-    specs.append({
-        "id": "cli", "path": "docs/cli.html", "nav": "CLI",
-        "title": "Command line",
-        "description": "nifec usage, required flags, library discovery, shared output mode, exit codes and diagnostics.",
-        "eyebrow": "Guides · Toolchain", "group_label": "Guides", "sources": ["README.md"],
-        "pre_html": lambda root: pre_for(root,
-            '<aside class="doc-note">' + icon("terminal") +
-            f'<p><strong>One driver, two targets.</strong> <code>--target</code> and <code>-o</code> are required. Libraries auto-load from <code>using</code> directives; see <a href="{root}docs/packaging.html">Packaging</a> for installing selected parts and <a href="{root}docs/getting-started.html#quick-start">Quick start</a> for a first build.</p></aside>\n'
-            + render_code_block(cli_commands, "sh", "sh · common nifec invocations")
-        ),
-        "parts": [{"source": "README.md", "markdown": extract_section(readme, "Command line")}],
-        "toc_levels": (2,),
+        "eyebrow": "Guides · Interop", "group_label": "4 · Guides", "sources": ["engine/README.md"],
+        "parts": [{"source": "engine/README.md", "markdown": strip_h1(read_docs("engine/README.md"))}],
+        "number_levels": (2, 3, 4), "toc_levels": (2, 3, 4),
     })
 
     specs.append({
-        "id": "packaging", "path": "docs/packaging.html", "nav": "Packaging",
-        "title": "Packaging & installation",
-        "description": "Release channels, local build commands, library selection, signed package repositories, Homebrew/Scoop/Nix pointers, installer details and license/signing caveats.",
-        "eyebrow": "Guides · Distribution", "group_label": "Guides", "sources": ["packaging/README.md"],
-        "parts": [{"source": "packaging/README.md", "markdown": strip_h1(read_nife("packaging/README.md"))}],
-        "toc_levels": (2, 3),
-    })
-
-    specs.append({
-        "id": "packaging-linux", "path": "docs/packaging-linux.html", "nav": "Linux Packaging",
-        "title": "Linux packaging",
-        "description": "Linux packaging details: Installation Manager notes, installing selected libraries from source, building tarball/deb/rpm/Arch/AppImage artifacts and verifying packages.",
-        "eyebrow": "Guides · Linux packages", "group_label": "Guides", "sources": ["packaging/linux/README.md"],
-        "parts": [{"source": "packaging/linux/README.md", "markdown": strip_h1(read_nife("packaging/linux/README.md"))}],
-        "toc_levels": (2, 3),
-    })
-
-    specs.append({
-        "id": "packaging-windows", "path": "docs/packaging-windows.html", "nav": "Windows Packaging",
-        "title": "Windows packaging",
-        "description": "Windows packaging details: legacy offline installer, choosing libraries, command-line installation, default files and building/testing from Linux with MinGW and Wine.",
-        "eyebrow": "Guides · Windows packages", "group_label": "Guides", "sources": ["packaging/windows/README.md"],
-        "parts": [{"source": "packaging/windows/README.md", "markdown": strip_h1(read_nife("packaging/windows/README.md"))}],
-        "toc_levels": (2, 3),
-    })
-
-    specs.append({
-        "id": "release-guide", "path": "docs/release-guide.html", "nav": "Release Guide",
-        "title": "Release guide",
-        "description": "How Nife versions, tags, stable releases, nightly builds, artifacts and package publications are produced and verified.",
-        "eyebrow": "Guides · Release process", "group_label": "Guides", "sources": ["RELEASE_GUIDE.md"],
-        "parts": [{"source": "RELEASE_GUIDE.md", "markdown": strip_h1(read_nife("RELEASE_GUIDE.md"))}],
-        "toc_levels": (2, 3),
+        "id": "packaging", "path": "docs/packaging.html", "nav": "Installation & Packages",
+        "title": "Installation & packages",
+        "description": "Release channels, choosing libraries, package repositories, Homebrew, Scoop and Nix, the Installation Manager and license/signing caveats.",
+        "eyebrow": "Guides · Installation", "group_label": "4 · Guides", "sources": ["packaging/README.md"],
+        "parts": [{"source": "packaging/README.md", "markdown": strip_h1(read_docs("packaging/README.md"))}],
+        "number_levels": (2, 3), "toc_levels": (2, 3),
     })
 
     performance_stats = (
@@ -1790,59 +1723,42 @@ def build_curated_pages() -> None:
     specs.append({
         "id": "performance", "path": "docs/performance.html", "nav": "Performance",
         "title": "Performance & benchmarks",
-        "description": "Development benchmark medians, the tests/bench.py harness, deterministic fixtures and the Pass 73 head-to-head comparison with Rust.",
-        "eyebrow": "Guides · Benchmarks", "group_label": "Guides", "sources": ["README.md", "tests/README.md"],
+        "description": "Development benchmark medians, the deterministic benchmark harness and the Pass 73 head-to-head comparison with Rust.",
+        "eyebrow": "Guides · Benchmarks", "group_label": "4 · Guides", "sources": ["README.md", "tests/README.md"],
         "pre_html": lambda root: performance_stats,
         "parts": [
             {"source": "README.md", "markdown": extract_section(readme, "Performance")},
             {"source": "tests/README.md", "markdown": extract_section(tests_readme, "Benchmarks")},
         ],
-        "toc_levels": (2,),
+        "number_levels": (2, 3), "toc_levels": (2, 3),
     })
 
+    limits_markdown_parts = [
+        {"source": "README.md", "markdown": extract_section(readme, "Limits")},
+        {"source": "src/README.md", "markdown": extract_section(read_docs("src/README.md"), "Known limits")},
+        {"source": "engine/README.md", "markdown": extract_section(read_docs("engine/README.md"), "Limitations")},
+        {"source": "packaging/README.md", "markdown": extract_section(read_docs("packaging/README.md"), "License and signing")},
+    ]
     specs.append({
-        "id": "compiler", "path": "docs/compiler.html", "nav": "Compiler Source",
-        "title": "Compiler source & internals",
-        "description": "How nifec is organized and what happens to a program: driver, frontend analysis, x86-64 codegen, ELF64/PE32+ emitters, runtime routines and known compiler limits.",
-        "eyebrow": "Internals · Compiler", "group_label": "Internals", "sources": ["src/README.md"],
-        "parts": [{"source": "src/README.md", "markdown": strip_h1(read_nife("src/README.md"))}],
-        "toc_levels": (2,),
-    })
-
-    specs.append({
-        "id": "testing", "path": "docs/testing.html", "nav": "Testing",
-        "title": "Testing & test harnesses",
-        "description": "CTest targets, Python integration suites, Linux/Windows/Wine coverage, engine and WebFrame checks, installer checks, SDL2/OpenGL/Vulkan tests and benchmark harnesses.",
-        "eyebrow": "Internals · Verification", "group_label": "Internals", "sources": ["tests/README.md"],
-        "parts": [{"source": "tests/README.md", "markdown": strip_h1(tests_readme)}],
-        "toc_levels": (2,),
+        "id": "limits", "path": "docs/reference/limits.html", "nav": "Limits & Status",
+        "title": "Limits & status",
+        "description": f"The documented limits of Nife {VERSION}: unsupported language and compiler features, ABI boundaries, unverified native Windows execution, engine demo limits and missing license file.",
+        "eyebrow": "Reference · Honest caveats", "group_label": "5 · Reference",
+        "sources": ["README.md", "src/README.md", "engine/README.md", "packaging/README.md"],
+        "pre_html": lambda root: pre_for(root,
+            '<aside class="doc-note doc-note-warn">' + icon("shield") +
+            f'<p><strong>Read before adopting.</strong> Nife documents its limits beside its features. These sections collect the language and ABI limits, compiler implementation limits, engine demo limitations, and licensing/signing notes.</p></aside>'
+        ),
+        "parts": limits_markdown_parts, "number_levels": (2, 3), "toc_levels": (2, 3),
     })
 
     specs.append({
         "id": "changelog", "path": "docs/changelog.html", "nav": "Changelog",
         "title": "Changelog",
         "description": f"Complete Nife release history: Unreleased changes and every tagged release through v{VERSION}, including features, fixes, performance work and tests.",
-        "eyebrow": "Internals · Release history", "group_label": "Internals", "sources": ["CHANGELOG.md"],
-        "parts": [{"source": "CHANGELOG.md", "markdown": strip_h1(read_nife("CHANGELOG.md"))}],
-        "toc_levels": (2,),
-    })
-
-    specs.append({
-        "id": "neat", "path": "docs/neat.html", "nav": "Neat UI",
-        "title": "Neat UI markup & runtime",
-        "description": "Neat's XML markup, native CSS subset, runtime bridge and GTK 3 / Win32 helper, plus validation and browser-preview tooling.",
-        "eyebrow": "Internals · Native UI", "group_label": "Internals", "sources": ["tools/neat/README.md"],
-        "parts": [{"source": "tools/neat/README.md", "markdown": strip_h1(read_nife("tools/neat/README.md"))}],
-        "toc_levels": (2,),
-    })
-
-    specs.append({
-        "id": "shaders", "path": "docs/shaders.html", "nav": "Shaders",
-        "title": "Vulkan shaders",
-        "description": "The GLSL 450 vertex and fragment shaders for the Vulkan example, their 128-byte push-constant block and SPIR-V regeneration commands.",
-        "eyebrow": "Internals · Shaders", "group_label": "Internals", "sources": ["shaders/README.md"],
-        "parts": [{"source": "shaders/README.md", "markdown": strip_h1(read_nife("shaders/README.md"))}],
-        "toc_levels": (2,),
+        "eyebrow": "Reference · Release history", "group_label": "5 · Reference", "sources": ["CHANGELOG.md"],
+        "parts": [{"source": "CHANGELOG.md", "markdown": strip_h1(read_docs("CHANGELOG.md"))}],
+        "number_levels": (2,), "toc_levels": (2,),
     })
 
     specs_by_id = {spec["id"]: spec for spec in specs}
@@ -1859,25 +1775,27 @@ def build_curated_pages() -> None:
         extra = sorted(set(specs_by_id) - set(PAGE_ORDER))
         raise BuildError(f"pages missing from nav: {extra}")
     PAGE_BY_ID = specs_by_id
-
+    PAGE_NUMBERS.clear()
+    number = 0
+    for page_id in PAGE_ORDER:
+        if page_id == "home":
+            continue
+        number += 1
+        PAGE_NUMBERS[page_id] = number
 
 def setup_link_tables() -> None:
     global SOURCE_PAGE_MAP, ASSET_MAP
     SOURCE_PAGE_MAP = {
-        "README.md": "docs/reference/readme.html",
+        "README.md": "docs/getting-started.html",
         "lib/README.md": "docs/reference/libraries.html",
         "lib/catalog.json": "docs/reference/catalog.html",
         "examples/README.md": "docs/examples.html",
         "engine/README.md": "docs/engine.html",
         "packaging/README.md": "docs/packaging.html",
-        "packaging/linux/README.md": "docs/packaging-linux.html",
-        "packaging/windows/README.md": "docs/packaging-windows.html",
-        "RELEASE_GUIDE.md": "docs/release-guide.html",
-        "tests/README.md": "docs/testing.html",
-        "src/README.md": "docs/compiler.html",
+        "tests/README.md": "docs/performance.html",
+        "src/README.md": "docs/reference/limits.html",
         "CHANGELOG.md": "docs/changelog.html",
         "tools/neat/README.md": "docs/neat.html",
-        "shaders/README.md": "docs/shaders.html",
     }
     ASSET_MAP = {
         "assets/nife-lockup-dark.png": "assets/img/nife-lockup-dark.png",
@@ -1895,13 +1813,11 @@ def setup_link_tables() -> None:
         ("README.md", "engine-plugin"): ("docs/engine.html", None),
         ("README.md", "performance"): ("docs/performance.html", None),
         ("README.md", "command-line"): ("docs/cli.html", None),
-        ("README.md", "development-and-tests"): ("docs/testing.html", None),
         ("README.md", "limits"): ("docs/reference/limits.html", "limits"),
         ("README.md", "selecting-libraries"): ("docs/getting-started.html", "install"),
         ("lib/README.md", "built-ins"): ("docs/language/built-ins.html", "built-ins"),
         ("lib/README.md", "language-rules-worth-knowing"): ("docs/language/rules.html", "language-rules-worth-knowing"),
     })
-
 
 def prepare_anchors() -> None:
     PAGE_ANCHORS.clear()
@@ -1932,6 +1848,33 @@ def normalized_group_anchor_for_module(module_name: str) -> str:
     return ""
 
 
+def add_heading_numbers(body_html: str, levels: tuple[int, ...]) -> str:
+    if not levels:
+        return body_html
+    wanted = set(levels)
+    counters = {2: 0, 3: 0, 4: 0, 5: 0, 6: 0}
+    heading_re = re.compile(r'<h([2-6])(\s[^>]*)?>(.*?)</h\1>', re.S)
+
+    def replace(match: re.Match[str]) -> str:
+        level = int(match.group(1))
+        attrs = match.group(2) or ""
+        inner = match.group(3)
+        if level not in wanted:
+            return match.group(0)
+        counters[level] += 1
+        for deeper in range(level + 1, 7):
+            counters[deeper] = 0
+        parts: list[str] = []
+        for current in sorted(wanted):
+            if current > level:
+                break
+            parts.append(str(counters[current] if counters[current] > 0 else 1))
+        number = ".".join(parts)
+        return f'<h{level}{attrs}><span class="heading-num">{number}</span> {inner}</h{level}>'
+
+    return heading_re.sub(replace, body_html)
+
+
 def render_docs_pages() -> list[tuple[dict, str, str]]:
     icons = read_text(TEMPLATES_DIR / "icons.html")
     template = read_text(TEMPLATES_DIR / "docs_page.html")
@@ -1960,6 +1903,7 @@ def render_docs_pages() -> list[tuple[dict, str, str]]:
             used = renderer.used_ids
             body_parts.append(html_part)
         body_html = "\n".join(part for part in body_parts if part).strip()
+        body_html = add_heading_numbers(body_html, tuple(page.get("number_levels", (2, 3))))
         parser = ProseHeadingParser()
         parser.feed(body_html)
         parser.close()
@@ -1990,8 +1934,10 @@ def render_docs_pages() -> list[tuple[dict, str, str]]:
                 count = sidebar_counts.get(page_id)
                 count_html = f'<span class="nav-count">{count}</span>' if count else ""
                 attrs = ' class="is-active" aria-current="page"' if active else ""
+                page_num = PAGE_NUMBERS.get(page_id)
+                number_html = f'<span class="nav-num">{page_num:02d}</span> ' if page_num is not None else ""
                 items.append(
-                    f'<li><a href="{esc_attr(root + nav_page["path"])}"{attrs}>{esc(nav_page["nav"])}{count_html}</a></li>'
+                    f'<li><a href="{esc_attr(root + nav_page["path"])}"{attrs}>{number_html}{esc(nav_page["nav"])}{count_html}</a></li>'
                 )
             sidebar_parts.append(
                 f'<div class="sidebar-group"><span class="sidebar-label">{esc(group_label)}</span><ul>\n'
@@ -2285,7 +2231,7 @@ def build(nife_dir: Path, output_dir: Path | None = None) -> int:
         raise BuildError(f"refusing to replace unsafe output directory: {out_dir}")
     if out_dir == NIFE_DIR or NIFE_DIR in out_dir.parents:
         raise BuildError(f"refusing to write output inside the Nife source tree: {out_dir}")
-    required = ["VERSION", "README.md", "lib/README.md", "lib/catalog.json", "examples/README.md", "engine/README.md", "packaging/README.md", "tests/README.md", "src/README.md", "CHANGELOG.md"]
+    required = ["VERSION", "README.md", "lib/README.md", "lib/catalog.json"]
     for rel in required:
         if not (NIFE_DIR / rel).is_file():
             raise BuildError(f"Nife checkout at {NIFE_DIR} is missing {rel}")

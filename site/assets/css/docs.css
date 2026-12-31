@@ -1277,64 +1277,6 @@ body.search-open .site-header {
   transform: translateX(3px);
 }
 
-.prose .source-list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 32px;
-  margin: 1.15rem 0 1.8rem;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--doc-line);
-}
-
-.prose .source-list li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 14px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--doc-line);
-  list-style: none;
-}
-
-.prose .source-list li::marker {
-  content: none;
-}
-
-.prose .source-list a:not(.heading-anchor) {
-  color: var(--doc-muted);
-  font-family: var(--font-mono);
-  font-size: 0.73rem;
-  font-weight: 400;
-  text-decoration: none;
-}
-
-.prose .source-list a:not(.heading-anchor):hover {
-  color: var(--lime);
-  text-decoration: underline;
-}
-
-.prose .source-list a.source-repo {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--doc-blue);
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  letter-spacing: 0.02em;
-}
-
-.prose .source-list a.source-repo:hover {
-  color: var(--lime);
-  text-decoration: underline;
-}
-
-.prose .source-list a.source-repo .icon {
-  width: 12px;
-  height: 12px;
-}
-
 /* Performance fact rows */
 .prose .fact-list {
   display: grid;
@@ -1710,26 +1652,6 @@ body.search-open .site-header {
 
 .prose .catalog-empty.is-visible {
   display: block;
-}
-
-.prose .catalog-sources {
-  margin-top: clamp(44px, 5vw, 64px);
-  padding: 26px 0 0;
-  border: 0;
-  border-top: 1px solid var(--doc-line);
-  border-radius: 0;
-  background: transparent;
-}
-
-.prose .catalog-sources h2 {
-  margin: 0 0 10px;
-  font-size: clamp(1.5rem, 2.1vw, 1.85rem);
-}
-
-.prose .catalog-sources p {
-  margin: 0;
-  color: var(--doc-muted);
-  font-size: 0.96rem;
 }
 
 /* Previous and next */
@@ -2356,10 +2278,6 @@ body.search-open .site-header {
 }
 
 @media (max-width: 560px) {
-  .prose .source-list {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .prose .docs-home-meta {
     display: grid;
     gap: 4px;
@@ -2539,4 +2457,35 @@ body.search-open .site-header {
   .search-dialog[open] {
     animation: none;
   }
+}
+
+
+/* Numbered documentation chapters and sections. */
+.sidebar-nav .nav-num {
+  display: inline-block;
+  min-width: 1.7em;
+  color: var(--lime);
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78em;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.prose .heading-num,
+.doc-index-num {
+  color: var(--lime);
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.prose .heading-num {
+  font-size: 0.72em;
+  font-weight: 500;
+}
+
+.doc-index-num {
+  display: inline-block;
+  min-width: 1.8em;
+  margin-right: 0.35em;
+  font-size: 0.8em;
 }

@@ -99,38 +99,33 @@
         </button>
       </div>
       <nav class="sidebar-nav" aria-label="Docs sections">
-        <div class="sidebar-group"><span class="sidebar-label">Start here</span><ul>
+        <div class="sidebar-group"><span class="sidebar-label">Overview</span><ul>
 <li><a href="../docs/index.html">Docs Home</a></li>
-<li><a href="../docs/getting-started.html">Getting Started</a></li>
 </ul></div>
-<div class="sidebar-group"><span class="sidebar-label">Language</span><ul>
-<li><a href="../docs/language/index.html">Language Guide</a></li>
-<li><a href="../docs/language/built-ins.html">Built-ins</a></li>
-<li><a href="../docs/language/rules.html">Language Rules</a></li>
+<div class="sidebar-group"><span class="sidebar-label">1 · Getting started</span><ul>
+<li><a href="../docs/getting-started.html"><span class="nav-num">01</span> Getting Started</a></li>
+<li><a href="../docs/cli.html" class="is-active" aria-current="page"><span class="nav-num">02</span> Command Line</a></li>
 </ul></div>
-<div class="sidebar-group"><span class="sidebar-label">Reference</span><ul>
-<li><a href="../docs/reference/libraries.html">Libraries &amp; API</a></li>
-<li><a href="../docs/reference/catalog.html">Library Catalog<span class="nav-count">48</span></a></li>
-<li><a href="../docs/reference/abi.html">Shared Libraries &amp; ABI</a></li>
-<li><a href="../docs/reference/readme.html">Full README</a></li>
-<li><a href="../docs/reference/limits.html">Limits &amp; Status</a></li>
+<div class="sidebar-group"><span class="sidebar-label">2 · Language</span><ul>
+<li><a href="../docs/language/index.html"><span class="nav-num">03</span> Language Guide</a></li>
+<li><a href="../docs/language/built-ins.html"><span class="nav-num">04</span> Built-ins</a></li>
+<li><a href="../docs/language/rules.html"><span class="nav-num">05</span> Language Rules</a></li>
 </ul></div>
-<div class="sidebar-group"><span class="sidebar-label">Guides</span><ul>
-<li><a href="../docs/examples.html">Examples<span class="nav-count">11</span></a></li>
-<li><a href="../docs/engine.html">Engine Plugin</a></li>
-<li><a href="../docs/cli.html" class="is-active" aria-current="page">CLI</a></li>
-<li><a href="../docs/packaging.html">Packaging</a></li>
-<li><a href="../docs/packaging-linux.html">Linux Packaging</a></li>
-<li><a href="../docs/packaging-windows.html">Windows Packaging</a></li>
-<li><a href="../docs/release-guide.html">Release Guide</a></li>
-<li><a href="../docs/performance.html">Performance</a></li>
+<div class="sidebar-group"><span class="sidebar-label">3 · Standard library</span><ul>
+<li><a href="../docs/reference/libraries.html"><span class="nav-num">06</span> Libraries &amp; API</a></li>
+<li><a href="../docs/reference/catalog.html"><span class="nav-num">07</span> Library Catalog<span class="nav-count">48</span></a></li>
+<li><a href="../docs/reference/abi.html"><span class="nav-num">08</span> Shared Libraries &amp; ABI</a></li>
 </ul></div>
-<div class="sidebar-group"><span class="sidebar-label">Internals</span><ul>
-<li><a href="../docs/compiler.html">Compiler Source</a></li>
-<li><a href="../docs/testing.html">Testing</a></li>
-<li><a href="../docs/changelog.html">Changelog</a></li>
-<li><a href="../docs/neat.html">Neat UI</a></li>
-<li><a href="../docs/shaders.html">Shaders</a></li>
+<div class="sidebar-group"><span class="sidebar-label">4 · Guides</span><ul>
+<li><a href="../docs/examples.html"><span class="nav-num">09</span> Examples<span class="nav-count">11</span></a></li>
+<li><a href="../docs/neat.html"><span class="nav-num">10</span> Neat UI</a></li>
+<li><a href="../docs/engine.html"><span class="nav-num">11</span> Engine Plugin</a></li>
+<li><a href="../docs/packaging.html"><span class="nav-num">12</span> Installation &amp; Packages</a></li>
+<li><a href="../docs/performance.html"><span class="nav-num">13</span> Performance</a></li>
+</ul></div>
+<div class="sidebar-group"><span class="sidebar-label">5 · Reference</span><ul>
+<li><a href="../docs/reference/limits.html"><span class="nav-num">14</span> Limits &amp; Status</a></li>
+<li><a href="../docs/changelog.html"><span class="nav-num">15</span> Changelog</a></li>
 </ul></div>
       </nav>
       <div class="sidebar-foot">
@@ -145,7 +140,7 @@
         <ol>
           <li><a href="../index.html">Home</a></li>
           <li><a href="../docs/index.html">Docs</a></li>
-          <li><span>Guides</span></li><li aria-current="page">Command line</li>
+          <li><span>1 · Getting started</span></li><li aria-current="page">Command line</li>
         </ol>
       </nav>
 
@@ -156,17 +151,17 @@
             <p class="page-lede">nifec usage, required flags, library discovery, shared output mode, exit codes and diagnostics.</p>
             <p class="page-meta">
               <span>Nife docs v0.9.0</span>
-              <span class="page-meta-sep" aria-hidden="true">/</span>
-              <a href="../docs/index.html#sources">Source files</a>
             </p>
           </header>
 
           <details class="toc-mobile"><summary><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg> On this page <svg class="icon toc-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><nav aria-label="On this page">
-<a class="toc-link toc-l2" href="#command-line">Command line</a>
+<a class="toc-link toc-l2" href="#command-line">1 Command line</a>
+<a class="toc-link toc-l3" href="#invocation">1.1 Invocation</a>
+<a class="toc-link toc-l3" href="#exit-codes-and-diagnostics">1.2 Exit codes and diagnostics</a>
 </nav></details>
 
           <article class="prose">
-            <aside class="doc-note"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg><p><strong>One driver, two targets.</strong> <code>--target</code> and <code>-o</code> are required. Libraries auto-load from <code>using</code> directives; see <a href="../docs/packaging.html">Packaging</a> for installing selected parts and <a href="../docs/getting-started.html#quick-start">Quick start</a> for a first build.</p></aside>
+            <aside class="doc-note"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg><p><strong>One driver, two targets.</strong> <code>--target</code> and <code>-o</code> are required. Libraries auto-load from <code>using</code> directives; see <a href="../docs/packaging.html">Installation &amp; Packages</a> for installing selected parts and <a href="../docs/getting-started.html#quick-start">Quick start</a> for a first build.</p></aside>
 <div class="code-block">
   <div class="code-head"><span class="code-lang">sh · common nifec invocations</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-sh">./build/nifec --target linux-x64 -o hello hello.nife
@@ -175,19 +170,22 @@
 ./build/nifec --lib-dir lib --target windows-x64 -o inspect.exe inspect.nife
 ./build/nifec --list-libs</code></pre>
 </div>
-<h2 id="command-line">Command line<a class="heading-anchor" href="#command-line" aria-label="Permalink to Command line">#</a></h2>
+<h2 id="command-line"><span class="heading-num">1</span> Command line<a class="heading-anchor" href="#command-line" aria-label="Permalink to Command line">#</a></h2>
+<h3 id="invocation"><span class="heading-num">1.1</span> Invocation<a class="heading-anchor" href="#invocation" aria-label="Permalink to Invocation">#</a></h3>
 <div class="code-block">
   <div class="code-head"><span class="code-lang">text</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-text">usage: nifec --target &lt;linux-x64|windows-x64&gt; -o &lt;output&gt; [--shared] [--lib-dir DIR] [--lib Name ...] &lt;input.nife&gt; [other.nife ...]
        nifec --list-libs [--lib-dir DIR]</code></pre>
 </div>
-<p><code>--target</code> and <code>-o</code> are required. <code>--shared</code> emits a C-ABI shared library. <code>--lib</code> loads explicitly; <code>--lib-dir</code> overrides the library directory; <code>--list-libs</code>, <code>--version</code>, and <code>--help</code> inspect the toolchain.</p>
-<p><code>Args</code> built-ins are unavailable in shared mode; methods cannot be exported or extern. Output never overwrites an input file, including through symlink or hardlink. Exit codes are 0 for success, 1 for compile/emission/write errors, and 2 for invalid command lines. Diagnostics include <code>path:line:column</code>, severity, and a message.</p>
+<p><code>--target</code> and <code>-o</code> are required. Choose <code>linux-x64</code> for ELF64 output or <code>windows-x64</code> for PE32+ output. Add <code>--shared</code> for a C-ABI shared library, <code>--lib Name</code> to load a module explicitly, and <code>--lib-dir DIR</code> to override the toolchain library directory. Use <code>--list-libs</code>, <code>--version</code>, or <code>--help</code> to inspect the toolchain.</p>
+<h3 id="exit-codes-and-diagnostics"><span class="heading-num">1.2</span> Exit codes and diagnostics<a class="heading-anchor" href="#exit-codes-and-diagnostics" aria-label="Permalink to Exit codes and diagnostics">#</a></h3>
+<p>Shared libraries cannot use <code>Args</code> built-ins, and struct methods cannot be exported or called through <code>extern</code>. The compiler never overwrites an input file, including through a symlink or hardlink.</p>
+<p>Exit codes are <code>0</code> for success, <code>1</code> for compile, emission, or write errors, and <code>2</code> for an invalid command line. Diagnostics include <code>path:line:column</code>, a severity, and a message.</p>
           </article>
 
           <nav class="page-nav" aria-label="Documentation pagination">
-<a class="page-nav-link page-nav-prev" href="../docs/engine.html" rel="prev"><span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg> Previous</span><strong>Engine Plugin</strong></a>
-<a class="page-nav-link page-nav-next" href="../docs/packaging.html" rel="next"><span>Next <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></span><strong>Packaging</strong></a>
+<a class="page-nav-link page-nav-prev" href="../docs/getting-started.html" rel="prev"><span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg> Previous</span><strong>Getting Started</strong></a>
+<a class="page-nav-link page-nav-next" href="../docs/language/index.html" rel="next"><span>Next <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></span><strong>Language Guide</strong></a>
 </nav>
         </main>
 
@@ -195,15 +193,17 @@
           <div class="toc-sticky">
             <span class="toc-title">On this page</span>
             <nav class="toc-list" aria-label="On this page">
-<a class="toc-link toc-l2" href="#command-line">Command line</a>
+<a class="toc-link toc-l2" href="#command-line">1 Command line</a>
+<a class="toc-link toc-l3" href="#invocation">1.1 Invocation</a>
+<a class="toc-link toc-l3" href="#exit-codes-and-diagnostics">1.2 Exit codes and diagnostics</a>
 </nav>
           </div>
         </aside>
       </div>
 
       <footer class="docs-footer">
-        <span>Nife docs / v0.9.0 / Generated from repository Markdown and <code>lib/catalog.json</code>.</span>
-        <span><a href="https://github.com/DauphinDM/nife/blob/development/README.md">README source</a> / <a href="https://github.com/DauphinDM/nife/issues">Report an issue</a> / <a href="../docs/index.html#sources">All docs sources</a></span>
+        <span>Nife docs / v0.9.0 / Linux ELF64 and Windows PE32+.</span>
+        <span><a href="https://github.com/DauphinDM/nife">GitHub repository</a> / <a href="https://github.com/DauphinDM/nife/issues">Report an issue</a></span>
       </footer>
     </div>
   </div>

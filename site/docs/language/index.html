@@ -99,38 +99,33 @@
         </button>
       </div>
       <nav class="sidebar-nav" aria-label="Docs sections">
-        <div class="sidebar-group"><span class="sidebar-label">Start here</span><ul>
+        <div class="sidebar-group"><span class="sidebar-label">Overview</span><ul>
 <li><a href="../../docs/index.html">Docs Home</a></li>
-<li><a href="../../docs/getting-started.html">Getting Started</a></li>
 </ul></div>
-<div class="sidebar-group"><span class="sidebar-label">Language</span><ul>
-<li><a href="../../docs/language/index.html" class="is-active" aria-current="page">Language Guide</a></li>
-<li><a href="../../docs/language/built-ins.html">Built-ins</a></li>
-<li><a href="../../docs/language/rules.html">Language Rules</a></li>
+<div class="sidebar-group"><span class="sidebar-label">1 · Getting started</span><ul>
+<li><a href="../../docs/getting-started.html"><span class="nav-num">01</span> Getting Started</a></li>
+<li><a href="../../docs/cli.html"><span class="nav-num">02</span> Command Line</a></li>
 </ul></div>
-<div class="sidebar-group"><span class="sidebar-label">Reference</span><ul>
-<li><a href="../../docs/reference/libraries.html">Libraries &amp; API</a></li>
-<li><a href="../../docs/reference/catalog.html">Library Catalog<span class="nav-count">48</span></a></li>
-<li><a href="../../docs/reference/abi.html">Shared Libraries &amp; ABI</a></li>
-<li><a href="../../docs/reference/readme.html">Full README</a></li>
-<li><a href="../../docs/reference/limits.html">Limits &amp; Status</a></li>
+<div class="sidebar-group"><span class="sidebar-label">2 · Language</span><ul>
+<li><a href="../../docs/language/index.html" class="is-active" aria-current="page"><span class="nav-num">03</span> Language Guide</a></li>
+<li><a href="../../docs/language/built-ins.html"><span class="nav-num">04</span> Built-ins</a></li>
+<li><a href="../../docs/language/rules.html"><span class="nav-num">05</span> Language Rules</a></li>
 </ul></div>
-<div class="sidebar-group"><span class="sidebar-label">Guides</span><ul>
-<li><a href="../../docs/examples.html">Examples<span class="nav-count">11</span></a></li>
-<li><a href="../../docs/engine.html">Engine Plugin</a></li>
-<li><a href="../../docs/cli.html">CLI</a></li>
-<li><a href="../../docs/packaging.html">Packaging</a></li>
-<li><a href="../../docs/packaging-linux.html">Linux Packaging</a></li>
-<li><a href="../../docs/packaging-windows.html">Windows Packaging</a></li>
-<li><a href="../../docs/release-guide.html">Release Guide</a></li>
-<li><a href="../../docs/performance.html">Performance</a></li>
+<div class="sidebar-group"><span class="sidebar-label">3 · Standard library</span><ul>
+<li><a href="../../docs/reference/libraries.html"><span class="nav-num">06</span> Libraries &amp; API</a></li>
+<li><a href="../../docs/reference/catalog.html"><span class="nav-num">07</span> Library Catalog<span class="nav-count">48</span></a></li>
+<li><a href="../../docs/reference/abi.html"><span class="nav-num">08</span> Shared Libraries &amp; ABI</a></li>
 </ul></div>
-<div class="sidebar-group"><span class="sidebar-label">Internals</span><ul>
-<li><a href="../../docs/compiler.html">Compiler Source</a></li>
-<li><a href="../../docs/testing.html">Testing</a></li>
-<li><a href="../../docs/changelog.html">Changelog</a></li>
-<li><a href="../../docs/neat.html">Neat UI</a></li>
-<li><a href="../../docs/shaders.html">Shaders</a></li>
+<div class="sidebar-group"><span class="sidebar-label">4 · Guides</span><ul>
+<li><a href="../../docs/examples.html"><span class="nav-num">09</span> Examples<span class="nav-count">11</span></a></li>
+<li><a href="../../docs/neat.html"><span class="nav-num">10</span> Neat UI</a></li>
+<li><a href="../../docs/engine.html"><span class="nav-num">11</span> Engine Plugin</a></li>
+<li><a href="../../docs/packaging.html"><span class="nav-num">12</span> Installation &amp; Packages</a></li>
+<li><a href="../../docs/performance.html"><span class="nav-num">13</span> Performance</a></li>
+</ul></div>
+<div class="sidebar-group"><span class="sidebar-label">5 · Reference</span><ul>
+<li><a href="../../docs/reference/limits.html"><span class="nav-num">14</span> Limits &amp; Status</a></li>
+<li><a href="../../docs/changelog.html"><span class="nav-num">15</span> Changelog</a></li>
 </ul></div>
       </nav>
       <div class="sidebar-foot">
@@ -145,7 +140,7 @@
         <ol>
           <li><a href="../../index.html">Home</a></li>
           <li><a href="../../docs/index.html">Docs</a></li>
-          <li><span>Language</span></li><li aria-current="page">Language guide</li>
+          <li><span>2 · Language</span></li><li aria-current="page">Language guide</li>
         </ol>
       </nav>
 
@@ -156,24 +151,22 @@
             <p class="page-lede">Nife&#x27;s language guide: memory and ownership, control flow and matching, values and aggregates, generics and constants, operators, imports, delegates, closures and C interop.</p>
             <p class="page-meta">
               <span>Nife docs v0.9.0</span>
-              <span class="page-meta-sep" aria-hidden="true">/</span>
-              <a href="../../docs/index.html#sources">Source files</a>
             </p>
           </header>
 
           <details class="toc-mobile"><summary><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg> On this page <svg class="icon toc-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><nav aria-label="On this page">
-<a class="toc-link toc-l2" href="#memory-and-ownership">Memory and ownership</a>
-<a class="toc-link toc-l2" href="#control-flow-and-matching">Control flow and matching</a>
-<a class="toc-link toc-l2" href="#values-structs-and-aggregates">Values, structs, and aggregates</a>
-<a class="toc-link toc-l2" href="#generics-constants-and-interfaces">Generics, constants, and interfaces</a>
-<a class="toc-link toc-l2" href="#operators-and-conversions">Operators and conversions</a>
-<a class="toc-link toc-l2" href="#importing-modules-delegates-closures-and-c-interop">Importing modules, delegates, closures, and C interop</a>
+<a class="toc-link toc-l2" href="#memory-and-ownership">1 Memory and ownership</a>
+<a class="toc-link toc-l2" href="#control-flow-and-matching">2 Control flow and matching</a>
+<a class="toc-link toc-l2" href="#values-structs-and-aggregates">3 Values, structs, and aggregates</a>
+<a class="toc-link toc-l2" href="#generics-constants-and-interfaces">4 Generics, constants, and interfaces</a>
+<a class="toc-link toc-l2" href="#operators-and-conversions">5 Operators and conversions</a>
+<a class="toc-link toc-l2" href="#importing-modules-delegates-closures-and-c-interop">6 Importing modules, delegates, closures, and C interop</a>
 </nav></details>
 
           <article class="prose">
-            <aside class="doc-note"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><p><strong>How to read this guide.</strong> These sections cover the language surface with compiling examples. For compiler built-ins see <a href="../../docs/language/built-ins.html">Built-ins</a>; for the implementation-level rules and edge cases see <a href="../../docs/language/rules.html">Language Rules</a>; for every library API see the <a href="../../docs/reference/libraries.html">Libraries &amp; API reference</a>.</p></aside>
-<p>Nife is intentionally compact. Values are explicit, aggregates are copied or moved according to ownership rules, and control flow is expression-friendly. These snippets compile as written. Full diagnostics and edge-case rules live in <a href="../../docs/reference/libraries.html">lib/README.md</a> and the other docs linked at the bottom.</p>
-<h2 id="memory-and-ownership">Memory and ownership<a class="heading-anchor" href="#memory-and-ownership" aria-label="Permalink to Memory and ownership">#</a></h2>
+            <aside class="doc-note"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><p><strong>How to read this guide.</strong> These chapters cover the language surface with compiling examples. For compiler built-ins see <a href="../../docs/language/built-ins.html">Built-ins</a>; for the detailed semantics see <a href="../../docs/language/rules.html">Language Rules</a>; for every library API see the <a href="../../docs/reference/libraries.html">Libraries &amp; API reference</a>.</p></aside>
+<p>Nife stays deliberately small. Values are explicit, aggregates are copied or moved according to ownership rules, and control flow works as expressions. Every snippet in this chapter compiles as written. For the complete language surface and edge cases, continue to <a href="../../docs/language/rules.html#language-rules-worth-knowing">Language Rules</a> and <a href="../../docs/reference/libraries.html">Libraries &amp; API</a>.</p>
+<h2 id="memory-and-ownership"><span class="heading-num">1</span> Memory and ownership<a class="heading-anchor" href="#memory-and-ownership" aria-label="Permalink to Memory and ownership">#</a></h2>
 <div class="code-block">
   <div class="code-head"><span class="code-lang">nife</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-nife">using std;
@@ -223,7 +216,7 @@ indexing (<code>data[0]</code>) and <code>str</code> views remain deferred (<cod
 captured roots <code>E0712</code>. Byte slices, returned views/borrows, lifetime annotations, view fields
 declared in structs, and GC remain deferred; generic enum views remain unsupported (<code>E0606</code>).</li>
 </ul>
-<h2 id="control-flow-and-matching">Control flow and matching<a class="heading-anchor" href="#control-flow-and-matching" aria-label="Permalink to Control flow and matching">#</a></h2>
+<h2 id="control-flow-and-matching"><span class="heading-num">2</span> Control flow and matching<a class="heading-anchor" href="#control-flow-and-matching" aria-label="Permalink to Control flow and matching">#</a></h2>
 <div class="code-block">
   <div class="code-head"><span class="code-lang">nife</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-nife">private str Bucket(i32 n) =&gt; match (n) {
@@ -258,7 +251,7 @@ arm-local scopes; <code>Some(v)</code> copies immutable payload fields.</li>
 <li>Payload-free enums are nominal 4-byte scalars with <code>i32</code> discriminants (explicit, incrementing, or
 negative) and same-type <code>==</code>, <code>!=</code>, and ternary.</li>
 </ul>
-<h2 id="values-structs-and-aggregates">Values, structs, and aggregates<a class="heading-anchor" href="#values-structs-and-aggregates" aria-label="Permalink to Values, structs, and aggregates">#</a></h2>
+<h2 id="values-structs-and-aggregates"><span class="heading-num">3</span> Values, structs, and aggregates<a class="heading-anchor" href="#values-structs-and-aggregates" aria-label="Permalink to Values, structs, and aggregates">#</a></h2>
 <ul>
 <li>Scalars are <code>i32</code>, <code>i64</code>, <code>u32</code>, <code>u64</code>, <code>f32</code>, <code>f64</code>, <code>bool</code>, <code>str</code>, and <code>buffer</code>. Integers default to
 <code>i32</code>, floats to <code>f64</code>, and <code>as</code> converts explicitly.</li>
@@ -296,7 +289,7 @@ expected type context.</li>
 <li>Generic and const-generic Copy instances compare structurally; Move values, unsupported elements such as
 delegates, and mismatched types are rejected.</li>
 </ul>
-<h2 id="generics-constants-and-interfaces">Generics, constants, and interfaces<a class="heading-anchor" href="#generics-constants-and-interfaces" aria-label="Permalink to Generics, constants, and interfaces">#</a></h2>
+<h2 id="generics-constants-and-interfaces"><span class="heading-num">4</span> Generics, constants, and interfaces<a class="heading-anchor" href="#generics-constants-and-interfaces" aria-label="Permalink to Generics, constants, and interfaces">#</a></h2>
 <div class="code-block">
   <div class="code-head"><span class="code-lang">nife</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-nife">public struct Fixed&lt;T, const N: i32&gt; {
@@ -378,7 +371,7 @@ allowed in conditions, but every const parameter and final argument is <code>i32
 <li>Generic type arguments and enum payloads must be Copy. Generic declarations cannot be <code>export</code> or
 <code>extern</code>.</li>
 </ul>
-<h2 id="operators-and-conversions">Operators and conversions<a class="heading-anchor" href="#operators-and-conversions" aria-label="Permalink to Operators and conversions">#</a></h2>
+<h2 id="operators-and-conversions"><span class="heading-num">5</span> Operators and conversions<a class="heading-anchor" href="#operators-and-conversions" aria-label="Permalink to Operators and conversions">#</a></h2>
 <div class="code-block">
   <div class="code-head"><span class="code-lang">nife</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-nife">public struct Vec2 {
@@ -412,7 +405,7 @@ There are no implicit or chained conversions.</li>
 ownership, and views in their bodies. Operators have no compile-time evaluation or generic-inference
 role.</li>
 </ul>
-<h2 id="importing-modules-delegates-closures-and-c-interop">Importing modules, delegates, closures, and C interop<a class="heading-anchor" href="#importing-modules-delegates-closures-and-c-interop" aria-label="Permalink to Importing modules, delegates, closures, and C interop">#</a></h2>
+<h2 id="importing-modules-delegates-closures-and-c-interop"><span class="heading-num">6</span> Importing modules, delegates, closures, and C interop<a class="heading-anchor" href="#importing-modules-delegates-closures-and-c-interop" aria-label="Permalink to Importing modules, delegates, closures, and C interop">#</a></h2>
 <ul>
 <li><code>using Namespace;</code> imports a whole namespace; <code>using Path.Join;</code> imports one symbol; <code>using Math as M;</code>
 creates a namespace alias (<code>M.Sqrt</code>, <code>O.Option.Some</code>).</li>
@@ -441,7 +434,7 @@ built-ins are unavailable in shared mode.</li>
           </article>
 
           <nav class="page-nav" aria-label="Documentation pagination">
-<a class="page-nav-link page-nav-prev" href="../../docs/getting-started.html" rel="prev"><span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg> Previous</span><strong>Getting Started</strong></a>
+<a class="page-nav-link page-nav-prev" href="../../docs/cli.html" rel="prev"><span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg> Previous</span><strong>Command Line</strong></a>
 <a class="page-nav-link page-nav-next" href="../../docs/language/built-ins.html" rel="next"><span>Next <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></span><strong>Built-ins</strong></a>
 </nav>
         </main>
@@ -450,20 +443,20 @@ built-ins are unavailable in shared mode.</li>
           <div class="toc-sticky">
             <span class="toc-title">On this page</span>
             <nav class="toc-list" aria-label="On this page">
-<a class="toc-link toc-l2" href="#memory-and-ownership">Memory and ownership</a>
-<a class="toc-link toc-l2" href="#control-flow-and-matching">Control flow and matching</a>
-<a class="toc-link toc-l2" href="#values-structs-and-aggregates">Values, structs, and aggregates</a>
-<a class="toc-link toc-l2" href="#generics-constants-and-interfaces">Generics, constants, and interfaces</a>
-<a class="toc-link toc-l2" href="#operators-and-conversions">Operators and conversions</a>
-<a class="toc-link toc-l2" href="#importing-modules-delegates-closures-and-c-interop">Importing modules, delegates, closures, and C interop</a>
+<a class="toc-link toc-l2" href="#memory-and-ownership">1 Memory and ownership</a>
+<a class="toc-link toc-l2" href="#control-flow-and-matching">2 Control flow and matching</a>
+<a class="toc-link toc-l2" href="#values-structs-and-aggregates">3 Values, structs, and aggregates</a>
+<a class="toc-link toc-l2" href="#generics-constants-and-interfaces">4 Generics, constants, and interfaces</a>
+<a class="toc-link toc-l2" href="#operators-and-conversions">5 Operators and conversions</a>
+<a class="toc-link toc-l2" href="#importing-modules-delegates-closures-and-c-interop">6 Importing modules, delegates, closures, and C interop</a>
 </nav>
           </div>
         </aside>
       </div>
 
       <footer class="docs-footer">
-        <span>Nife docs / v0.9.0 / Generated from repository Markdown and <code>lib/catalog.json</code>.</span>
-        <span><a href="https://github.com/DauphinDM/nife/blob/development/README.md">README source</a> / <a href="https://github.com/DauphinDM/nife/issues">Report an issue</a> / <a href="../../docs/index.html#sources">All docs sources</a></span>
+        <span>Nife docs / v0.9.0 / Linux ELF64 and Windows PE32+.</span>
+        <span><a href="https://github.com/DauphinDM/nife">GitHub repository</a> / <a href="https://github.com/DauphinDM/nife/issues">Report an issue</a></span>
       </footer>
     </div>
   </div>

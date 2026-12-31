@@ -99,38 +99,33 @@
         </button>
       </div>
       <nav class="sidebar-nav" aria-label="Docs sections">
-        <div class="sidebar-group"><span class="sidebar-label">Start here</span><ul>
+        <div class="sidebar-group"><span class="sidebar-label">Overview</span><ul>
 <li><a href="../../docs/index.html">Docs Home</a></li>
-<li><a href="../../docs/getting-started.html">Getting Started</a></li>
 </ul></div>
-<div class="sidebar-group"><span class="sidebar-label">Language</span><ul>
-<li><a href="../../docs/language/index.html">Language Guide</a></li>
-<li><a href="../../docs/language/built-ins.html" class="is-active" aria-current="page">Built-ins</a></li>
-<li><a href="../../docs/language/rules.html">Language Rules</a></li>
+<div class="sidebar-group"><span class="sidebar-label">1 · Getting started</span><ul>
+<li><a href="../../docs/getting-started.html"><span class="nav-num">01</span> Getting Started</a></li>
+<li><a href="../../docs/cli.html"><span class="nav-num">02</span> Command Line</a></li>
 </ul></div>
-<div class="sidebar-group"><span class="sidebar-label">Reference</span><ul>
-<li><a href="../../docs/reference/libraries.html">Libraries &amp; API</a></li>
-<li><a href="../../docs/reference/catalog.html">Library Catalog<span class="nav-count">48</span></a></li>
-<li><a href="../../docs/reference/abi.html">Shared Libraries &amp; ABI</a></li>
-<li><a href="../../docs/reference/readme.html">Full README</a></li>
-<li><a href="../../docs/reference/limits.html">Limits &amp; Status</a></li>
+<div class="sidebar-group"><span class="sidebar-label">2 · Language</span><ul>
+<li><a href="../../docs/language/index.html"><span class="nav-num">03</span> Language Guide</a></li>
+<li><a href="../../docs/language/built-ins.html" class="is-active" aria-current="page"><span class="nav-num">04</span> Built-ins</a></li>
+<li><a href="../../docs/language/rules.html"><span class="nav-num">05</span> Language Rules</a></li>
 </ul></div>
-<div class="sidebar-group"><span class="sidebar-label">Guides</span><ul>
-<li><a href="../../docs/examples.html">Examples<span class="nav-count">11</span></a></li>
-<li><a href="../../docs/engine.html">Engine Plugin</a></li>
-<li><a href="../../docs/cli.html">CLI</a></li>
-<li><a href="../../docs/packaging.html">Packaging</a></li>
-<li><a href="../../docs/packaging-linux.html">Linux Packaging</a></li>
-<li><a href="../../docs/packaging-windows.html">Windows Packaging</a></li>
-<li><a href="../../docs/release-guide.html">Release Guide</a></li>
-<li><a href="../../docs/performance.html">Performance</a></li>
+<div class="sidebar-group"><span class="sidebar-label">3 · Standard library</span><ul>
+<li><a href="../../docs/reference/libraries.html"><span class="nav-num">06</span> Libraries &amp; API</a></li>
+<li><a href="../../docs/reference/catalog.html"><span class="nav-num">07</span> Library Catalog<span class="nav-count">48</span></a></li>
+<li><a href="../../docs/reference/abi.html"><span class="nav-num">08</span> Shared Libraries &amp; ABI</a></li>
 </ul></div>
-<div class="sidebar-group"><span class="sidebar-label">Internals</span><ul>
-<li><a href="../../docs/compiler.html">Compiler Source</a></li>
-<li><a href="../../docs/testing.html">Testing</a></li>
-<li><a href="../../docs/changelog.html">Changelog</a></li>
-<li><a href="../../docs/neat.html">Neat UI</a></li>
-<li><a href="../../docs/shaders.html">Shaders</a></li>
+<div class="sidebar-group"><span class="sidebar-label">4 · Guides</span><ul>
+<li><a href="../../docs/examples.html"><span class="nav-num">09</span> Examples<span class="nav-count">11</span></a></li>
+<li><a href="../../docs/neat.html"><span class="nav-num">10</span> Neat UI</a></li>
+<li><a href="../../docs/engine.html"><span class="nav-num">11</span> Engine Plugin</a></li>
+<li><a href="../../docs/packaging.html"><span class="nav-num">12</span> Installation &amp; Packages</a></li>
+<li><a href="../../docs/performance.html"><span class="nav-num">13</span> Performance</a></li>
+</ul></div>
+<div class="sidebar-group"><span class="sidebar-label">5 · Reference</span><ul>
+<li><a href="../../docs/reference/limits.html"><span class="nav-num">14</span> Limits &amp; Status</a></li>
+<li><a href="../../docs/changelog.html"><span class="nav-num">15</span> Changelog</a></li>
 </ul></div>
       </nav>
       <div class="sidebar-foot">
@@ -145,7 +140,7 @@
         <ol>
           <li><a href="../../index.html">Home</a></li>
           <li><a href="../../docs/index.html">Docs</a></li>
-          <li><span>Language</span></li><li aria-current="page">Built-ins</li>
+          <li><span>2 · Language</span></li><li aria-current="page">Built-ins</li>
         </ol>
       </nav>
 
@@ -156,22 +151,20 @@
             <p class="page-lede">Compiler built-in calls available through using std: Args, Str, Buffer, bit reinterpretation, Console and File operations, with exact bounds, failure and exit-code rules.</p>
             <p class="page-meta">
               <span>Nife docs v0.9.0</span>
-              <span class="page-meta-sep" aria-hidden="true">/</span>
-              <a href="../../docs/index.html#sources">Source files</a>
             </p>
           </header>
 
           <details class="toc-mobile"><summary><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg> On this page <svg class="icon toc-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><nav aria-label="On this page">
-<a class="toc-link toc-l2" href="#arguments-and-strings">Arguments and strings</a>
-<a class="toc-link toc-l2" href="#buffers">Buffers</a>
-<a class="toc-link toc-l2" href="#bit-reinterpreting">Bit reinterpreting</a>
-<a class="toc-link toc-l2" href="#console-and-files">Console and files</a>
+<a class="toc-link toc-l2" href="#arguments-and-strings">1 Arguments and strings</a>
+<a class="toc-link toc-l2" href="#buffers">2 Buffers</a>
+<a class="toc-link toc-l2" href="#bit-reinterpreting">3 Bit reinterpreting</a>
+<a class="toc-link toc-l2" href="#console-and-files">4 Console and files</a>
 </nav></details>
 
           <article class="prose">
             <aside class="doc-note" id="built-ins"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg><p><strong><code>std</code> is built in.</strong> Add <code>using std;</code> to a file to call the built-ins by name, or write <code>std.Console.WriteLine(...)</code> without a using directive.</p></aside>
-<p>Lengths, byte offsets, counts, and integer arguments use <code>i32</code>.</p>
-<h2 id="arguments-and-strings">Arguments and strings<a class="heading-anchor" href="#arguments-and-strings" aria-label="Permalink to Arguments and strings">#</a></h2>
+<p>Built-ins are always available through <code>std</code>. They cover arguments, strings, buffers, bit reinterpretation, console I/O, and files, with predictable bounds and failure behavior. Lengths, byte offsets, counts, and integer arguments use <code>i32</code>.</p>
+<h2 id="arguments-and-strings"><span class="heading-num">1</span> Arguments and strings<a class="heading-anchor" href="#arguments-and-strings" aria-label="Permalink to Arguments and strings">#</a></h2>
 <div class="table-wrap" role="region" aria-label="Scrollable table" tabindex="0">
 <table>
 <thead>
@@ -193,7 +186,7 @@
 </table>
 </div>
 <p><code>str</code> values are immutable, NUL-terminated UTF-8. Literal NUL bytes are rejected. Lengths and indices are bytes, not characters. Windows arguments and paths are converted from UTF-16 to UTF-8.</p>
-<h2 id="buffers">Buffers<a class="heading-anchor" href="#buffers" aria-label="Permalink to Buffers">#</a></h2>
+<h2 id="buffers"><span class="heading-num">2</span> Buffers<a class="heading-anchor" href="#buffers" aria-label="Permalink to Buffers">#</a></h2>
 <div class="table-wrap" role="region" aria-label="Scrollable table" tabindex="0">
 <table>
 <thead>
@@ -225,7 +218,7 @@
 </table>
 </div>
 <p>Byte and 32-bit accesses are bounds-checked and exit with status <code>101</code> if the index is outside the buffer, including negative and maximum integer offsets. Generated code shares one cold bounds-failure stub per function, so checked accesses in loops still test each access. The compiler cannot check lengths once a raw pointer has been passed to native code through <code>extern</code>, so keep native calls within the buffer.</p>
-<h2 id="bit-reinterpreting">Bit reinterpreting<a class="heading-anchor" href="#bit-reinterpreting" aria-label="Permalink to Bit reinterpreting">#</a></h2>
+<h2 id="bit-reinterpreting"><span class="heading-num">3</span> Bit reinterpreting<a class="heading-anchor" href="#bit-reinterpreting" aria-label="Permalink to Bit reinterpreting">#</a></h2>
 <div class="table-wrap" role="region" aria-label="Scrollable table" tabindex="0">
 <table>
 <thead>
@@ -240,7 +233,7 @@
 </table>
 </div>
 <p>Unlike <code>as</code>, these functions do not convert the numeric value; they preserve the exact bit pattern. They are useful for writing float data into a <code>buffer</code> for native APIs.</p>
-<h2 id="console-and-files">Console and files<a class="heading-anchor" href="#console-and-files" aria-label="Permalink to Console and files">#</a></h2>
+<h2 id="console-and-files"><span class="heading-num">4</span> Console and files<a class="heading-anchor" href="#console-and-files" aria-label="Permalink to Console and files">#</a></h2>
 <div class="table-wrap" role="region" aria-label="Scrollable table" tabindex="0">
 <table>
 <thead>
@@ -270,18 +263,18 @@
           <div class="toc-sticky">
             <span class="toc-title">On this page</span>
             <nav class="toc-list" aria-label="On this page">
-<a class="toc-link toc-l2" href="#arguments-and-strings">Arguments and strings</a>
-<a class="toc-link toc-l2" href="#buffers">Buffers</a>
-<a class="toc-link toc-l2" href="#bit-reinterpreting">Bit reinterpreting</a>
-<a class="toc-link toc-l2" href="#console-and-files">Console and files</a>
+<a class="toc-link toc-l2" href="#arguments-and-strings">1 Arguments and strings</a>
+<a class="toc-link toc-l2" href="#buffers">2 Buffers</a>
+<a class="toc-link toc-l2" href="#bit-reinterpreting">3 Bit reinterpreting</a>
+<a class="toc-link toc-l2" href="#console-and-files">4 Console and files</a>
 </nav>
           </div>
         </aside>
       </div>
 
       <footer class="docs-footer">
-        <span>Nife docs / v0.9.0 / Generated from repository Markdown and <code>lib/catalog.json</code>.</span>
-        <span><a href="https://github.com/DauphinDM/nife/blob/development/README.md">README source</a> / <a href="https://github.com/DauphinDM/nife/issues">Report an issue</a> / <a href="../../docs/index.html#sources">All docs sources</a></span>
+        <span>Nife docs / v0.9.0 / Linux ELF64 and Windows PE32+.</span>
+        <span><a href="https://github.com/DauphinDM/nife">GitHub repository</a> / <a href="https://github.com/DauphinDM/nife/issues">Report an issue</a></span>
       </footer>
     </div>
   </div>

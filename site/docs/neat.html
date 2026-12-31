@@ -99,38 +99,33 @@
         </button>
       </div>
       <nav class="sidebar-nav" aria-label="Docs sections">
-        <div class="sidebar-group"><span class="sidebar-label">Start here</span><ul>
+        <div class="sidebar-group"><span class="sidebar-label">Overview</span><ul>
 <li><a href="../docs/index.html">Docs Home</a></li>
-<li><a href="../docs/getting-started.html">Getting Started</a></li>
 </ul></div>
-<div class="sidebar-group"><span class="sidebar-label">Language</span><ul>
-<li><a href="../docs/language/index.html">Language Guide</a></li>
-<li><a href="../docs/language/built-ins.html">Built-ins</a></li>
-<li><a href="../docs/language/rules.html">Language Rules</a></li>
+<div class="sidebar-group"><span class="sidebar-label">1 · Getting started</span><ul>
+<li><a href="../docs/getting-started.html"><span class="nav-num">01</span> Getting Started</a></li>
+<li><a href="../docs/cli.html"><span class="nav-num">02</span> Command Line</a></li>
 </ul></div>
-<div class="sidebar-group"><span class="sidebar-label">Reference</span><ul>
-<li><a href="../docs/reference/libraries.html">Libraries &amp; API</a></li>
-<li><a href="../docs/reference/catalog.html">Library Catalog<span class="nav-count">48</span></a></li>
-<li><a href="../docs/reference/abi.html">Shared Libraries &amp; ABI</a></li>
-<li><a href="../docs/reference/readme.html">Full README</a></li>
-<li><a href="../docs/reference/limits.html">Limits &amp; Status</a></li>
+<div class="sidebar-group"><span class="sidebar-label">2 · Language</span><ul>
+<li><a href="../docs/language/index.html"><span class="nav-num">03</span> Language Guide</a></li>
+<li><a href="../docs/language/built-ins.html"><span class="nav-num">04</span> Built-ins</a></li>
+<li><a href="../docs/language/rules.html"><span class="nav-num">05</span> Language Rules</a></li>
 </ul></div>
-<div class="sidebar-group"><span class="sidebar-label">Guides</span><ul>
-<li><a href="../docs/examples.html">Examples<span class="nav-count">11</span></a></li>
-<li><a href="../docs/engine.html">Engine Plugin</a></li>
-<li><a href="../docs/cli.html">CLI</a></li>
-<li><a href="../docs/packaging.html">Packaging</a></li>
-<li><a href="../docs/packaging-linux.html">Linux Packaging</a></li>
-<li><a href="../docs/packaging-windows.html">Windows Packaging</a></li>
-<li><a href="../docs/release-guide.html">Release Guide</a></li>
-<li><a href="../docs/performance.html">Performance</a></li>
+<div class="sidebar-group"><span class="sidebar-label">3 · Standard library</span><ul>
+<li><a href="../docs/reference/libraries.html"><span class="nav-num">06</span> Libraries &amp; API</a></li>
+<li><a href="../docs/reference/catalog.html"><span class="nav-num">07</span> Library Catalog<span class="nav-count">48</span></a></li>
+<li><a href="../docs/reference/abi.html"><span class="nav-num">08</span> Shared Libraries &amp; ABI</a></li>
 </ul></div>
-<div class="sidebar-group"><span class="sidebar-label">Internals</span><ul>
-<li><a href="../docs/compiler.html">Compiler Source</a></li>
-<li><a href="../docs/testing.html">Testing</a></li>
-<li><a href="../docs/changelog.html">Changelog</a></li>
-<li><a href="../docs/neat.html" class="is-active" aria-current="page">Neat UI</a></li>
-<li><a href="../docs/shaders.html">Shaders</a></li>
+<div class="sidebar-group"><span class="sidebar-label">4 · Guides</span><ul>
+<li><a href="../docs/examples.html"><span class="nav-num">09</span> Examples<span class="nav-count">11</span></a></li>
+<li><a href="../docs/neat.html" class="is-active" aria-current="page"><span class="nav-num">10</span> Neat UI</a></li>
+<li><a href="../docs/engine.html"><span class="nav-num">11</span> Engine Plugin</a></li>
+<li><a href="../docs/packaging.html"><span class="nav-num">12</span> Installation &amp; Packages</a></li>
+<li><a href="../docs/performance.html"><span class="nav-num">13</span> Performance</a></li>
+</ul></div>
+<div class="sidebar-group"><span class="sidebar-label">5 · Reference</span><ul>
+<li><a href="../docs/reference/limits.html"><span class="nav-num">14</span> Limits &amp; Status</a></li>
+<li><a href="../docs/changelog.html"><span class="nav-num">15</span> Changelog</a></li>
 </ul></div>
       </nav>
       <div class="sidebar-foot">
@@ -145,7 +140,7 @@
         <ol>
           <li><a href="../index.html">Home</a></li>
           <li><a href="../docs/index.html">Docs</a></li>
-          <li><span>Internals</span></li><li aria-current="page">Neat UI markup &amp; runtime</li>
+          <li><span>4 · Guides</span></li><li aria-current="page">Neat UI markup &amp; runtime</li>
         </ol>
       </nav>
 
@@ -156,27 +151,23 @@
             <p class="page-lede">Neat&#x27;s XML markup, native CSS subset, runtime bridge and GTK 3 / Win32 helper, plus validation and browser-preview tooling.</p>
             <p class="page-meta">
               <span>Nife docs v0.9.0</span>
-              <span class="page-meta-sep" aria-hidden="true">/</span>
-              <a href="../docs/index.html#sources">Source files</a>
             </p>
           </header>
 
           <details class="toc-mobile"><summary><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg> On this page <svg class="icon toc-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><nav aria-label="On this page">
-<a class="toc-link toc-l2" href="#markup">Markup</a>
-<a class="toc-link toc-l2" href="#runtime-bridge">Runtime bridge</a>
+<a class="toc-link toc-l2" href="#markup">1 Markup</a>
+<a class="toc-link toc-l2" href="#runtime-bridge">2 Runtime bridge</a>
 </nav></details>
 
           <article class="prose">
-            <p>Neat is Nife's optional XML/CSS UI library. The native helper (<code>libneatui.so</code>
-on Linux with GTK 3, <code>neatui.dll</code> on Windows with Win32 controls/GDI) parses
-<code>*.ui.xml</code> and <code>*.ui.css</code> at runtime and renders native controls. Neat does
-not depend on <code>Nife.WebFrame</code> and needs no asset pack or build step.</p>
+            <p>Neat is Nife's optional XML and CSS user-interface library. Native controls are rendered by <code>libneatui.so</code> on Linux (GTK 3) and <code>neatui.dll</code> on Windows (Win32 and GDI). At runtime the helper reads <code>*.ui.xml</code> and <code>*.ui.css</code> directly: there is no asset pack, no separate build step, and no dependency on <code>Nife.WebFrame</code>.</p>
+<p>Build and run a Neat app like any other Nife program:</p>
 <div class="code-block">
   <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-sh">nifec --target linux-x64 --lib-dir lib -o build/app src/main.nife
 ./build/app</code></pre>
 </div>
-<p><code>src/main.nife</code> uses the optional <code>Neat</code> library and references only the markup and stylesheet:</p>
+<p>A minimal <code>src/main.nife</code> uses the optional <code>Neat</code> library and points at its markup and stylesheet:</p>
 <div class="code-block">
   <div class="code-head"><span class="code-lang">nife</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-nife">using Neat;
@@ -186,7 +177,7 @@ public i32 Main() =&gt; Neat.Run("Neat App", 960, 640, "src/app.ui.xml", "src/ap
 <code>WebView2-LICENSE.txt</code> for Windows) beside the executable from
 <code>share/nife/native/&lt;target&gt;/</code> or <code>--native-dir DIR</code>. <code>Neat.Open</code>/<code>Neat.Run</code>
 return <code>0</code> on failure; <code>Neat.LastError(0, ...)</code> reports startup errors.</p>
-<h2 id="markup">Markup<a class="heading-anchor" href="#markup" aria-label="Permalink to Markup">#</a></h2>
+<h2 id="markup"><span class="heading-num">1</span> Markup<a class="heading-anchor" href="#markup" aria-label="Permalink to Markup">#</a></h2>
 <p>Root: <code>&lt;ui title="..." width="960" height="640" theme="auto|dark|light" name="..."&gt;</code>.
 Containers: <code>row</code>, <code>col</code>, <code>panel</code>, <code>card</code>, <code>grid cols="1..8"</code>, <code>scroll</code>, <code>spacer</code>, <code>divider</code>.
 Text: <code>text</code>, <code>label</code>, <code>heading level="1..6"</code>, <code>badge</code>, <code>button action="..." kind="primary|secondary|ghost|danger"</code>.
@@ -199,7 +190,7 @@ Optional embedded view: <code>webview</code> (alias <code>webframe</code>) embed
 padding/margin/gap, flex row/column sizing, widths/heights/min/max sizes,
 font size/weight, text alignment, opacity, visibility, and scroll containers.
 Unsupported browser-only properties are ignored by the native renderer.</p>
-<h2 id="runtime-bridge">Runtime bridge<a class="heading-anchor" href="#runtime-bridge" aria-label="Permalink to Runtime bridge">#</a></h2>
+<h2 id="runtime-bridge"><span class="heading-num">2</span> Runtime bridge<a class="heading-anchor" href="#runtime-bridge" aria-label="Permalink to Runtime bridge">#</a></h2>
 <p>Native controls emit JSON messages polled with <code>Neat.PollMessage</code>:
 <code>{"neat":"event","event":"click|input|change","id":"...","action":"...","name":"...","value":"..."}</code>.
 The helper also sends <code>{"neat":"ready","version":1}</code> after startup. An
@@ -227,16 +218,12 @@ implement every native command detail (for example batched <code>ids</code>).</p
 <code>EventLoadFinished</code>, <code>EventLoadFailed</code>, <code>EventCloseRequested</code>, <code>EventHostError</code>)
 as well as messages. Event/message limits match the JSON bridge: 16-byte event
 header, 1024-byte events, 65,536-byte messages, and 64 queued messages.</p>
-<p><code>tools/neat/neat.py</code> remains a strict markup/CSS validator and browser-preview
-generator (<code>build app.ui.xml --css app.ui.css -o OUT</code>) used by tooling and
-tests. Its generated HTML/CSS/JS files and optional <code>--pack</code> output are only
-for browser previews, never for the native runtime; Arc Nife keeps its own
-browser-side preview compiler for the editor canvas.</p>
+<p><code>tools/neat/neat.py</code> is a strict markup and CSS validator plus a browser-preview generator (<code>build app.ui.xml --css app.ui.css -o OUT</code>). Generated HTML, CSS, and JavaScript files, including <code>--pack</code> output, are for browser previews only and are never loaded by the native runtime. Arc Nife keeps its own browser-side preview compiler for the editor canvas.</p>
           </article>
 
           <nav class="page-nav" aria-label="Documentation pagination">
-<a class="page-nav-link page-nav-prev" href="../docs/changelog.html" rel="prev"><span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg> Previous</span><strong>Changelog</strong></a>
-<a class="page-nav-link page-nav-next" href="../docs/shaders.html" rel="next"><span>Next <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></span><strong>Shaders</strong></a>
+<a class="page-nav-link page-nav-prev" href="../docs/examples.html" rel="prev"><span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg> Previous</span><strong>Examples</strong></a>
+<a class="page-nav-link page-nav-next" href="../docs/engine.html" rel="next"><span>Next <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></span><strong>Engine Plugin</strong></a>
 </nav>
         </main>
 
@@ -244,16 +231,16 @@ browser-side preview compiler for the editor canvas.</p>
           <div class="toc-sticky">
             <span class="toc-title">On this page</span>
             <nav class="toc-list" aria-label="On this page">
-<a class="toc-link toc-l2" href="#markup">Markup</a>
-<a class="toc-link toc-l2" href="#runtime-bridge">Runtime bridge</a>
+<a class="toc-link toc-l2" href="#markup">1 Markup</a>
+<a class="toc-link toc-l2" href="#runtime-bridge">2 Runtime bridge</a>
 </nav>
           </div>
         </aside>
       </div>
 
       <footer class="docs-footer">
-        <span>Nife docs / v0.9.0 / Generated from repository Markdown and <code>lib/catalog.json</code>.</span>
-        <span><a href="https://github.com/DauphinDM/nife/blob/development/README.md">README source</a> / <a href="https://github.com/DauphinDM/nife/issues">Report an issue</a> / <a href="../docs/index.html#sources">All docs sources</a></span>
+        <span>Nife docs / v0.9.0 / Linux ELF64 and Windows PE32+.</span>
+        <span><a href="https://github.com/DauphinDM/nife">GitHub repository</a> / <a href="https://github.com/DauphinDM/nife/issues">Report an issue</a></span>
       </footer>
     </div>
   </div>

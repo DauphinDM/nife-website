@@ -3,18 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Packaging &amp; installation | Nife Docs</title>
-  <meta name="description" content="Release channels, local build commands, library selection, signed package repositories, Homebrew/Scoop/Nix pointers, installer details and license/signing caveats.">
+  <title>Installation &amp; packages | Nife Docs</title>
+  <meta name="description" content="Release channels, choosing libraries, package repositories, Homebrew, Scoop and Nix, the Installation Manager and license/signing caveats.">
   <link rel="canonical" href="https://dauphindm.github.io/nife-website/docs/packaging.html">
-  <meta property="og:title" content="Packaging &amp; installation | Nife Docs">
-  <meta property="og:description" content="Release channels, local build commands, library selection, signed package repositories, Homebrew/Scoop/Nix pointers, installer details and license/signing caveats.">
+  <meta property="og:title" content="Installation &amp; packages | Nife Docs">
+  <meta property="og:description" content="Release channels, choosing libraries, package repositories, Homebrew, Scoop and Nix, the Installation Manager and license/signing caveats.">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Nife">
   <meta property="og:url" content="https://dauphindm.github.io/nife-website/docs/packaging.html">
   <meta property="og:image" content="https://dauphindm.github.io/nife-website/assets/img/screenshots/landscape.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Packaging &amp; installation | Nife Docs">
-  <meta name="twitter:description" content="Release channels, local build commands, library selection, signed package repositories, Homebrew/Scoop/Nix pointers, installer details and license/signing caveats.">
+  <meta name="twitter:title" content="Installation &amp; packages | Nife Docs">
+  <meta name="twitter:description" content="Release channels, choosing libraries, package repositories, Homebrew, Scoop and Nix, the Installation Manager and license/signing caveats.">
   <meta name="twitter:image" content="https://dauphindm.github.io/nife-website/assets/img/screenshots/landscape.png">
   <meta name="nife-version" content="0.9.0">
   <meta name="theme-color" content="#0e0e11">
@@ -99,38 +99,33 @@
         </button>
       </div>
       <nav class="sidebar-nav" aria-label="Docs sections">
-        <div class="sidebar-group"><span class="sidebar-label">Start here</span><ul>
+        <div class="sidebar-group"><span class="sidebar-label">Overview</span><ul>
 <li><a href="../docs/index.html">Docs Home</a></li>
-<li><a href="../docs/getting-started.html">Getting Started</a></li>
 </ul></div>
-<div class="sidebar-group"><span class="sidebar-label">Language</span><ul>
-<li><a href="../docs/language/index.html">Language Guide</a></li>
-<li><a href="../docs/language/built-ins.html">Built-ins</a></li>
-<li><a href="../docs/language/rules.html">Language Rules</a></li>
+<div class="sidebar-group"><span class="sidebar-label">1 · Getting started</span><ul>
+<li><a href="../docs/getting-started.html"><span class="nav-num">01</span> Getting Started</a></li>
+<li><a href="../docs/cli.html"><span class="nav-num">02</span> Command Line</a></li>
 </ul></div>
-<div class="sidebar-group"><span class="sidebar-label">Reference</span><ul>
-<li><a href="../docs/reference/libraries.html">Libraries &amp; API</a></li>
-<li><a href="../docs/reference/catalog.html">Library Catalog<span class="nav-count">48</span></a></li>
-<li><a href="../docs/reference/abi.html">Shared Libraries &amp; ABI</a></li>
-<li><a href="../docs/reference/readme.html">Full README</a></li>
-<li><a href="../docs/reference/limits.html">Limits &amp; Status</a></li>
+<div class="sidebar-group"><span class="sidebar-label">2 · Language</span><ul>
+<li><a href="../docs/language/index.html"><span class="nav-num">03</span> Language Guide</a></li>
+<li><a href="../docs/language/built-ins.html"><span class="nav-num">04</span> Built-ins</a></li>
+<li><a href="../docs/language/rules.html"><span class="nav-num">05</span> Language Rules</a></li>
 </ul></div>
-<div class="sidebar-group"><span class="sidebar-label">Guides</span><ul>
-<li><a href="../docs/examples.html">Examples<span class="nav-count">11</span></a></li>
-<li><a href="../docs/engine.html">Engine Plugin</a></li>
-<li><a href="../docs/cli.html">CLI</a></li>
-<li><a href="../docs/packaging.html" class="is-active" aria-current="page">Packaging</a></li>
-<li><a href="../docs/packaging-linux.html">Linux Packaging</a></li>
-<li><a href="../docs/packaging-windows.html">Windows Packaging</a></li>
-<li><a href="../docs/release-guide.html">Release Guide</a></li>
-<li><a href="../docs/performance.html">Performance</a></li>
+<div class="sidebar-group"><span class="sidebar-label">3 · Standard library</span><ul>
+<li><a href="../docs/reference/libraries.html"><span class="nav-num">06</span> Libraries &amp; API</a></li>
+<li><a href="../docs/reference/catalog.html"><span class="nav-num">07</span> Library Catalog<span class="nav-count">48</span></a></li>
+<li><a href="../docs/reference/abi.html"><span class="nav-num">08</span> Shared Libraries &amp; ABI</a></li>
 </ul></div>
-<div class="sidebar-group"><span class="sidebar-label">Internals</span><ul>
-<li><a href="../docs/compiler.html">Compiler Source</a></li>
-<li><a href="../docs/testing.html">Testing</a></li>
-<li><a href="../docs/changelog.html">Changelog</a></li>
-<li><a href="../docs/neat.html">Neat UI</a></li>
-<li><a href="../docs/shaders.html">Shaders</a></li>
+<div class="sidebar-group"><span class="sidebar-label">4 · Guides</span><ul>
+<li><a href="../docs/examples.html"><span class="nav-num">09</span> Examples<span class="nav-count">11</span></a></li>
+<li><a href="../docs/neat.html"><span class="nav-num">10</span> Neat UI</a></li>
+<li><a href="../docs/engine.html"><span class="nav-num">11</span> Engine Plugin</a></li>
+<li><a href="../docs/packaging.html" class="is-active" aria-current="page"><span class="nav-num">12</span> Installation &amp; Packages</a></li>
+<li><a href="../docs/performance.html"><span class="nav-num">13</span> Performance</a></li>
+</ul></div>
+<div class="sidebar-group"><span class="sidebar-label">5 · Reference</span><ul>
+<li><a href="../docs/reference/limits.html"><span class="nav-num">14</span> Limits &amp; Status</a></li>
+<li><a href="../docs/changelog.html"><span class="nav-num">15</span> Changelog</a></li>
 </ul></div>
       </nav>
       <div class="sidebar-foot">
@@ -145,122 +140,69 @@
         <ol>
           <li><a href="../index.html">Home</a></li>
           <li><a href="../docs/index.html">Docs</a></li>
-          <li><span>Guides</span></li><li aria-current="page">Packaging &amp; installation</li>
+          <li><span>4 · Guides</span></li><li aria-current="page">Installation &amp; packages</li>
         </ol>
       </nav>
 
       <div class="docs-layout">
         <main id="main-content" class="docs-content">
           <header class="page-head">
-            <h1>Packaging &amp; installation</h1>
-            <p class="page-lede">Release channels, local build commands, library selection, signed package repositories, Homebrew/Scoop/Nix pointers, installer details and license/signing caveats.</p>
+            <h1>Installation &amp; packages</h1>
+            <p class="page-lede">Release channels, choosing libraries, package repositories, Homebrew, Scoop and Nix, the Installation Manager and license/signing caveats.</p>
             <p class="page-meta">
               <span>Nife docs v0.9.0</span>
-              <span class="page-meta-sep" aria-hidden="true">/</span>
-              <a href="../docs/index.html#sources">Source files</a>
             </p>
           </header>
 
           <details class="toc-mobile"><summary><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg> On this page <svg class="icon toc-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><nav aria-label="On this page">
-<a class="toc-link toc-l2" href="#release-channels">Release channels</a>
-<a class="toc-link toc-l2" href="#local-builds">Local builds</a>
-<a class="toc-link toc-l2" href="#choosing-libraries">Choosing libraries</a>
-<a class="toc-link toc-l2" href="#package-indexes-and-repositories">Package indexes and repositories</a>
-<a class="toc-link toc-l2" href="#license-and-signing">License and signing</a>
+<a class="toc-link toc-l2" href="#release-channels">1 Release channels</a>
+<a class="toc-link toc-l2" href="#choosing-libraries">2 Choosing libraries</a>
+<a class="toc-link toc-l2" href="#package-managers-and-repositories">3 Package managers and repositories</a>
+<a class="toc-link toc-l2" href="#license-and-signing">4 License and signing</a>
 </nav></details>
 
           <article class="prose">
-            <p>The root <code>VERSION</code> file sets the version to <code>0.9.0</code>.
-Published artifacts and source archives for each tagged version are listed on
-the <a href="https://github.com/DauphinDM/nife/releases" target="_blank" rel="noopener noreferrer">GitHub releases page</a>.
-Build from a checkout when testing changes not yet tagged.</p>
-<h2 id="release-channels">Release channels<a class="heading-anchor" href="#release-channels" aria-label="Permalink to Release channels">#</a></h2>
-<ul>
-<li><strong>Stable</strong> (<code>main</code>, immutable annotated <code>v*</code> tags): built by
-<code>.github/workflows/release.yml</code>, producing the Linux portable tarball, source
-tarball, <code>.deb</code>, compiler AppImage, RPM, Arch package, legacy Windows offline
-installer, and portable ZIP.</li>
-<li><strong>Nightly</strong> (<code>development</code>, rolling lightweight <code>nightly</code> tag): built by
-<code>.github/workflows/nightly.yml</code> on a daily schedule or manual dispatch. The
-prerelease is never marked latest, reuses the base <code>VERSION</code> in artifact and
-installed metadata without a nightly suffix, replaces its previous assets on
-each run, and never publishes AUR or updates package indexes. See the
-<a href="../docs/release-guide.html">release guide</a> for channel rules and verification.</li>
-</ul>
-<h2 id="local-builds">Local builds<a class="heading-anchor" href="#local-builds" aria-label="Permalink to Local builds">#</a></h2>
+            <p>Nife is published as stable releases and rolling nightly builds. Stable releases are built from <code>main</code>, tagged with immutable annotated <code>v*</code> tags, and listed on the <a href="https://github.com/DauphinDM/nife/releases" target="_blank" rel="noopener noreferrer">GitHub releases page</a>. The root <code>VERSION</code> file sets the current release version.</p>
+<h2 id="release-channels"><span class="heading-num">1</span> Release channels<a class="heading-anchor" href="#release-channels" aria-label="Permalink to Release channels">#</a></h2>
 <div class="table-wrap" role="region" aria-label="Scrollable table" tabindex="0">
 <table>
 <thead>
-<tr><th scope="col">Artifact</th><th scope="col">Build command</th></tr>
+<tr><th scope="col">Channel</th><th scope="col">Source</th><th scope="col">What you get</th></tr>
 </thead>
 <tbody>
-<tr><td>Linux portable tarball and native packages</td><td><code>python3 packaging/build_linux.py --format tarball,deb,rpm,appimage</code></td></tr>
-<tr><td>Source archive and local Arch package</td><td><code>python3 packaging/build_linux.py --format src,arch --update-aur-checksum</code></td></tr>
-<tr><td>Nix package</td><td><code>nix build .#nife</code> or <code>python3 packaging/build_linux.py --format nix --nix-build</code></td></tr>
-<tr><td>Legacy offline Windows installer</td><td><code>python3 packaging/windows/build_installer.py</code></td></tr>
-<tr><td>Portable Windows ZIP (build the legacy installer first)</td><td><code>python3 packaging/windows/build_portable.py</code></td></tr>
+<tr><td>Stable</td><td><code>main</code>, immutable <code>v*</code> tags</td><td>Linux portable tarball, <code>.deb</code>, <code>.rpm</code>, AppImage and Arch package; Windows x64 portable ZIP; source tarball. Each asset has a <code>.sha256</code> checksum.</td></tr>
+<tr><td>Nightly</td><td><code>development</code>, rolling <code>nightly</code> tag</td><td>Prerelease builds named <code>&lt;base&gt;-nightly.&lt;YYYYMMDD&gt;</code> from the current version and UTC date. Nightly builds are never marked latest and never update package indexes or AUR.</td></tr>
 </tbody>
 </table>
 </div>
-<p>The Python builders write distribution files under <code>dist/</code>. The checksum
-option also updates the local Arch recipe and <code>.SRCINFO</code>; it does not publish
-to AUR. See the <a href="../docs/packaging-linux.html">Linux guide</a> for prerequisites, paths and
-package checks, or the <a href="../docs/packaging-windows.html">Windows guide</a> for the legacy picker
-and side-by-side installations. The Nife Installation Manager lives in its own
-repository (<a href="https://github.com/DauphinDM/nife-installation-manager" target="_blank" rel="noopener noreferrer">DauphinDM/nife-installation-manager</a>)
-and is no longer built or packaged in Nife releases.</p>
-<p>Linux packages build and stage the real WebFrame helper
-<code>share/nife/native/linux-x64/libnifeweb.so</code>, the native Neat helper
-<code>share/nife/native/linux-x64/libneatui.so</code>, the <code>bin/nifeweb-pack</code> tool, and the
-<code>WebFrame</code>/<code>Neat</code> libraries. Packaging configures CMake with
-<code>-DNIFE_WEBFRAME_REQUIRE_WEBKITGTK=ON</code>, so it fails instead of shipping the
-unsupported stub. The WebFrame helper and optional Neat embeds link the system
-WebKitGTK 4.1 and GTK 3 runtime declared by the Debian, RPM, Arch, and Nix
-recipes; Neat's own controls are native GTK 3, no WebKit/Chromium or Node
-engine is bundled. The Windows compiler component includes <code>bin\nifeweb-pack.exe</code>,
-<code>share\nife\native\windows-x64\nifeweb.dll</code>, <code>neatui.dll</code> (Win32 native Neat),
-<code>WebView2Loader.dll</code>, and <code>WebView2-LICENSE.txt</code>; the installed Evergreen
-WebView2 runtime is a system prerequisite for WebFrame and optional embeds, and
-legacy releases are unchanged.</p>
-<h2 id="choosing-libraries">Choosing libraries<a class="heading-anchor" href="#choosing-libraries" aria-label="Permalink to Choosing libraries">#</a></h2>
-<p>Linux binary packages, a full CMake install and the Windows portable ZIP
-include all libraries. For a smaller install, use CMake components or the
-Windows installer. Both use <code>lib/catalog.json</code> to define <code>lib-&lt;lowercase-name&gt;</code>
-components and include their dependencies. For example, <code>lib-ppm</code> includes
-<code>Graphics</code> and <code>lib-json</code> includes <code>Utf8</code>.</p>
-<p>Run <code>nifec --list-libs</code> with the installed 0.9.0 compiler to see available
-names. Use the spelling shown there in source, for example <code>using Ppm;</code>.
-The compiler loads required modules from <code>share/nife/lib</code> automatically.</p>
-<h2 id="package-indexes-and-repositories">Package indexes and repositories<a class="heading-anchor" href="#package-indexes-and-repositories" aria-label="Permalink to Package indexes and repositories">#</a></h2>
-<p>Local builds do not update these distribution channels:</p>
+<p>Use stable releases for projects and daily work. Use nightly builds only to test upcoming changes. Native Windows execution is still unverified; Windows binaries run under Wine in the project's test suite and are not code-signed.</p>
+<h2 id="choosing-libraries"><span class="heading-num">2</span> Choosing libraries<a class="heading-anchor" href="#choosing-libraries" aria-label="Permalink to Choosing libraries">#</a></h2>
+<p>Full Linux packages, a full CMake install, and the Windows portable ZIP include all 48 libraries. For a smaller install, choose components with the <a href="https://github.com/DauphinDM/nife-installation-manager/releases/latest" target="_blank" rel="noopener noreferrer">Nife Installation Manager</a> or CMake <code>--component</code> flags.</p>
+<p>Component selection is driven by <code>lib/catalog.json</code>: each module maps to a <code>lib-&lt;lowercase-name&gt;</code> component and includes its dependencies. For example, <code>lib-ppm</code> includes <code>Graphics</code>, and <code>lib-json</code> includes <code>Utf8</code>. Run <code>nifec --list-libs</code> to see the modules available in your install, then use their names directly in source, such as <code>using Ppm;</code>. The compiler loads required modules from <code>share/nife/lib</code> automatically.</p>
+<h2 id="package-managers-and-repositories"><span class="heading-num">3</span> Package managers and repositories<a class="heading-anchor" href="#package-managers-and-repositories" aria-label="Permalink to Package managers and repositories">#</a></h2>
 <div class="table-wrap" role="region" aria-label="Scrollable table" tabindex="0">
 <table>
 <thead>
-<tr><th scope="col">Index</th><th scope="col">Metadata</th></tr>
+<tr><th scope="col">Channel</th><th scope="col">Metadata or install source</th></tr>
 </thead>
 <tbody>
-<tr><td><a href="https://dauphindm.github.io/nife-packages/" target="_blank" rel="noopener noreferrer">Signed APT, DNF and pacman repositories</a></td><td><code>packaging/indexes/nife-packages/</code> mirrors <code>DauphinDM/nife-packages</code>; signing key fingerprint <code>6956B753A5C1751DA32C42AB6CB270459AF64E01</code>.</td></tr>
-<tr><td>Homebrew</td><td><code>packaging/indexes/homebrew-nife/</code> contains the <code>DauphinDM/homebrew-nife</code> formula.</td></tr>
-<tr><td>Scoop</td><td><code>packaging/indexes/scoop-nife/</code> contains the <code>DauphinDM/scoop-nife</code> bucket manifest.</td></tr>
-<tr><td>winget</td><td><code>packaging/winget/</code> contains the <code>DauphinDM.Nife</code> 0.5.0 portable ZIP manifests.</td></tr>
-<tr><td>Chocolatey</td><td><code>packaging/chocolatey/</code> contains the package specification and install scripts.</td></tr>
+<tr><td>Signed APT, DNF, and pacman repositories</td><td><a href="https://dauphindm.github.io/nife-packages/" target="_blank" rel="noopener noreferrer">nife-packages</a> mirrors <code>packaging/indexes/nife-packages</code>. Signing key fingerprint: <code>6956B753A5C1751DA32C42AB6CB270459AF64E01</code>.</td></tr>
+<tr><td>Homebrew</td><td><code>packaging/indexes/homebrew-nife</code> publishes the formula in <code>DauphinDM/homebrew-nife</code>.</td></tr>
+<tr><td>Scoop</td><td><code>packaging/indexes/scoop-nife</code> publishes the bucket manifest in <code>DauphinDM/scoop-nife</code>.</td></tr>
+<tr><td>winget and Chocolatey</td><td>Manifest and package sources live under <code>packaging/winget</code> and <code>packaging/chocolatey</code>.</td></tr>
 <tr><td>Nix</td><td><code>flake.nix</code> and <code>flake.lock</code> define the local flake and pin <code>nixpkgs</code>.</td></tr>
 </tbody>
 </table>
 </div>
-<p>Stable tagged releases use <code>.github/workflows/release.yml</code>; rolling nightly
-prereleases use <code>.github/workflows/nightly.yml</code>. Nightly builds never publish
-AUR or update package indexes, and stable AUR publication remains on hold as
-described in the <a href="../docs/release-guide.html">release guide</a>. Building these artifacts
-locally does not create a release or change any tag.</p>
-<h2 id="license-and-signing">License and signing<a class="heading-anchor" href="#license-and-signing" aria-label="Permalink to License and signing">#</a></h2>
-<p>The repository has no <code>LICENSE</code> file. <code>LicenseRef-Nife</code> is a metadata
-placeholder, not a license grant. Windows binaries are not code-signed.</p>
+<p>The <a href="https://github.com/DauphinDM/nife-installation-manager/releases/latest" target="_blank" rel="noopener noreferrer">Installation Manager</a> is a separate desktop application that installs, updates, repairs, and removes Nife toolchains and components. It is not built or packaged inside Nife releases. Release and nightly workflows never publish AUR automatically; stable AUR publication remains on hold.</p>
+<p>The graphical examples need SDL2, OpenGL, and Vulkan at runtime. The engine host needs the .NET 10 SDK. The optional Neat helper uses GTK 3 on Linux and Win32 controls on Windows; WebFrame and embedded web views use WebKitGTK 4.1 on Linux and the installed WebView2 runtime on Windows.</p>
+<h2 id="license-and-signing"><span class="heading-num">4</span> License and signing<a class="heading-anchor" href="#license-and-signing" aria-label="Permalink to License and signing">#</a></h2>
+<p>The repository has no <code>LICENSE</code> file. <code>LicenseRef-Nife</code> is metadata, not a license grant. Windows binaries are not code-signed. Review the <a href="../docs/reference/limits.html#limits">Limits &amp; Status</a> page before adopting Nife for a project.</p>
           </article>
 
           <nav class="page-nav" aria-label="Documentation pagination">
-<a class="page-nav-link page-nav-prev" href="../docs/cli.html" rel="prev"><span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg> Previous</span><strong>CLI</strong></a>
-<a class="page-nav-link page-nav-next" href="../docs/packaging-linux.html" rel="next"><span>Next <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></span><strong>Linux Packaging</strong></a>
+<a class="page-nav-link page-nav-prev" href="../docs/engine.html" rel="prev"><span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg> Previous</span><strong>Engine Plugin</strong></a>
+<a class="page-nav-link page-nav-next" href="../docs/performance.html" rel="next"><span>Next <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></span><strong>Performance</strong></a>
 </nav>
         </main>
 
@@ -268,19 +210,18 @@ placeholder, not a license grant. Windows binaries are not code-signed.</p>
           <div class="toc-sticky">
             <span class="toc-title">On this page</span>
             <nav class="toc-list" aria-label="On this page">
-<a class="toc-link toc-l2" href="#release-channels">Release channels</a>
-<a class="toc-link toc-l2" href="#local-builds">Local builds</a>
-<a class="toc-link toc-l2" href="#choosing-libraries">Choosing libraries</a>
-<a class="toc-link toc-l2" href="#package-indexes-and-repositories">Package indexes and repositories</a>
-<a class="toc-link toc-l2" href="#license-and-signing">License and signing</a>
+<a class="toc-link toc-l2" href="#release-channels">1 Release channels</a>
+<a class="toc-link toc-l2" href="#choosing-libraries">2 Choosing libraries</a>
+<a class="toc-link toc-l2" href="#package-managers-and-repositories">3 Package managers and repositories</a>
+<a class="toc-link toc-l2" href="#license-and-signing">4 License and signing</a>
 </nav>
           </div>
         </aside>
       </div>
 
       <footer class="docs-footer">
-        <span>Nife docs / v0.9.0 / Generated from repository Markdown and <code>lib/catalog.json</code>.</span>
-        <span><a href="https://github.com/DauphinDM/nife/blob/development/README.md">README source</a> / <a href="https://github.com/DauphinDM/nife/issues">Report an issue</a> / <a href="../docs/index.html#sources">All docs sources</a></span>
+        <span>Nife docs / v0.9.0 / Linux ELF64 and Windows PE32+.</span>
+        <span><a href="https://github.com/DauphinDM/nife">GitHub repository</a> / <a href="https://github.com/DauphinDM/nife/issues">Report an issue</a></span>
       </footer>
     </div>
   </div>

@@ -4,17 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Performance &amp; benchmarks | Nife Docs</title>
-  <meta name="description" content="Development benchmark medians, the tests/bench.py harness, deterministic fixtures and the Pass 73 head-to-head comparison with Rust.">
+  <meta name="description" content="Development benchmark medians, the deterministic benchmark harness and the Pass 73 head-to-head comparison with Rust.">
   <link rel="canonical" href="https://dauphindm.github.io/nife-website/docs/performance.html">
   <meta property="og:title" content="Performance &amp; benchmarks | Nife Docs">
-  <meta property="og:description" content="Development benchmark medians, the tests/bench.py harness, deterministic fixtures and the Pass 73 head-to-head comparison with Rust.">
+  <meta property="og:description" content="Development benchmark medians, the deterministic benchmark harness and the Pass 73 head-to-head comparison with Rust.">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Nife">
   <meta property="og:url" content="https://dauphindm.github.io/nife-website/docs/performance.html">
   <meta property="og:image" content="https://dauphindm.github.io/nife-website/assets/img/screenshots/landscape.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Performance &amp; benchmarks | Nife Docs">
-  <meta name="twitter:description" content="Development benchmark medians, the tests/bench.py harness, deterministic fixtures and the Pass 73 head-to-head comparison with Rust.">
+  <meta name="twitter:description" content="Development benchmark medians, the deterministic benchmark harness and the Pass 73 head-to-head comparison with Rust.">
   <meta name="twitter:image" content="https://dauphindm.github.io/nife-website/assets/img/screenshots/landscape.png">
   <meta name="nife-version" content="0.9.0">
   <meta name="theme-color" content="#0e0e11">
@@ -99,38 +99,33 @@
         </button>
       </div>
       <nav class="sidebar-nav" aria-label="Docs sections">
-        <div class="sidebar-group"><span class="sidebar-label">Start here</span><ul>
+        <div class="sidebar-group"><span class="sidebar-label">Overview</span><ul>
 <li><a href="../docs/index.html">Docs Home</a></li>
-<li><a href="../docs/getting-started.html">Getting Started</a></li>
 </ul></div>
-<div class="sidebar-group"><span class="sidebar-label">Language</span><ul>
-<li><a href="../docs/language/index.html">Language Guide</a></li>
-<li><a href="../docs/language/built-ins.html">Built-ins</a></li>
-<li><a href="../docs/language/rules.html">Language Rules</a></li>
+<div class="sidebar-group"><span class="sidebar-label">1 · Getting started</span><ul>
+<li><a href="../docs/getting-started.html"><span class="nav-num">01</span> Getting Started</a></li>
+<li><a href="../docs/cli.html"><span class="nav-num">02</span> Command Line</a></li>
 </ul></div>
-<div class="sidebar-group"><span class="sidebar-label">Reference</span><ul>
-<li><a href="../docs/reference/libraries.html">Libraries &amp; API</a></li>
-<li><a href="../docs/reference/catalog.html">Library Catalog<span class="nav-count">48</span></a></li>
-<li><a href="../docs/reference/abi.html">Shared Libraries &amp; ABI</a></li>
-<li><a href="../docs/reference/readme.html">Full README</a></li>
-<li><a href="../docs/reference/limits.html">Limits &amp; Status</a></li>
+<div class="sidebar-group"><span class="sidebar-label">2 · Language</span><ul>
+<li><a href="../docs/language/index.html"><span class="nav-num">03</span> Language Guide</a></li>
+<li><a href="../docs/language/built-ins.html"><span class="nav-num">04</span> Built-ins</a></li>
+<li><a href="../docs/language/rules.html"><span class="nav-num">05</span> Language Rules</a></li>
 </ul></div>
-<div class="sidebar-group"><span class="sidebar-label">Guides</span><ul>
-<li><a href="../docs/examples.html">Examples<span class="nav-count">11</span></a></li>
-<li><a href="../docs/engine.html">Engine Plugin</a></li>
-<li><a href="../docs/cli.html">CLI</a></li>
-<li><a href="../docs/packaging.html">Packaging</a></li>
-<li><a href="../docs/packaging-linux.html">Linux Packaging</a></li>
-<li><a href="../docs/packaging-windows.html">Windows Packaging</a></li>
-<li><a href="../docs/release-guide.html">Release Guide</a></li>
-<li><a href="../docs/performance.html" class="is-active" aria-current="page">Performance</a></li>
+<div class="sidebar-group"><span class="sidebar-label">3 · Standard library</span><ul>
+<li><a href="../docs/reference/libraries.html"><span class="nav-num">06</span> Libraries &amp; API</a></li>
+<li><a href="../docs/reference/catalog.html"><span class="nav-num">07</span> Library Catalog<span class="nav-count">48</span></a></li>
+<li><a href="../docs/reference/abi.html"><span class="nav-num">08</span> Shared Libraries &amp; ABI</a></li>
 </ul></div>
-<div class="sidebar-group"><span class="sidebar-label">Internals</span><ul>
-<li><a href="../docs/compiler.html">Compiler Source</a></li>
-<li><a href="../docs/testing.html">Testing</a></li>
-<li><a href="../docs/changelog.html">Changelog</a></li>
-<li><a href="../docs/neat.html">Neat UI</a></li>
-<li><a href="../docs/shaders.html">Shaders</a></li>
+<div class="sidebar-group"><span class="sidebar-label">4 · Guides</span><ul>
+<li><a href="../docs/examples.html"><span class="nav-num">09</span> Examples<span class="nav-count">11</span></a></li>
+<li><a href="../docs/neat.html"><span class="nav-num">10</span> Neat UI</a></li>
+<li><a href="../docs/engine.html"><span class="nav-num">11</span> Engine Plugin</a></li>
+<li><a href="../docs/packaging.html"><span class="nav-num">12</span> Installation &amp; Packages</a></li>
+<li><a href="../docs/performance.html" class="is-active" aria-current="page"><span class="nav-num">13</span> Performance</a></li>
+</ul></div>
+<div class="sidebar-group"><span class="sidebar-label">5 · Reference</span><ul>
+<li><a href="../docs/reference/limits.html"><span class="nav-num">14</span> Limits &amp; Status</a></li>
+<li><a href="../docs/changelog.html"><span class="nav-num">15</span> Changelog</a></li>
 </ul></div>
       </nav>
       <div class="sidebar-foot">
@@ -145,7 +140,7 @@
         <ol>
           <li><a href="../index.html">Home</a></li>
           <li><a href="../docs/index.html">Docs</a></li>
-          <li><span>Guides</span></li><li aria-current="page">Performance &amp; benchmarks</li>
+          <li><span>4 · Guides</span></li><li aria-current="page">Performance &amp; benchmarks</li>
         </ol>
       </nav>
 
@@ -153,23 +148,22 @@
         <main id="main-content" class="docs-content">
           <header class="page-head">
             <h1>Performance &amp; benchmarks</h1>
-            <p class="page-lede">Development benchmark medians, the tests/bench.py harness, deterministic fixtures and the Pass 73 head-to-head comparison with Rust.</p>
+            <p class="page-lede">Development benchmark medians, the deterministic benchmark harness and the Pass 73 head-to-head comparison with Rust.</p>
             <p class="page-meta">
               <span>Nife docs v0.9.0</span>
-              <span class="page-meta-sep" aria-hidden="true">/</span>
-              <a href="../docs/index.html#sources">Source files</a>
             </p>
           </header>
 
           <details class="toc-mobile"><summary><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg> On this page <svg class="icon toc-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><nav aria-label="On this page">
-<a class="toc-link toc-l2" href="#performance">Performance</a>
-<a class="toc-link toc-l2" href="#benchmarks">Benchmarks</a>
+<a class="toc-link toc-l2" href="#performance">1 Performance</a>
+<a class="toc-link toc-l2" href="#benchmarks">2 Benchmarks</a>
+<a class="toc-link toc-l3" href="#memory-view-benchmark">2.1 Memory-view benchmark</a>
 </nav></details>
 
           <article class="prose">
             <div class="fact-list"><div class="fact-row"><strong>7 / 4 / 4</strong><span>Nife wins / Rust wins / ties across 15 Rust equivalents (Pass 73)</span></div><div class="fact-row"><strong>1.05x</strong><span>Runtime geometric mean in Nife's favor (Rust/Nife)</span></div><div class="fact-row"><strong>71.38x</strong><span>Compile-time geometric mean (Rust/Nife)</span></div><div class="fact-row"><strong>203.81x</strong><span>Binary size geometric mean (Rust/Nife), 154.85x stripped</span></div></div>
-<h2 id="performance">Performance<a class="heading-anchor" href="#performance" aria-label="Permalink to Performance">#</a></h2>
-<p><code>nifec</code> emits compact x86-64 directly, with bounded inlining, loop register placement, SSE2 vector paths, and branch relaxation. Development x86-64 Linux Release medians from <a href="https://github.com/DauphinDM/nife/blob/development/plans/performance.md" target="_blank" rel="noopener noreferrer">plans/performance.md</a>; results depend on hardware and version.</p>
+<h2 id="performance"><span class="heading-num">1</span> Performance<a class="heading-anchor" href="#performance" aria-label="Permalink to Performance">#</a></h2>
+<p>Nife emits compact x86-64 directly, using bounded inlining, register placement for hot loop variables, SSE2 vector paths, and branch relaxation. The table below shows Linux x86-64 release medians from development; exact timings depend on hardware and version.</p>
 <div class="table-wrap" role="region" aria-label="Scrollable table" tabindex="0">
 <table>
 <thead>
@@ -191,8 +185,8 @@
   <pre tabindex="0"><code class="language-sh">python3 tests/bench.py --nifec build/nifec --runs 5 --warmup 1 --json build/bench/results.json
 python3 tests/rust_parity.py --nifec build/nifec --runs 11 --warmup 2</code></pre>
 </div>
-<h2 id="benchmarks">Benchmarks<a class="heading-anchor" href="#benchmarks" aria-label="Permalink to Benchmarks">#</a></h2>
-<p><code>tests/bench.py</code> builds deterministic Nife fixtures from <code>tests/bench/</code> and the <code>landscape</code>, <code>terrain</code>, and <code>tone</code> examples with <code>--target linux-x64</code>, records compile time, then times warm runs:</p>
+<h2 id="benchmarks"><span class="heading-num">2</span> Benchmarks<a class="heading-anchor" href="#benchmarks" aria-label="Permalink to Benchmarks">#</a></h2>
+<p>The benchmark harness (<code>tests/bench.py</code>) builds deterministic Nife fixtures from <code>tests/bench/</code>, plus the <code>landscape</code>, <code>terrain</code>, and <code>tone</code> examples, with <code>--target linux-x64</code>. It records compile time, then times warm runs of each program.</p>
 <div class="code-block">
   <div class="code-head"><span class="code-lang">sh</span><button class="copy-btn" type="button" data-copy aria-label="Copy code"><svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><svg class="icon icon-error" aria-hidden="true"><use href="#i-alert"/></svg><span class="copy-label">Copy</span></button></div>
   <pre tabindex="0"><code class="language-sh">python3 tests/bench.py --nifec build/nifec
@@ -201,14 +195,16 @@ python3 tests/bench.py --nifec build/nifec --filter datetime --runs 11 --warmup 
 python3 tests/bench.py --nifec build/nifec --no-examples --json build/bench/results.json
 python3 tests/bench.py --list</code></pre>
 </div>
-<p><code>datetime</code> checks 50,000 date-to-epoch-day round trips and prints the checksum <code>55592270346</code>. <code>trim</code> trims three 1 MiB mixed-whitespace buffers 16 times each and prints <code>true</code>.</p>
-<p>It is not part of the default CTest run. Each case verifies its deterministic output (or exit status for stdout-sink formatting runs); example cases verify the generated BMP/PPM/WAV artifact size and SHA-256 across every run. Process launch overhead is included in run medians. Fixtures cover memory-lifecycle, view/slice-copy baseline, and Arena frame checks (<code>mem_moves</code>, <code>mem_frame_baseline</code>, <code>mem_frame_arena</code>, <code>mem_view_copy</code>, <code>mem_view_parse</code>, <code>mem_slice_copy</code>), loops (including vectorized canonical i32 loops), recursion, buffer access and allocation (including vectorized byte fill/sum), JSON syntax and word-wise literal validation, Base64 and Hex encode/decode, glob, string scans (SSE2 find/length/equality), long string comparisons, <code>Str.ToBuffer</code> copies, constant-string length/byte folding, SSE2 Text prefix/suffix compares and zero-copy find operations, ASCII case-insensitive comparisons, fixed-size Buffer/Bytes comparisons and copy/move loops, decimal integer parsing, small-input Base64 encode/decode, small Hex decodes, WAV encode/decode, large text replacement, CSV count/field parsing, branches, power-of-two and magic-number 32/64-bit constant div/mod, 64-bit integer formatting, hardware Math.Sqrt/Abs and float power-of-two/negative-literal workloads (<code>floatmath</code>/<code>floatops</code>), Adler-32, CRC-32, UTF-8 ASCII validation, PPM encode/decode, 800x600 <code>FillRect</code> spans, Image Crop/Flip/Resize workloads (including exact 2x downscaling), packed <code>Sort</code> radix sort and <code>Statistics</code> MinMax/Mean/Variance workloads, a collection workload (IntMap/Queue/Heap/IntList), mixed 16/32/64-bit Endian reads/writes, long Path component scans, string/number JSON validation, JSON key lookup, URL encode/decode, INI config lookups, VarInt write/read cycles, 48x <code>Text.Trim</code> over 1 MiB mixed-whitespace buffers, diagonal Graphics lines, Audio volume/mix, integer console formatting, and the example programs. <code>tests/rust_parity.py</code> compiles 15 Rust equivalents under <code>tests/bench/rust/</code> with <code>rustc -O</code> and reports compile/run/binary-size comparisons with exact output/artifact checks. Use the same machine and <code>--runs</code>/<code>--warmup</code> settings when comparing compiler revisions.</p>
-<p>The memory-view benchmark compares <code>mem_view_parse</code> (scanning/validating the same 4096-entry JSON buffer and key lookup through a whole-buffer <code>in buffer</code> view) with <code>mem_view_copy</code> (copying with <code>Bytes.Slice</code>); both print checksum <code>4266347456</code>. Observed medians: compile 3.32 vs 3.42 ms, run 19.173 vs 21.669 ms (-11.5%), binary 12,712 vs 13,304 B.</p>
+<p>Each case checks its deterministic output, or its exit status for stdout-sink formatting runs. Example cases also verify the generated BMP, PPM, or WAV artifact size and SHA-256 on every run. Process launch overhead is included in the reported medians.</p>
+<p>The fixtures cover the language and library hot paths: loops, recursion, buffer allocation and access, SSE2 string and buffer scans, JSON validation and lookup, Base64 and hex codecs, CSV parsing, sorting, math, image and PPM codecs, audio and WAV, collections, endian reads, paths, URL and INI parsing, VarInts, text trimming, graphics, formatting, and the example programs. Use the same machine and the same <code>--runs</code> and <code>--warmup</code> values when comparing compiler revisions.</p>
+<p><code>tests/rust_parity.py</code> compiles 15 Rust equivalents from <code>tests/bench/rust/</code> with <code>rustc -O</code> and reports compile time, runtime, and binary size alongside exact output and artifact checks.</p>
+<h3 id="memory-view-benchmark"><span class="heading-num">2.1</span> Memory-view benchmark<a class="heading-anchor" href="#memory-view-benchmark" aria-label="Permalink to Memory-view benchmark">#</a></h3>
+<p>The memory-view pair compares <code>mem_view_parse</code>, which scans and validates the same 4096-entry JSON buffer and looks up a key through a whole-buffer <code>in buffer</code> view, with <code>mem_view_copy</code>, which copies with <code>Bytes.Slice</code>. Both print checksum <code>4266347456</code>. Observed medians: compile 3.32 vs 3.42 ms, run 19.173 vs 21.669 ms (-11.5%), binary 12,712 vs 13,304 B.</p>
           </article>
 
           <nav class="page-nav" aria-label="Documentation pagination">
-<a class="page-nav-link page-nav-prev" href="../docs/release-guide.html" rel="prev"><span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg> Previous</span><strong>Release Guide</strong></a>
-<a class="page-nav-link page-nav-next" href="../docs/compiler.html" rel="next"><span>Next <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></span><strong>Compiler Source</strong></a>
+<a class="page-nav-link page-nav-prev" href="../docs/packaging.html" rel="prev"><span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg> Previous</span><strong>Installation &amp; Packages</strong></a>
+<a class="page-nav-link page-nav-next" href="../docs/reference/limits.html" rel="next"><span>Next <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></span><strong>Limits &amp; Status</strong></a>
 </nav>
         </main>
 
@@ -216,16 +212,17 @@ python3 tests/bench.py --list</code></pre>
           <div class="toc-sticky">
             <span class="toc-title">On this page</span>
             <nav class="toc-list" aria-label="On this page">
-<a class="toc-link toc-l2" href="#performance">Performance</a>
-<a class="toc-link toc-l2" href="#benchmarks">Benchmarks</a>
+<a class="toc-link toc-l2" href="#performance">1 Performance</a>
+<a class="toc-link toc-l2" href="#benchmarks">2 Benchmarks</a>
+<a class="toc-link toc-l3" href="#memory-view-benchmark">2.1 Memory-view benchmark</a>
 </nav>
           </div>
         </aside>
       </div>
 
       <footer class="docs-footer">
-        <span>Nife docs / v0.9.0 / Generated from repository Markdown and <code>lib/catalog.json</code>.</span>
-        <span><a href="https://github.com/DauphinDM/nife/blob/development/README.md">README source</a> / <a href="https://github.com/DauphinDM/nife/issues">Report an issue</a> / <a href="../docs/index.html#sources">All docs sources</a></span>
+        <span>Nife docs / v0.9.0 / Linux ELF64 and Windows PE32+.</span>
+        <span><a href="https://github.com/DauphinDM/nife">GitHub repository</a> / <a href="https://github.com/DauphinDM/nife/issues">Report an issue</a></span>
       </footer>
     </div>
   </div>

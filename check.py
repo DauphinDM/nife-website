@@ -40,27 +40,20 @@ SITEMAP_NAMESPACE = "http://www.sitemaps.org/schemas/sitemap/0.9"
 REQUIRED_DOCS_PAGES = [
     "docs/index.html",
     "docs/getting-started.html",
+    "docs/cli.html",
     "docs/language/index.html",
     "docs/language/built-ins.html",
     "docs/language/rules.html",
     "docs/reference/libraries.html",
     "docs/reference/catalog.html",
     "docs/reference/abi.html",
-    "docs/reference/readme.html",
-    "docs/reference/limits.html",
     "docs/examples.html",
-    "docs/engine.html",
-    "docs/cli.html",
-    "docs/packaging.html",
-    "docs/packaging-linux.html",
-    "docs/packaging-windows.html",
-    "docs/release-guide.html",
-    "docs/performance.html",
-    "docs/compiler.html",
-    "docs/testing.html",
-    "docs/changelog.html",
     "docs/neat.html",
-    "docs/shaders.html",
+    "docs/engine.html",
+    "docs/packaging.html",
+    "docs/performance.html",
+    "docs/reference/limits.html",
+    "docs/changelog.html",
 ]
 
 LANDING_DOC_LINKS = [
@@ -71,48 +64,28 @@ LANDING_DOC_LINKS = [
     "docs/engine.html",
     "docs/cli.html",
     "docs/performance.html",
-    "docs/compiler.html",
     "docs/changelog.html",
 ]
 
 HOME_DOC_INDEX_HREFS = [
     "docs/getting-started.html",
+    "docs/cli.html",
     "docs/language/index.html",
+    "docs/language/built-ins.html",
+    "docs/language/rules.html",
     "docs/reference/libraries.html",
     "docs/reference/catalog.html",
-    "docs/language/rules.html",
-    "docs/language/built-ins.html",
+    "docs/reference/abi.html",
     "docs/examples.html",
+    "docs/neat.html",
     "docs/engine.html",
-    "docs/cli.html",
     "docs/packaging.html",
     "docs/performance.html",
-    "docs/compiler.html",
-    "docs/testing.html",
-    "docs/changelog.html",
     "docs/reference/limits.html",
-    "docs/neat.html",
-    "docs/shaders.html",
+    "docs/changelog.html",
 ]
 
-HOME_SOURCE_FILES = [
-    "README.md",
-    "lib/README.md",
-    "lib/catalog.json",
-    "examples/README.md",
-    "engine/README.md",
-    "packaging/README.md",
-    "packaging/linux/README.md",
-    "packaging/windows/README.md",
-    "RELEASE_GUIDE.md",
-    "tests/README.md",
-    "src/README.md",
-    "CHANGELOG.md",
-    "tools/neat/README.md",
-    "shaders/README.md",
-]
-
-HTML_VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
+HOME_SOURCE_FILES: list[str] = []
 
 EXPECTED_GROUPS = ["Core", "Math", "Geometry", "Text & paths", "Binary", "Collections", "Containers", "Data formats", "Media", "Graphics"]
 
@@ -120,15 +93,10 @@ SINGLE_SOURCE_PAGES = [
     ("docs/examples.html", "examples/README.md"),
     ("docs/engine.html", "engine/README.md"),
     ("docs/packaging.html", "packaging/README.md"),
-    ("docs/packaging-linux.html", "packaging/linux/README.md"),
-    ("docs/packaging-windows.html", "packaging/windows/README.md"),
-    ("docs/release-guide.html", "RELEASE_GUIDE.md"),
-    ("docs/compiler.html", "src/README.md"),
-    ("docs/testing.html", "tests/README.md"),
     ("docs/changelog.html", "CHANGELOG.md"),
     ("docs/neat.html", "tools/neat/README.md"),
-    ("docs/shaders.html", "shaders/README.md"),
 ]
+HTML_VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
 
 PERF_TOKENS = [
     "39.16 ms", "15.16 ms", "-61%", "19.57 ms", "10.27 ms", "-48%",
@@ -2600,7 +2568,7 @@ def check_discovery_metadata(scanned: dict[str, dict]) -> None:
                 if expect(loc is not None and bool(loc.text and loc.text.strip()), "discovery: sitemap url entry missing loc"):
                     urls.append(loc.text.strip())
             expected_urls = sorted(canonical_site_url(rel) for rel in MARKETING_PAGES + REQUIRED_DOCS_PAGES)
-            expect(len(urls) == 29, f"discovery: sitemap must list exactly 29 page URLs, found {len(urls)}")
+            expect(len(urls) == len(MARKETING_PAGES + REQUIRED_DOCS_PAGES), f"discovery: sitemap must list exactly {len(MARKETING_PAGES + REQUIRED_DOCS_PAGES)} page URLs, found {len(urls)}")
             expect(urls == sorted(urls), "discovery: sitemap URLs are not sorted deterministically")
             expect(len(urls) == len(set(urls)), "discovery: sitemap contains duplicate URLs")
             expect(all(url.startswith(SITE_BASE_URL) for url in urls), f"discovery: sitemap URLs must start with {SITE_BASE_URL}")
@@ -4154,6 +4122,8 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
     _check_catalog_placeholder_contrast_self_tests()
     _check_catalog_search_blob_self_tests()
     expect(re.search(r"\.prose\s+\.module-meta\s+a\[aria-disabled=\"true\"\]\s*\{[^}]*cursor:\s*not-allowed", docs_css) is not None and re.search(r"\.prose\s+\.module-meta\s+a\[aria-disabled=\"true\"\][^{]*\{[^}]*text-decoration-style:\s*dotted", docs_css) is not None, "docs css: disabled inline catalog group links must use non-actionable dotted styling")
+    for hidden in ("docs/reference/readme.html", "docs/packaging-linux.html", "docs/packaging-windows.html", "docs/release-guide.html", "docs/compiler.html", "docs/testing.html", "docs/shaders.html"):
+        expect(not (SITE / hidden).exists(), f"docs: hidden internal page still generated: {hidden}")
     for rel in REQUIRED_DOCS_PAGES:
         if not expect(rel in scanned, f"docs: missing page {rel}"):
             continue
@@ -4193,6 +4163,11 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
         expect("{}" not in raw and "{{" not in raw, f"{rel}: unresolved template placeholder")
         expect(not re.search(r"\bTODO\b|\bTBD\b|Lorem ipsum", raw), f"{rel}: placeholder marker found")
         expect(len(re.findall(r'class="toc-link ', raw)) >= 2, f"{rel}: in-page TOC missing or empty")
+        expect(raw.count('class="nav-num"') == len(HOME_DOC_INDEX_HREFS), f"{rel}: expected {len(HOME_DOC_INDEX_HREFS)} numbered sidebar pages, found {raw.count('class=\"nav-num\"')}")
+        if rel == "docs/index.html":
+            expect('class="heading-num"' not in raw, f"{rel}: docs home headings must stay unnumbered")
+        else:
+            expect('class="heading-num"' in raw, f"{rel}: numbered section headings missing")
         expect('class="page-nav"' in raw, f"{rel}: previous/next navigation missing")
         expect('aria-current="page"' in raw and 'class="is-active" aria-current="page"' in raw, f"{rel}: active sidebar state missing")
         expect(re.search(r"<h1>[^<].*?</h1>", raw) is not None, f"{rel}: page h1 missing")
@@ -4202,20 +4177,18 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
         expect(not re.search(r"\]\([^)\s]+\)", body), f"{rel}: visible unconsumed Markdown link syntax")
         if rel == "docs/index.html":
             expect('rel="next"' in raw and 'rel="prev"' not in raw, f"{rel}: home prev/next links wrong")
-            for token in ('class="docs-home"', 'class="docs-home-lead"', 'class="docs-home-meta"', 'class="doc-index"', 'class="doc-index-row"', 'class="source-list"'):
+            for token in ('class="docs-home"', 'class="docs-home-lead"', 'class="docs-home-meta"', 'class="doc-index"', 'class="doc-index-row"', 'class="doc-index-num"'):
                 expect(token in raw, f"{rel}: editorial docs-home markup missing: {token}")
-            expect(raw.count('class="doc-index-row"') == 17, f"{rel}: expected 17 doc-index rows, found {raw.count('class="doc-index-row"')}")
+            expect('class="source-list"' not in raw and 'class="source-repo"' not in raw, f"{rel}: contributor-facing source list must be hidden")
+            expect(raw.count('class="doc-index-row"') == 15, f"{rel}: expected 15 doc-index rows, found {raw.count('class="doc-index-row"')}")
             row_hrefs = set(re.findall(r'<a class="doc-index-row" href="([^"]+)"', raw))
             expected_row_hrefs = {depth_prefix + target for target in HOME_DOC_INDEX_HREFS}
             expect(row_hrefs == expected_row_hrefs, f"{rel}: doc-index row links mismatch: missing {sorted(expected_row_hrefs - row_hrefs)}, extra {sorted(row_hrefs - expected_row_hrefs)}")
             expect('class="callout' not in raw and 'doc-stats' not in raw and 'doc-card' not in raw, f"{rel}: legacy callout/stat/card markup remains")
             expect('id="start-here"' in raw and 'id="go-deeper"' in raw, f"{rel}: home section anchors missing")
             home_hrefs = {value for tag, attr, value in page["links"] if tag == "a" and attr == "href"}
-            for target in LANDING_DOC_LINKS + ["docs/reference/catalog.html", "docs/language/built-ins.html", "docs/language/rules.html", "docs/reference/abi.html", "docs/reference/limits.html", "docs/reference/readme.html"]:
+            for target in LANDING_DOC_LINKS + ["docs/reference/catalog.html", "docs/language/built-ins.html", "docs/language/rules.html", "docs/reference/abi.html", "docs/reference/limits.html"]:
                 expect(depth_prefix + target in home_hrefs, f"{rel}: docs link missing {target}")
-            expect(raw.count('class="source-repo"') == len(HOME_SOURCE_FILES), f"{rel}: expected {len(HOME_SOURCE_FILES)} GitHub source links, found {raw.count('class="source-repo"')}")
-            for source in HOME_SOURCE_FILES:
-                expect(f'href="{site_build.github_blob(source)}"' in raw, f"{rel}: repository source link missing {source}")
             expect("modules in" in raw and "11" in raw and "Linux ELF64" in raw and "Windows PE32+" in raw, f"{rel}: docs-home facts missing")
         elif rel == "docs/reference/catalog.html":
             for token in ('class="catalog-intro"', 'class="catalog-jump"', 'class="catalog-jump-link"', 'class="module-list"', 'class="module-entry"', 'class="module-using"', 'data-module-card', 'data-catalog-group', 'data-catalog-search', 'data-catalog-status', 'data-catalog-empty'):
@@ -4231,11 +4204,11 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
         elif rel == "docs/performance.html":
             expect('class="fact-list"' in raw and 'class="fact-row"' in raw, f"{rel}: editorial fact-list missing")
             expect('doc-stats' not in raw and 'doc-stat' not in raw, f"{rel}: legacy stat strip remains")
-        elif rel == "docs/shaders.html":
+        elif rel == "docs/changelog.html":
             expect('rel="prev"' in raw and 'rel="next"' not in raw, f"{rel}: last page prev/next links wrong")
         else:
             expect('rel="prev"' in raw and 'rel="next"' in raw, f"{rel}: prev/next links missing")
-        expect('id="sources"' in raw if rel == "docs/index.html" else True, f"{rel}: sources anchor missing on docs home")
+        expect('id="sources"' not in raw if rel == "docs/index.html" else True, f"{rel}: contributor sources anchor must be absent on docs home")
 
 
 def check_nav_focus_contract() -> None:
@@ -5287,33 +5260,33 @@ def check_search_index(scanned: dict[str, dict]) -> None:
 
 
 def check_source_sections(nife_dir: Path, landing_version: str) -> None:
+    docs_dir = ROOT / "content"
     try:
-        readme = (nife_dir / "README.md").read_text(encoding="utf-8")
-        lib_readme = (nife_dir / "lib" / "README.md").read_text(encoding="utf-8")
+        readme = (docs_dir / "README.md").read_text(encoding="utf-8")
+        lib_readme = (docs_dir / "lib" / "README.md").read_text(encoding="utf-8")
+        tests_readme = (docs_dir / "tests" / "README.md").read_text(encoding="utf-8")
         catalog = json.loads((nife_dir / "lib" / "catalog.json").read_text(encoding="utf-8"))
+        nife_readme = (nife_dir / "README.md").read_text(encoding="utf-8")
+        nife_lib_readme = (nife_dir / "lib" / "README.md").read_text(encoding="utf-8")
     except OSError as error:
-        expect(False, f"source: cannot read Nife sources: {error}")
+        expect(False, f"source: cannot read docs or Nife sources: {error}")
         return
     source_version = (nife_dir / "VERSION").read_text(encoding="utf-8").strip()
     expect(source_version == landing_version, f"version: landing has {landing_version}, Nife VERSION is {source_version}")
 
     landing_raw = "\n".join((SITE / rel).read_text(encoding="utf-8") for rel in MARKETING_PAGES if (SITE / rel).is_file())
     for target, source in SINGLE_SOURCE_PAGES:
-        source_text = (nife_dir / source).read_text(encoding="utf-8")
+        source_text = (docs_dir / source).read_text(encoding="utf-8")
         if source_text.lstrip().startswith("# "):
             source_text = site_build.strip_h1(source_text)
         page_text = article_text((SITE / target).read_text(encoding="utf-8"))
         page_raw = (SITE / target).read_text(encoding="utf-8")
         headings = [(level, text) for level, text in markdown_headings(source_text) if level >= 2]
-        expect(len(headings) >= (0 if source == "shaders/README.md" else 2), f"source: expected headings in {source}")
+        expect(len(headings) >= 2, f"source: expected headings in {source}")
         for level, heading in headings:
             expect(heading in page_text, f"source: heading from {source} missing on {target}: {heading!r}")
         verify_markdown_coverage(source_text, page_text, f"{target} ({source})", page_raw)
 
-    readme_text = article_text((SITE / "docs/reference/readme.html").read_text(encoding="utf-8"))
-    for heading in ("Why Nife?", "Install", "Quick start", "Language", "Memory and ownership", "Control flow and matching", "Values, structs, and aggregates", "Generics, constants, and interfaces", "Operators and conversions", "Importing modules, delegates, closures, and C interop", "Libraries", "Examples", "Engine plugin", "Performance", "Command line", "Development and tests", "Limits", "Documentation"):
-        expect(heading in readme_text, f"README heading missing from full README page: {heading!r}")
-    verify_markdown_coverage(site_build.strip_readme_hero(readme), readme_text, "docs/reference/readme.html (README.md)")
     getting_started = article_text((SITE / "docs/getting-started.html").read_text(encoding="utf-8"))
     getting_started_raw = (SITE / "docs/getting-started.html").read_text(encoding="utf-8")
     for heading in ("Why Nife?", "Install", "Quick start"):
@@ -5384,9 +5357,9 @@ def check_source_sections(nife_dir: Path, landing_version: str) -> None:
 
     limits_source = "\n\n".join([
         site_build.extract_section(readme, "Limits"),
-        site_build.extract_section((nife_dir / "src/README.md").read_text(encoding="utf-8"), "Known limits"),
-        site_build.extract_section((nife_dir / "engine/README.md").read_text(encoding="utf-8"), "Limitations"),
-        site_build.extract_section((nife_dir / "packaging/README.md").read_text(encoding="utf-8"), "License and signing"),
+        site_build.extract_section((docs_dir / "src/README.md").read_text(encoding="utf-8"), "Known limits"),
+        site_build.extract_section((docs_dir / "engine/README.md").read_text(encoding="utf-8"), "Limitations"),
+        site_build.extract_section((docs_dir / "packaging/README.md").read_text(encoding="utf-8"), "License and signing"),
     ])
     limits_text = article_text((SITE / "docs/reference/limits.html").read_text(encoding="utf-8"))
     for heading in ("Limits", "Known limits", "Limitations", "License and signing"):
@@ -5401,7 +5374,7 @@ def check_source_sections(nife_dir: Path, landing_version: str) -> None:
     cli_source = site_build.extract_section(readme, "Command line")
     verify_markdown_coverage(cli_source, cli_text, "docs/cli.html (README.md Command line)")
 
-    perf_source = site_build.extract_section(readme, "Performance") + "\n\n" + site_build.extract_section((nife_dir / "tests/README.md").read_text(encoding="utf-8"), "Benchmarks")
+    perf_source = site_build.extract_section(readme, "Performance") + "\n\n" + site_build.extract_section(tests_readme, "Benchmarks")
     perf_text = article_text((SITE / "docs/performance.html").read_text(encoding="utf-8"))
     for token in PERF_TOKENS:
         expect(token in perf_text, f"performance page: missing {token}")
@@ -5415,7 +5388,7 @@ def check_source_sections(nife_dir: Path, landing_version: str) -> None:
     for item in catalog:
         if item["group"] not in groups:
             groups.append(item["group"])
-        expect(f'data-module-card' in catalog_raw, "catalog: module entries missing")
+        expect('data-module-card' in catalog_raw, "catalog: module entries missing")
         expect(f"using {item['name']};" in catalog_text, f"catalog: using directive missing for {item['name']}")
         expect(item["description"] in catalog_text, f"catalog: description missing for {item['name']}")
     expect(len(groups) == 10, f"catalog: expected 10 groups, found {len(groups)}")
@@ -5448,20 +5421,19 @@ def check_source_sections(nife_dir: Path, landing_version: str) -> None:
         expect(filename in landing_raw, f"landing: release filename text missing {filename}")
 
     snippet_checks = [
-        ("Control flow and matching", "nife", None, readme),
-        ("Memory and ownership", "nife", None, readme),
-        ("Generics, constants, and interfaces", "nife", None, readme),
-        ("Operators and conversions", "nife", None, readme),
+        ("Control flow and matching", "nife", None, nife_readme),
+        ("Memory and ownership", "nife", None, nife_readme),
+        ("Generics, constants, and interfaces", "nife", None, nife_readme),
+        ("Operators and conversions", "nife", None, nife_readme),
     ]
     for section, language, needle, source_md in snippet_checks:
         code = site_build.find_block_in_section(source_md, section, language, needle=needle)
         expect(html.escape(code, quote=False) in landing_raw, f"landing: snippet from README section {section!r} does not match source")
 
-    stack_blocks = [block for block in site_build.extract_fenced_blocks(site_build.extract_section(lib_readme, "Stack")) if block["lang"] == "nife" and "Json.IsValidBytes" in block["code"]]
+    stack_blocks = [block for block in site_build.extract_fenced_blocks(site_build.extract_section(nife_lib_readme, "Stack")) if block["lang"] == "nife" and "Json.IsValidBytes" in block["code"]]
     expect(bool(stack_blocks), "source: library inspect example not found")
     if stack_blocks:
         expect(html.escape(stack_blocks[0]["code"], quote=False) in landing_raw, "landing: library sample snippet does not match lib/README.md")
-
 
 def check_workflow_and_repo() -> None:
     for rel in (
@@ -5502,7 +5474,7 @@ def check_workflow_and_repo() -> None:
         docs_text = docs_template.read_text(encoding="utf-8")
         expect("data-theme=" not in docs_text and "data-theme-toggle" not in docs_text, "repo: docs template must be fixed dark without theme toggle")
         expect("assets/js/theme.js" not in docs_text, "repo: docs template must not load removed theme.js")
-        for token in ("{{TITLE}}", "{{DESCRIPTION}}", "{{VERSION}}", "{{ROOT}}", "{{PAGE_ID}}", "{{ICONS}}", "{{SIDEBAR}}", "{{BREADCRUMB_CURRENT_ATTR}}", "{{BREADCRUMB_GROUP}}", "{{MOBILE_TOC}}", "{{BODY}}", "{{PREV_NEXT}}", "{{TOC}}", "{{SOURCES_ANCHOR}}", "{{GITHUB}}", "{{INSTALL_MANAGER}}"):
+        for token in ("{{TITLE}}", "{{DESCRIPTION}}", "{{VERSION}}", "{{ROOT}}", "{{PAGE_ID}}", "{{ICONS}}", "{{SIDEBAR}}", "{{BREADCRUMB_CURRENT_ATTR}}", "{{BREADCRUMB_GROUP}}", "{{MOBILE_TOC}}", "{{BODY}}", "{{PREV_NEXT}}", "{{TOC}}", "{{GITHUB}}", "{{INSTALL_MANAGER}}"):
             expect(token in docs_text, f"repo: docs template placeholder missing: {token}")
     expect(not (ROOT / "static" / "js" / "theme.js").exists(), "repo: removed static/js/theme.js still exists")
     workflow_path = ROOT / ".github" / "workflows" / "pages.yml"
