@@ -1851,18 +1851,33 @@ body.nav-open .nav-backdrop {
 .search-dialog[open] {
   display: flex;
   flex-direction: column;
-  animation: search-in 0.35s var(--ease-out) both;
+  transform-origin: top center;
+  animation: search-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.search-dialog[open]::backdrop {
+  animation: search-backdrop-in 0.26s var(--ease-out) both;
 }
 
 @keyframes search-in {
   from {
     opacity: 0;
-    transform: translateY(16px) scale(0.97);
+    transform: translateY(-22px) scale(0.96);
   }
 
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes search-backdrop-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
   }
 }
 
@@ -2574,6 +2589,7 @@ body.nav-open .nav-backdrop {
   }
 
   .search-dialog[open],
+  .search-dialog[open]::backdrop,
   .docs-sidebar,
   .docs-sidebar *,
   body.nav-open .nav-backdrop {

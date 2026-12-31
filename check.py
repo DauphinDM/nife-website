@@ -2832,10 +2832,26 @@ def check_marketing_pages(scanned: dict[str, dict]) -> str:
     transitions_css = (SITE / "assets" / "css" / "transitions.css").read_text(encoding="utf-8") if (SITE / "assets" / "css" / "transitions.css").is_file() else ""
     transitions_js = (SITE / "assets" / "js" / "transitions.js").read_text(encoding="utf-8") if (SITE / "assets" / "js" / "transitions.js").is_file() else ""
     expect("assets/css/transitions.css" in combined_raw and "assets/js/transitions.js" in combined_raw, "marketing: shared page transition assets missing from pages")
+    expect(
+        re.search(r"body\.nav-open\s+\.site-nav\s*\{[^{}]*opacity:\s*1", landing_css) is not None
+        and re.search(r"body\.nav-open\s+\.site-nav\s*\{[^{}]*transform:\s*translateY\(0\)\s+scale\(1\)", landing_css) is not None
+        and re.search(r"\.site-nav\s*\{[^{}]*transform:\s*translateY\(-12px\)\s+scale\(0\.98\)", landing_css) is not None,
+        "marketing css: mobile menu drop-down animation missing",
+    )
+    expect("@keyframes site-backdrop-in" in landing_css and "body.nav-open .nav-backdrop" in landing_css, "marketing css: menu backdrop fade animation missing")
+    expect(
+        re.search(r"@keyframes\s+search-in\s*\{[^{}]*from\s*\{[^{}]*translateY\(-22px\)\s+scale\(0\.96\)", docs_css_for_anim := ((SITE / "assets" / "css" / "docs.css").read_text(encoding="utf-8") if (SITE / "assets" / "css" / "docs.css").is_file() else "")) is not None,
+        "docs css: search dialog drop-down animation missing",
+    )
+    expect("search-backdrop-in" in docs_css_for_anim and ".search-dialog[open]::backdrop" in docs_css_for_anim, "docs css: search backdrop fade animation missing")
     expect("@view-transition" in transitions_css and "navigation: auto" in transitions_css, "transitions css: cross-document view transition rule missing")
     expect("::view-transition-old(root)" in transitions_css and "::view-transition-new(root)" in transitions_css, "transitions css: root view transition selectors missing")
     expect("nife-fallback-in" in transitions_css and "nife-fallback-out" in transitions_css, "transitions css: fallback page animation missing")
     expect("prefers-reduced-motion" in transitions_css and "animation: none !important" in transitions_css, "transitions css: reduced-motion override missing")
+    landing_reduce = landing_css[landing_css.rfind("@media (prefers-reduced-motion: reduce)"):]
+    expect(".site-nav" in landing_reduce and "transition: none !important" in landing_reduce, "marketing css: reduced-motion menu drop-down override missing")
+    docs_reduce = docs_css_for_anim[docs_css_for_anim.rfind("@media (prefers-reduced-motion: reduce)"):]
+    expect(".search-dialog[open]::backdrop" in docs_reduce and "animation: none !important" in docs_reduce, "docs css: reduced-motion search backdrop override missing")
     expect("onpagereveal" in transitions_js and "startViewTransition" in transitions_js, "transitions js: native cross-document support detection missing")
     expect("nife-page-enter" in transitions_js and "nife-page-leave" in transitions_js, "transitions js: fallback page classes missing")
     expect("prefers-reduced-motion" in transitions_js and "hasAttribute(\"download\")" in transitions_js, "transitions js: reduced-motion or download link guard missing")
@@ -4279,7 +4295,7 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
         expect(home_link_tag is not None and home_link_tag.group(1) == f"{depth_prefix}index.html", f"{rel}: docs header must include a home glyph link back to the Nife home page")
         if home_link_tag is not None:
             home_link_html = home_link_tag.group(0)
-            expect('#i-arrow-left' in home_link_html and home_link_html.count("<svg") == 1, f"{rel}: docs home glyph must render the left-arrow icon")
+            expect('#i-home' in home_link_html and home_link_html.count("<svg") == 1, f"{rel}: docs home glyph must render the house icon")
             expect(">Home<" not in home_link_html and "<span" not in home_link_html, f"{rel}: docs home glyph must be icon-only with no text label")
         if header_section is not None:
             header_html = header_section.group(0)

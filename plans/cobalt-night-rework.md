@@ -1148,3 +1148,11 @@ Goal: every marketing and docs copy action reports success or failure visibly an
 - `docs.css`: `.docs-home-link` is now a 40px centered circle matching header controls, tightening to 36px with the existing <=480px rules; reduced-motion transition reset remains.
 - `check.py`: contracts now require the centered circular 40px glyph, the left-arrow SVG with no text/span, and placement after the search trigger; README wording updated.
 - Verification: build 7 marketing/16 docs; `python3 check.py --nife-dir /tmp/opencode/nife-stable --online` -> `PASS: 10645 checks passed`; standalone `--no-rebuild` -> `PASS: 9363 checks passed`; Playwright regression `checks=279 failures=0`; transitions/home script `checks=124 failures=0` (glyph is icon-only with no span/text, 40px desktop / 36px <=480px, centered circle, right of search trigger across 1440-320px, click returns to home with native transition).
+
+## Follow-up: house home glyph and dropdown animations
+
+- Replaced the home glyph left arrow with a house outline symbol (`i-home`) in the docs header; updated `check.py` docs home contract to require the house icon.
+- Mobile marketing menu `.site-nav` now drops down below the header with opacity + translateY(-12px)/scale(.98) -> rest transitions, staggered link entrance and `site-backdrop-in` backdrop fade; closing reverses the transition and hides via delayed visibility. Reduced-motion disables the menu, links and backdrop transitions.
+- Docs search dialog animation now drops down (`translateY(-22px) scale(.96)` -> rest) with `search-backdrop-in` backdrop fade; reduced-motion disables both dialog and `::backdrop` animations.
+- Added checker contracts for the menu drop-down, search drop-down, backdrop fades and reduced-motion overrides; README updated.
+- Verification: build 7 marketing/16 docs; `python3 check.py --nife-dir /tmp/opencode/nife-stable --online` -> `PASS: 10651 checks passed`; standalone `--no-rebuild` -> `PASS: 9369 checks passed`; Playwright regression `checks=279 failures=0`; transitions/home `checks=124 failures=0` (house `#i-home` glyph); new `website-dropdown-playwright.cjs` -> `checks=26 failures=0` (marketing dropdown open/close mid-states, stagger, backdrop, desktop untouched, docs search dropdown/reopen mid-states and backdrop, reduced-motion immediate open/close for both).
