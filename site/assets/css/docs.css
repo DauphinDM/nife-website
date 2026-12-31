@@ -2142,10 +2142,15 @@ body.nav-open .nav-backdrop {
 }
 
 @media (max-width: 1040px) {
+  .docs-header {
+    padding: 0 10px;
+  }
+
   .docs-header .docs-menu-toggle {
     display: inline-flex;
   }
 
+  .docs-header .brand,
   .docs-header-title {
     display: none;
   }
@@ -2264,16 +2269,8 @@ body.nav-open .nav-backdrop {
 }
 
 @media (max-width: 760px) {
-  .docs-header {
-    padding: 0 10px;
-  }
-
   .docs-header .header-inner {
     gap: 8px;
-  }
-
-  .docs-header .brand {
-    display: none;
   }
 
   .docs-top-nav {

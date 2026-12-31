@@ -3982,7 +3982,7 @@ def check_docs_ux(scanned: dict[str, dict], version: str) -> None:
     expect(re.search(r"\.docs-header\s+\.docs-menu-toggle\s*\{[^{}]*display:\s*none", docs_css_rules) is not None, "docs css: docs menu toggle must be hidden on desktop")
     expect(re.search(r"\.docs-header\s+\.docs-menu-toggle\s*\{[^{}]*display:\s*inline-flex", docs_media_1040) is not None, "docs css: docs menu toggle must show on drawer breakpoints")
     expect(re.search(r"\.docs-header-title\s*\{[^{}]*display:\s*none", docs_media_1040) is not None, "docs css: header title must hide when the toggle carries the Docs label")
-    expect(re.search(r"\.docs-header\s+\.brand\s*\{[^{}]*display:\s*none", docs_media_760) is not None, "docs css: full logo must hide on mobile")
+    expect(re.search(r"\.docs-header\s+\.brand\s*(?:,\s*\.docs-header-title\s*)?\{[^{}]*display:\s*none", docs_media_1040) is not None, "docs css: full logo must hide when the docs sidebar toggle is shown")
     expect(".docs-menu-mark" in docs_css_rules and ".docs-menu-label" in docs_css_rules, "docs css: mobile toggle mark/label styling missing")
     expect(".docs-title-version" not in docs_css_rules and ".sidebar-version" not in docs_css_rules, "docs css: unused version menu rules remain")
     expect("@keyframes docs-backdrop-in" in docs_css_rules and "body.nav-open .nav-backdrop" in docs_css_rules, "docs css: drawer backdrop opening animation missing")
